@@ -512,6 +512,7 @@ pub struct Alert {
     pub penalty_acc: f64,   // +0x38
     pub guest: Option<usize>,
     pub kind: AlertKind,
+    pub active_since: f64,  // activation time (enter-anim phase)
 }
 
 // ---------------------------------------------------------------------------
@@ -1163,6 +1164,7 @@ impl Game {
                 penalty_acc: 0.0,
                 guest: None,
                 kind,
+                active_since: -1.0,
             });
             next_uid += 1;
         }
@@ -1730,6 +1732,7 @@ pub fn cake_images(serial: i64) -> (String, String) {
         3 => ("assets/images/Wedding Panning/audrey.xml".into(), "assets/images/Problems/audrey_tipped.xml".into()),
         4 => ("assets/images/Wedding Panning/barbara.xml".into(), "assets/images/Problems/barbara_tipped.xml".into()),
         5 => ("assets/images/Wedding Panning/ira.xml".into(), "assets/images/Problems/ira_tipped.xml".into()),
+        6 => ("assets/images/Wedding Panning/cake7.xml".into(), "assets/images/Problems/cake7_tipped.xml".into()),
         other => (
             format!("assets/images/Wedding Panning/cake{}.xml", other),
             format!("assets/images/Wedding Panning/cake{}_tipped.xml", other),
@@ -1975,6 +1978,7 @@ impl Game {
             penalty_acc: 0.0,
             guest,
             kind,
+            active_since: if active { self.time_ms } else { -1.0 },
         });
         uid
     }
@@ -1993,6 +1997,9 @@ impl Game {
                 a.delay_left -= dt_ms;
                 if a.delay_left < 1.0 {
                     a.active = true;
+                    if a.active_since < 0.0 {
+                        a.active_since = self.time_ms;
+                    }
                 }
             }
         }
@@ -4820,16 +4827,12 @@ impl Game {
         // in reverse creation order or boundary clicks pick the
         // previous course's plate
         let slots = Self::slot_centers(self.chef_table_tier);
-        let mut per_course = [0i32; 3];
-        let mut slot_idx = vec![0i32; slots.len()];
-        for (i, (course, _)) in slots.iter().enumerate() {
-            slot_idx[i] = per_course[*course];
-            per_course[*course] += 1;
-        }
-        for (i, (course, (cx, cy))) in slots.iter().enumerate().rev() {
-            if slot_idx[i] >= self.chef_ready[*course] {
-                continue;
-            }
+        // Match ANY slot sprite (filled or empty): in the original the
+        // empty plate sprite is hit-tested too, so clicking an empty
+        // dinner/cake plate must target that course (pickup then
+        // no-ops) instead of falling through to the generic serving
+        // table click, which grabs the first available (appetizer).
+        for (course, (cx, cy)) in slots.iter().rev() {
             let rx = SERVING.0 + cx - 25.0;
             let ry = SERVING.1 + cy - 40.0;
             if pos.0 >= rx && pos.0 < rx + 50.0 && pos.1 >= ry && pos.1 < ry + 40.0 {
@@ -5500,10 +5503,9 @@ impl Game {
     fn draw_stations(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
         // couple head table (TScoreTable setPos(340,180,7)) + cake display table
         draw_image_rect(ctx, app, "images/table/headtable1.png", HEADTABLE_RECT.0, HEADTABLE_RECT.1, HEADTABLE_RECT.2, HEADTABLE_RECT.3);
-        let _ = &self.cake_normal_img;
-        let cake_tip = self.alerts.iter().any(|a| a.category == ALERT_CAKE_TIP && a.active);
-        let shake = if cake_tip { ((self.time_ms / 90.0) as i64).rem_euclid(3) as f64 - 1.0 } else { 0.0 };
-        draw_image_rect(ctx, app, "images/cake_table.png", CAKE_TABLE.0 + shake, CAKE_TABLE.1, 90.0, 81.0);
+        // (cake display table is drawn after the serving counter
+        // below — TCakeTable is created after it in the ctor, so the
+        // cake draws on top of the counter's left edge)
         // chef behind serving table
         let chef_anim = if self.time_ms - self.last_chef_pickup_ms < 900.0 {
             "images/character/chef_spin"
@@ -5549,6 +5551,15 @@ impl Game {
                 ctx.set_line_width(1.0);
             }
         }
+        // cake display table + TCakeTable cake child sprite (+0xc0,
+        // FUN_00402770): planning-chosen cake design (tipped variant
+        // while the cake-tip alert is active), reg point at the table
+        // surface center; drawn after the serving counter.
+        let cake_tip = self.alerts.iter().any(|a| a.category == ALERT_CAKE_TIP && a.active);
+        let shake = if cake_tip { ((self.time_ms / 90.0) as i64).rem_euclid(3) as f64 - 1.0 } else { 0.0 };
+        draw_image_rect(ctx, app, "images/cake_table.png", CAKE_TABLE.0 + shake, CAKE_TABLE.1, 90.0, 81.0);
+        let cake_img = if cake_tip { self.cake_tipped_img.as_str() } else { self.cake_normal_img.as_str() };
+        draw_anim(ctx, app, cake_img, CAKE_TABLE.0 + shake + 45.0, CAKE_TABLE.1 + 25.0, app.time_ms, false);
         // menu panel (+0xa98) with chosen course icons; created after the
         // serving/item tables in the ctor, so it draws ON TOP of them.
         // Icons flash for the first 3000ms at 250ms intervals
@@ -5631,6 +5642,28 @@ impl Game {
             }
             if self.guests[gi].table.is_some() && self.guests[gi].visible {
                 self.draw_guest(app, ctx, gi, 0.0);
+                // Table item sprite (guest +0x1bc, FUN_0042a350): the
+                // gift/food item resting on the table in front of the
+                // seated guest (measured top-left = anchor + (33,-13)
+                // on the original 4.10 capture), shown from seating
+                // until delivery — not only in the bubble above.
+                let (desire, anim, pos, food) = {
+                    let g = &self.guests[gi];
+                    (g.desire, g.anim, g.pos, [g.food_images[2].clone(), g.food_images[5].clone(), g.food_images[8].clone()])
+                };
+                if anim != 2 {
+                    let img: Option<String> = match desire {
+                        DESIRE_GIFT => Some("images/food/item_gift.png".into()),
+                        DESIRE_APPETIZER => Some(food[0].clone()),
+                        DESIRE_DINNER => Some(food[1].clone()),
+                        DESIRE_CAKE => Some(food[2].clone()),
+                        DESIRE_MUSIC => Some("images/food/item_list.png".into()),
+                        _ => None,
+                    };
+                    if let Some(img) = img {
+                        draw_image(ctx, app, &img, pos.0 + 33.0, pos.1 - 13.0);
+                    }
+                }
             }
         }
         // standing/queue/dancing/dragged guests sorted by y
@@ -5765,20 +5798,35 @@ impl Game {
 
     fn draw_problems(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
         let t = app.time_ms;
-        let alerts: Vec<(i32, AlertKind, (f64, f64), i32)> = self
+        let alerts: Vec<(i32, AlertKind, (f64, f64), i32, f64)> = self
             .alerts
             .iter()
             .filter(|a| a.active)
-            .map(|a| (a.category, a.kind, a.pos, a.uid))
+            .map(|a| (a.category, a.kind, a.pos, a.uid, a.active_since))
             .collect();
-        for (cat, kind, (x, y), uid) in alerts {
+        let enter_dur = |app: &App, name: &str| -> f64 {
+            app.assets.anim(name).map(|a| a.delay.max(1) as f64 * a.seq.len().max(1) as f64).unwrap_or(0.0)
+        };
+        for (cat, kind, (x, y), uid, since) in alerts {
+            let age = if since >= 0.0 { t - since } else { 1e9 };
             match kind {
                 AlertKind::Dog => {
-                    let anim = "images/Problems/dog/dogbarkloop";
-                    draw_anim(ctx, app, anim, x, y, t, false);
+                    // enter (dogenter) -> bark loop (dogbarkloop)
+                    let enter = "images/Problems/dog/dogenter";
+                    if age < enter_dur(app, enter) {
+                        draw_anim(ctx, app, enter, x, y, age, false);
+                    } else {
+                        draw_anim(ctx, app, "images/Problems/dog/dogbarkloop", x, y, t, false);
+                    }
                 }
                 AlertKind::Bridesmaids => {
-                    draw_anim(ctx, app, "images/Problems/Fight/fight1", x, y, t, false);
+                    // enter1..3 (by uid) -> fight loop
+                    let enter = format!("images/Problems/Fight/enter{}", (uid.rem_euclid(3) + 1));
+                    if age < enter_dur(app, &enter) {
+                        draw_anim(ctx, app, &enter, x, y, age, false);
+                    } else {
+                        draw_anim(ctx, app, "images/Problems/Fight/fight1", x, y, t, false);
+                    }
                 }
                 AlertKind::Bees => {
                     draw_image_rect(ctx, app, "fx/bee.png", x - 12.0, y + 8.0, 24.0, 24.0);

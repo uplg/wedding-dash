@@ -71,7 +71,7 @@ fn with_game<F: FnOnce(&mut App, &mut crate::game::Game)>(app: &mut App, f: F) {
 
 fn step(shared: &Shared, ts: f64) {
     let mut last = shared.last_ts.borrow_mut();
-    let dt = if *last == 0.0 { 16.0 } else { (ts - *last).clamp(0.0, 50.0) };
+    let dt = if *last == 0.0 { 16.0 } else { (ts - *last).clamp(0.0, 100.0) };
     *last = ts;
     drop(last);
     let mut app = shared.app.borrow_mut();

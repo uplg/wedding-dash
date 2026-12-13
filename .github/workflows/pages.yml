@@ -52,6 +52,10 @@ jobs:
           mkdir -p _site
           cp -r web/. _site/
           touch _site/.nojekyll
+          # Cache-bust the WASM module URL per commit: Pages serves
+          # max-age=600 and iPad Safari keeps the old .wasm across
+          # refreshes otherwise (stale build after deploy).
+          sed -i "s|./pkg/wedding_dash_wasm.js|./pkg/wedding_dash_wasm.js?v=${GITHUB_SHA::7}|" _site/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
