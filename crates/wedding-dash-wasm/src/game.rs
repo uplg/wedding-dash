@@ -2885,26 +2885,27 @@ impl Game {
     /// checkmark anim plays whenever a task is enqueued to / completes
     /// at it. Spawn the checkmark FX at the destination's bottom-right.
     fn spawn_checkmark(&mut self, dest: &TaskDest) {
-        // checkmark reg point at the destination sprite's center
-        // (on the item itself, not its corner)
+        // checkmark reg point just inside the destination sprite's
+        // bottom-right corner (FUN_0043cfd0: child at bounds (w,h)) —
+        // at the item's level, not on the person's face
         let (x, y) = match dest {
             TaskDest::Guest(gi) => {
                 let p = self.guests[*gi].pos;
-                (p.0, p.1 - 45.0)
+                (p.0 + 7.0, p.1 - 10.0)
             }
             TaskDest::Station(kind) => match kind {
-                StationKind::ChefTable => (659.0, 130.0),
-                StationKind::DrinkTable => (50.0, 470.0),
-                StationKind::ChampagneTable => (51.0, 472.0),
-                StationKind::WineTable => (758.0, 295.0),
-                StationKind::CoupleTable => (340.0, 119.0),
-                StationKind::MusicTable => (745.0, 552.0),
-                StationKind::DishBin => (763.0, 392.0),
+                StationKind::ChefTable => (785.0, 219.0),
+                StationKind::DrinkTable => (77.0, 517.0),
+                StationKind::ChampagneTable => (79.0, 496.0),
+                StationKind::WineTable => (785.0, 329.0),
+                StationKind::CoupleTable => (428.0, 170.0),
+                StationKind::MusicTable => (800.0, 593.0),
+                StationKind::DishBin => (773.0, 424.0),
             },
-            TaskDest::Plate(_, (cx, cy)) => (SERVING.0 + cx, SERVING.1 + cy - 20.0),
+            TaskDest::Plate(_, (cx, cy)) => (SERVING.0 + cx + 10.0, SERVING.1 + cy - 11.0),
             TaskDest::Alert(uid) => {
                 let p = self.alerts.iter().find(|a| a.uid == *uid).map(|a| a.pos).unwrap_or((400.0, 300.0));
-                (p.0 + 45.0, p.1 + 45.0)
+                (p.0 + 75.0, p.1 + 79.0)
             }
         };
         self.checkmarks.push((x, y, self.time_ms));
@@ -4964,7 +4965,7 @@ impl Game {
             let balloon = in_rect(x, y, 90.0, 90.0);
             match a.category {
                 ALERT_DYNAMIC => {
-                    let in_balloon = pos.0 >= x + 120.0 && pos.0 <= x + 210.0 && pos.1 >= y - 30.0 && pos.1 <= y + 60.0;
+                    let in_balloon = pos.0 >= x - 45.0 && pos.0 <= x + 45.0 && pos.1 >= y - 45.0 && pos.1 <= y + 45.0;
                     let in_expanded = (pos.0 - x).abs() <= 50.0 && pos.1 >= y - 150.0 && pos.1 <= y - 50.0;
                     in_balloon || in_expanded
                 }
@@ -4974,7 +4975,9 @@ impl Game {
                 }
                 ALERT_DOG => {
                     let (fw, fh, frx, fry) = crate::ui::anim_frame_size(app, "images/Problems/dog/dogbarkloop");
-                    balloon || (fw > 0.0 && in_rect(x - frx, y - fry, fw, fh))
+                    let (bcx, bcy) = (x - frx + fw / 2.0, y - fry + fh / 2.0);
+                    in_rect(bcx - 45.0, bcy - 45.0, 90.0, 90.0)
+                        || (fw > 0.0 && in_rect(x - frx, y - fry, fw, fh))
                 }
                 ALERT_CAKE_TIP => balloon || in_rect(CAKE_TABLE.0, CAKE_TABLE.1, 90.0, 81.0),
                 ALERT_SPEAKER => {
@@ -5472,7 +5475,14 @@ impl Game {
                 };
                 match dir {
                     Some(d) => format!("{}_{}{}", srv.tag, d, carry),
-                    None => format!("{}_idle", srv.tag),
+                    None => {
+                        // idle with items carried: idle{carry} variants
+                        // (arms holding plates, not hands-in-pockets idle)
+                        if carry > 0 {
+                            return format!("{}_idle{}", srv.tag, carry);
+                        }
+                        format!("{}_idle", srv.tag)
+                    }
                 }
             }
         }
