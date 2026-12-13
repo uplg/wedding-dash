@@ -4941,6 +4941,28 @@ impl Game {
             self.hint_timer = 0.0;
             return;
         }
+        // Table gifts / music sheets: hit the item sprite itself
+        // (topmost, last guest wins — as in the original sprite hit
+        // test), with a small touch margin. The guest frame bounds
+        // alone miss the lower half of the gift box on the table.
+        for gi in (0..self.guests.len()).rev() {
+            let g = &self.guests[gi];
+            if g.table.is_none() || g.phase != PHASE_ACTIVE {
+                continue;
+            }
+            let (rx, ry, w, h) = match g.desire {
+                DESIRE_GIFT => (g.pos.0 - 11.0, g.pos.1 - 13.0, 26.0, 28.0),
+                DESIRE_MUSIC => (g.pos.0 - 8.0, g.pos.1 - 13.0, 20.0, 20.0),
+                _ => continue,
+            };
+            if Self::in_rect(pos, rx - 6.0, ry - 6.0, w + 12.0, h + 12.0) {
+                if self.guest_click(app, gi) {
+                    self.hint_timer = 0.0;
+                    return;
+                }
+                break;
+            }
+        }
         // guests
         if let Some(gi) = self.guest_at_point(app, pos) {
             if self.guest_click(app, gi) {
