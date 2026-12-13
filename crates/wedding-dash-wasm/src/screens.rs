@@ -798,7 +798,9 @@ pub fn draw_level_intro(app: &mut App) {
     // line2 (0,65) Monotype24 black (baselines = y + ascent)
     draw_centered_text(&ctx, &app.t("selectionDialog"), 400.0, 31.0, &format!("34px {}", FONT_SCRIPT), "#000000");
     let title = app.t("selectionDialog2");
-    draw_centered_text(&ctx, &title, 400.0, 80.0, &format!("24px {}", FONT_SCRIPT), "#000000");
+    // ink measured centered at 416 at cx=400 (accented-glyph bearings):
+    // shift left so the ink itself is centered
+    draw_centered_text(&ctx, &title, 384.0, 80.0, &format!("24px {}", FONT_SCRIPT), "#000000");
     if tip {
         // planning_tutorial.lua (venue1/level1 only, FUN_00453870): modal
         // tip dialog over the planning screen with the option buttons not

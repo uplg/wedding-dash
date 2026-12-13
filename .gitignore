@@ -4,3 +4,8 @@ web/pkg/
 __pycache__/
 *.pyc
 .DS_Store
+Game Files/
+original-fr/
+tools/ghidra/decompiled/
+tools/ghidra/lua-raw/
+tools/ghidra/lua-dis/

@@ -5284,17 +5284,23 @@ impl Game {
 
 impl Game {
     fn char_anim(&self, app: &App, g: &Guest) -> String {
+        self.char_anim_state(app, g, g.anim, true)
+    }
+
+    fn char_anim_state(&self, app: &App, g: &Guest, state: i32, allow_special: bool) -> String {
         let t = g.guest_type.max(0) as usize;
         let imgs = app.data.basic.char_img.get(t);
         let pick = |i: usize| imgs.and_then(|v| v.get(i)).cloned().unwrap_or_default();
-        // special tissue/coffee anims for aunt/uncle
-        if g.desire == DESIRE_TISSUE && g.guest_type == 9 {
-            return "images/character/char/aunt_cry".to_string();
+        if allow_special {
+            // special tissue/coffee anims for aunt/uncle
+            if g.desire == DESIRE_TISSUE && g.guest_type == 9 {
+                return "images/character/char/aunt_cry".to_string();
+            }
+            if g.desire == DESIRE_COFFEE && g.guest_type == 8 {
+                return "images/character/char/uncle_drunk".to_string();
+            }
         }
-        if g.desire == DESIRE_COFFEE && g.guest_type == 8 {
-            return "images/character/char/uncle_drunk".to_string();
-        }
-        match g.anim {
+        match state {
             0 => pick(1),
             1 => pick(2),
             2 => pick(3),
@@ -5600,7 +5606,16 @@ impl Game {
             if !g.visible {
                 return;
             }
-            (true, self.char_anim(app, g))
+            // while snapped onto a free chair during drag, preview the
+            // seated pose (anim 6) the guest will have after the drop,
+            // instead of towering standing between seated guests
+            let snapped = self.dragged == Some(gi) && self.hovered_chair.is_some();
+            let anim = if snapped {
+                self.char_anim_state(app, g, 6, false)
+            } else {
+                self.char_anim(app, g)
+            };
+            (true, anim)
         };
         let _ = vis;
         if anim.is_empty() {
