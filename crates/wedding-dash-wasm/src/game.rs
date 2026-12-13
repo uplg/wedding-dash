@@ -5156,6 +5156,26 @@ impl Game {
             self.hint_timer = 0.0;
             return;
         }
+        // menu panel (topmost sprite over the serving counter): its
+        // course icons enqueue that course's first plate; clicks on
+        // the panel itself are consumed (no generic fallthrough)
+        if Self::in_rect(pos, MENU_POS.0, MENU_POS.1, 99.0, 130.0) {
+            for i in 0..3usize {
+                let (ix, iy) = [(33.0, 12.0), (33.0, 45.0), (33.0, 78.0)][i];
+                if Self::in_rect(pos, MENU_POS.0 + ix, MENU_POS.1 + iy, 32.0, 23.0) {
+                    if let Some(&(_, center)) = Self::slot_centers(self.chef_table_tier).iter().find(|(c, _)| *c == i) {
+                        let course = i;
+                        if self.tut_pickup_allowed(match course { 0 => ITEM_APPETIZER, 1 => ITEM_DINNER, _ => ITEM_CAKE }) {
+                            if self.enqueue_station_active(TaskDest::Plate(course, center)) {
+                                self.hint_timer = 0.0;
+                            }
+                        }
+                    }
+                    return;
+                }
+            }
+            return;
+        }
         // plates on chef table (specific plate pickup): enqueue walk to plate
         if let Some((course, center)) = self.plate_at(pos) {
             if self.tut_pickup_allowed(match course { 0 => ITEM_APPETIZER, 1 => ITEM_DINNER, _ => ITEM_CAKE }) {
