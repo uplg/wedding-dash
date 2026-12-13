@@ -5657,16 +5657,21 @@ impl Game {
             }
             if self.guests[gi].table.is_some() && self.guests[gi].visible {
                 self.draw_guest(app, ctx, gi, 0.0);
-                // Table item sprite (guest +0x1bc, FUN_0042a350): the
-                // gift/food item resting on the table centered in
-                // front of the seated guest (measured on the original
-                // 4.10 capture: top-left = anchor + (-11,-13) for the
-                // 26px gift), shown from seating until delivery.
-                let (desire, anim, pos, food) = {
+                // Table item sprite (guest +0x1bc, FUN_0042a350): gift
+                // rests on the table from its desire activation until
+                // pickup; a served dish sits on its plate on the table
+                // only while the guest is eating it (anim 2) — food
+                // does NOT appear at desire time, only in the bubble.
+                let (desire, anim, phase, pos, food) = {
                     let g = &self.guests[gi];
-                    (g.desire, g.anim, g.pos, [g.food_images[0].clone(), g.food_images[3].clone(), g.food_images[6].clone()])
+                    (g.desire, g.anim, g.phase, g.pos, [g.food_images[0].clone(), g.food_images[3].clone(), g.food_images[6].clone()])
                 };
-                if anim != 2 {
+                let table_item_visible = match desire {
+                    DESIRE_GIFT | DESIRE_MUSIC => phase == PHASE_ACTIVE,
+                    DESIRE_APPETIZER | DESIRE_DINNER | DESIRE_CAKE => anim == 2,
+                    _ => false,
+                };
+                if table_item_visible {
                     // food items sit ON their plate on the table
                     // (full plate images); gift/music have no plate
                     let img: Option<String> = match desire {
