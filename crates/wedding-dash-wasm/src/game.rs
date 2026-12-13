@@ -87,8 +87,10 @@ pub const SERVING: (f64, f64) = (518.0, 30.0);
 pub const SERVING_FRONT: (f64, f64) = (659.0, 230.0);
 /// Chef sprite (+0xb1c): setPos(705,125,-1).
 pub const CHEF_POS: (f64, f64) = (705.0, 125.0);
-/// Cake table (TCakeTable +0xb64): setPos(475,115,-1) (plain SetPos).
-pub const CAKE_TABLE: (f64, f64) = (475.0, 115.0);
+/// Cake display table (TCakeTable +0xb64) sprite top-left. The cake
+/// child sprite's reg point sits at table+(45,46): cake centered on
+/// the tabletop between head table and counter.
+pub const CAKE_TABLE: (f64, f64) = (439.0, 95.0);
 /// Wine table (+0xa84, only if useWineTable): setPos(800-84,250,-1).
 pub const WINE_TABLE: (f64, f64) = (716.0, 250.0);
 /// Drink/champagne station (+0xad0, single object): sprite is QuinnsTable
@@ -3049,7 +3051,7 @@ impl Game {
                     AlertKind::Bridesmaids => rect_of("images/Problems/Fight/fight1", a.pos),
                     AlertKind::Dog => rect_of("images/Problems/dog/dogbarkloop", a.pos),
                     AlertKind::SpeakerWire => rect_of("images/speakerwire", SPEAKER_WIRE_POS),
-                    AlertKind::CakeTip => rect_of(&self.cake_tipped_img, CAKE_TABLE),
+                    AlertKind::CakeTip => rect_of(&self.cake_tipped_img, (CAKE_TABLE.0 + 45.0, CAKE_TABLE.1 + 46.0)),
                     AlertKind::Tissue | AlertKind::Coffee => match a.guest {
                         Some(gi) => {
                             let (x1, _y1, x2, y2) = self.guest_bounds(app, gi);
@@ -3169,7 +3171,9 @@ impl Game {
             path = self.compute_path(pos, target);
             path_target = target;
         }
-        let mut budget = speed * dt_ms / 1000.0;
+        // FUN_00430440: distance = speed * (dt / _DAT_00531c10) with the
+        // binary constant 1024.0 (not 1000) — same for waitress & Quinn.
+        let mut budget = speed * dt_ms / 1024.0;
         while budget > 0.0 {
             let Some(wp) = path.first().copied() else { break };
             let dx = wp.0 - pos.0;
@@ -5559,7 +5563,7 @@ impl Game {
         let shake = if cake_tip { ((self.time_ms / 90.0) as i64).rem_euclid(3) as f64 - 1.0 } else { 0.0 };
         draw_image_rect(ctx, app, "images/cake_table.png", CAKE_TABLE.0 + shake, CAKE_TABLE.1, 90.0, 81.0);
         let cake_img = if cake_tip { self.cake_tipped_img.as_str() } else { self.cake_normal_img.as_str() };
-        draw_anim(ctx, app, cake_img, CAKE_TABLE.0 + shake + 45.0, CAKE_TABLE.1 + 25.0, app.time_ms, false);
+        draw_anim(ctx, app, cake_img, CAKE_TABLE.0 + shake + 45.0, CAKE_TABLE.1 + 46.0, app.time_ms, false);
         // menu panel (+0xa98) with chosen course icons; created after the
         // serving/item tables in the ctor, so it draws ON TOP of them.
         // Icons flash for the first 3000ms at 250ms intervals
@@ -5569,9 +5573,9 @@ impl Game {
         if menu_flash {
             let icons = [self.food_images[2].clone(), self.food_images[5].clone(), self.food_images[8].clone()];
             for (i, icon) in icons.iter().enumerate() {
-                // FUN_00435090 disasm: setPos(x=30-4i, y=35i) — vertical
-                // stack down the portrait panel, slight left drift
-                let (ix, iy) = [(30.0, 0.0), (26.0, 35.0), (22.0, 70.0)][i];
+                // Original capture: icons centered horizontally on the
+                // 99px panel (centers x≈749), stacked at y≈33/66/99.
+                let (ix, iy) = [(33.0, 12.0), (33.0, 45.0), (33.0, 78.0)][i];
                 draw_image_rect(ctx, app, icon, MENU_POS.0 + ix, MENU_POS.1 + iy, 32.0, 23.0);
             }
         }
@@ -5608,6 +5612,17 @@ impl Game {
             draw_anim(ctx, app, "images/speakerwire", SPEAKER_WIRE_POS.0, SPEAKER_WIRE_POS.1, app.time_ms, false);
         }
         draw_image_rect(ctx, app, "images/table/dishbin.png", DISHBIN.0, DISHBIN.1, 50.0, 85.0);
+        // Planning-chosen flower vases (FUN_00451470 tail loop over
+        // DAT_0057f760 count=9, positions DAT_0057f764/DAT_0057f788):
+        // along the serving counter top edge, the dance-disc corners
+        // and one on Quinn's table. Career only.
+        if !self.arcade {
+            const FLOWER_X: [f64; 9] = [765.0, 708.0, 651.0, 594.0, -24.0, 33.0, 90.0, 147.0, 30.0];
+            const FLOWER_Y: [f64; 9] = [175.0, 177.0, 179.0, 175.0, 535.0, 539.0, 543.0, 539.0, 490.0];
+            for i in 0..9 {
+                draw_image(ctx, app, &self.flowers_img, FLOWER_X[i], FLOWER_Y[i]);
+            }
+        }
     }
 
     fn draw_tables_and_guests(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
@@ -5643,15 +5658,17 @@ impl Game {
             if self.guests[gi].table.is_some() && self.guests[gi].visible {
                 self.draw_guest(app, ctx, gi, 0.0);
                 // Table item sprite (guest +0x1bc, FUN_0042a350): the
-                // gift/food item resting on the table in front of the
-                // seated guest (measured top-left = anchor + (33,-13)
-                // on the original 4.10 capture), shown from seating
-                // until delivery — not only in the bubble above.
+                // gift/food item resting on the table centered in
+                // front of the seated guest (measured on the original
+                // 4.10 capture: top-left = anchor + (-11,-13) for the
+                // 26px gift), shown from seating until delivery.
                 let (desire, anim, pos, food) = {
                     let g = &self.guests[gi];
-                    (g.desire, g.anim, g.pos, [g.food_images[2].clone(), g.food_images[5].clone(), g.food_images[8].clone()])
+                    (g.desire, g.anim, g.pos, [g.food_images[0].clone(), g.food_images[3].clone(), g.food_images[6].clone()])
                 };
                 if anim != 2 {
+                    // food items sit ON their plate on the table
+                    // (full plate images); gift/music have no plate
                     let img: Option<String> = match desire {
                         DESIRE_GIFT => Some("images/food/item_gift.png".into()),
                         DESIRE_APPETIZER => Some(food[0].clone()),
@@ -5661,7 +5678,12 @@ impl Game {
                         _ => None,
                     };
                     if let Some(img) = img {
-                        draw_image(ctx, app, &img, pos.0 + 33.0, pos.1 - 13.0);
+                        let iw = app.assets.image(&img).map(|im| im.width() as f64).unwrap_or(match desire {
+                            DESIRE_GIFT => 26.0,
+                            DESIRE_MUSIC => 20.0,
+                            _ => 32.0,
+                        });
+                        draw_image_rect(ctx, app, &img, pos.0 - iw / 2.0 + 2.0, pos.1 - 13.0, iw, app.assets.image(&img).map(|im| im.height() as f64).unwrap_or(28.0));
                     }
                 }
             }
