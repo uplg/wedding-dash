@@ -2779,6 +2779,11 @@ impl Game {
             let a = if g.patience_max / 3.0 < g.patience { 0 } else { 1 };
             self.guests[gi].anim = a;
         } else {
+            // Eating (anim 2, play-once): maintenance must not overwrite
+            // it until the meal finishes (eat_until).
+            if g.anim == 2 && self.time_ms < g.eat_until {
+                return;
+            }
             // FUN_00429b10 seated anims by patience stage (codedesire 8/9 excluded)
             if g.course_idx != 0 && !matches!(g.desire, 0 | 8 | 9) {
                 let stage = g.patience_stage();
@@ -2880,24 +2885,26 @@ impl Game {
     /// checkmark anim plays whenever a task is enqueued to / completes
     /// at it. Spawn the checkmark FX at the destination's bottom-right.
     fn spawn_checkmark(&mut self, dest: &TaskDest) {
+        // checkmark reg point at the destination sprite's center
+        // (on the item itself, not its corner)
         let (x, y) = match dest {
             TaskDest::Guest(gi) => {
                 let p = self.guests[*gi].pos;
-                (p.0 + 20.0, p.1 + 2.0)
+                (p.0, p.1 - 45.0)
             }
             TaskDest::Station(kind) => match kind {
-                StationKind::ChefTable => (800.0, 230.0),
-                StationKind::DrinkTable => (92.0, 528.0),
-                StationKind::ChampagneTable => (94.0, 507.0),
-                StationKind::WineTable => (800.0, 340.0),
-                StationKind::CoupleTable => (443.0, 181.0),
-                StationKind::MusicTable => (815.0, 604.0),
-                StationKind::DishBin => (788.0, 435.0),
+                StationKind::ChefTable => (659.0, 130.0),
+                StationKind::DrinkTable => (50.0, 470.0),
+                StationKind::ChampagneTable => (51.0, 472.0),
+                StationKind::WineTable => (758.0, 295.0),
+                StationKind::CoupleTable => (340.0, 119.0),
+                StationKind::MusicTable => (745.0, 552.0),
+                StationKind::DishBin => (763.0, 392.0),
             },
-            TaskDest::Plate(_, (cx, cy)) => (SERVING.0 + cx + 25.0, SERVING.1 + cy),
+            TaskDest::Plate(_, (cx, cy)) => (SERVING.0 + cx, SERVING.1 + cy - 20.0),
             TaskDest::Alert(uid) => {
                 let p = self.alerts.iter().find(|a| a.uid == *uid).map(|a| a.pos).unwrap_or((400.0, 300.0));
-                (p.0 + 90.0, p.1 + 90.0)
+                (p.0 + 45.0, p.1 + 45.0)
             }
         };
         self.checkmarks.push((x, y, self.time_ms));
@@ -5827,14 +5834,24 @@ impl Game {
                         CARRY_ONE[dc]
                     };
                     // carried item sprite keeps the full planning image
-                    // it was created with (FUN_00434700), not a generic icon
+                    // it was created with (FUN_00434700), not a generic icon.
+                    // FUN_0042d410 offsets are the item sprite's CENTER
+                    // (reg point) relative to the server's reg point:
+                    // plates sit right in her hands, one per hand when
+                    // carrying two (no tray sprite in the original).
                     let icon = match c {
                         CarryKind::Appetizer => self.food_images[0].clone(),
                         CarryKind::Dinner => self.food_images[3].clone(),
                         CarryKind::Cake => self.food_images[6].clone(),
                         _ => c.icon().to_string(),
                     };
-                    draw_image(ctx, app, &icon, sx + ox, sy + oy);
+                    match app.assets.image(&icon) {
+                        Some(im) => {
+                            let (iw, ih) = (im.width() as f64, im.height() as f64);
+                            draw_image_rect(ctx, app, &icon, sx + ox - iw / 2.0, sy + oy - ih / 2.0, iw, ih);
+                        }
+                        None => draw_image(ctx, app, &icon, sx + ox - 25.0, sy + oy - 20.0),
+                    }
                 }
             }
             if self.servers.len() > 1 && i == self.active_server {
@@ -5903,7 +5920,14 @@ impl Game {
                 let wx = (((seed.wrapping_mul(2654435761) >> 8) % 5) - 2) as f64;
                 let wy = (((seed.wrapping_mul(40503) >> 8) % 5) - 2) as f64;
                 if cat == ALERT_DYNAMIC {
-                    draw_image_rect(ctx, app, "images/quinn_alert_balloon.png", x + 120.0 + wx, y - 30.0 + wy, 90.0, 90.0);
+                    // centered on the problem itself (chef fire / bees),
+                    // not offset to the right of it
+                    draw_image_rect(ctx, app, "images/quinn_alert_balloon.png", x - 45.0 + wx, y - 45.0 + wy, 90.0, 90.0);
+                } else if kind == AlertKind::Dog {
+                    // centered on the dog sprite bounds
+                    let (fw, fh, frx, fry) = crate::ui::anim_frame_size(app, "images/Problems/dog/dogbarkloop");
+                    let (cx, cy) = (x - frx + fw / 2.0, y - fry + fh / 2.0);
+                    draw_image_rect(ctx, app, "images/quinn_alert_balloon.png", cx - 45.0 + wx, cy - 45.0 + wy, 90.0, 90.0);
                 } else {
                     draw_image_rect(ctx, app, "images/quinn_alert_balloon.png", x + wx, y + wy, 90.0, 90.0);
                 }
@@ -6008,7 +6032,9 @@ impl Game {
                 // FUN_0042a7d0 position (bx,by), rel bg = (+4,+8)+type
                 // offsets, natural size (32x23 items center in 42x42)
                 let icon_opt: Option<String> = match g.desire {
-                    DESIRE_GIFT => Some("images/food/item_gift.png".into()),
+                    // seated gift desire has NO bubble: the gift box
+                    // rests on the table (table item sprite above)
+                    DESIRE_GIFT => None,
                     DESIRE_APPETIZER => Some(g.food_images[2].clone()),
                     DESIRE_DINNER => Some(g.food_images[5].clone()),
                     DESIRE_CAKE => Some(g.food_images[8].clone()),

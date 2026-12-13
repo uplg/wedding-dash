@@ -932,7 +932,7 @@ pub fn draw_level_intro(app: &mut App) {
         };
         draw_image_rect(&ctx, app, img, tx, ty, tw, th);
         let reveal_animating = revealed && app.planning_reveal_at >= 0.0 && app.time_ms - app.planning_reveal_at < 1900.0;
-        let lbl = if revealed && !reveal_animating { app.t("common.play.label") } else { app.t("telephonebutton") };
+        let lbl = app.t("telephonebutton");
         draw_centered_text(&ctx, &lbl, tx + tw / 2.0, ty + th / 2.0 + 8.0, &format!("24px {}", FONT_SCRIPT), "#1a1a1a");
         let clicked = hover && app.release.map(|p| in_rect(p, tx, ty, tw, th)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, tx, ty, tw, th)).unwrap_or(false);
@@ -957,6 +957,12 @@ pub fn draw_level_intro(app: &mut App) {
         // into the champagne glass at top-right. Afterwards only the
         // rings + Commander button remain (no persistent panel).
         let age = if app.planning_reveal_at >= 0.0 { app.time_ms - app.planning_reveal_at } else { 1e9 };
+        // Original flow: Commander plays the reveal animation, then
+        // the level starts by itself (no second click needed).
+        if age >= 1900.0 {
+            start_level_choices(app, venue, level, correct, choices);
+            return;
+        }
         let total = sel.categories.len();
         let result_key = if correct >= total {
             "planning_result_perfect"
