@@ -797,8 +797,10 @@ pub fn draw_level_intro(app: &mut App) {
     // chooseok telephone button at (800,600) 375x105 bottom-right)
     draw_image_rect(&ctx, app, "images/Wedding Panning/planner_bg.jpg", 0.0, 0.0, 800.0, 600.0);
     // SelectionDialogGenerator recording: line1 (0,10) Monotype34 black,
-    // line2 (0,65) Monotype24 black (baselines = y + ascent)
-    draw_centered_text(&ctx, &app.t("selectionDialog"), 400.0, 31.0, &format!("34px {}", FONT_SCRIPT), "#000000");
+    // line2 (0,65) Monotype24 black. Line1 sits in the golden plaque
+    // (y~3..58, center ~30): baseline 37 centers the ink in the frame
+    // (same correction as the help title).
+    draw_centered_text(&ctx, &app.t("selectionDialog"), 400.0, 37.0, &format!("34px {}", FONT_SCRIPT), "#000000");
     let title = app.t("selectionDialog2");
     // ink measured centered at 416 at cx=400 (accented-glyph bearings):
     // shift left so the ink itself is centered

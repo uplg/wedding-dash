@@ -447,15 +447,14 @@ impl TableState {
         (cx, self.def.y - 25.0)
     }
     /// Seated guest anchor (FUN_00457cb0 disasm): X = chair bounds
-    /// center ((x2-x1)/2 + x1, chair 35 wide -> +17); Y = boundsY2 +
+    /// center ((x2-x1)/2 + x1, chair 35 wide -> +17); Y = boundsY1 +
     /// chairH/2 + 9. Chair bounds are world (FUN_0043b4d0): chair sprite
     /// anchor BL at rel (22+i*sp, 4) => bounds (cx, def.y-25, +35, +30),
-    /// Y = (def.y+5) + 15 + 9 = def.y+29.
+    /// Y = (def.y-25) + 15 + 9 = def.y-1. (The y2 reading put the seated
+    /// frame's head BELOW the chair back, sunk into the table.)
     pub fn guest_anchor(&self, idx: usize) -> (f64, f64) {
-        // FUN_00457cb0 disasm: pos = (boundsCenterX, boundsY2 + chairH/2 + 9)
-        // bounds y2 = def.y+5, h=30 -> y = def.y+29
         let (cx, _cy) = self.chair_pos(idx);
-        (cx + 17.0, self.def.y + 29.0)
+        (cx + 17.0, self.def.y - 1.0)
     }
     pub fn neighbors(&self, idx: usize) -> Vec<usize> {
         let n = self.def.num_chairs.max(0) as usize;
@@ -5576,9 +5575,9 @@ impl Game {
             draw_image_rect(ctx, app, &t.def.table_image, t.def.x, t.def.y, t.w, t.h);
         }
         // seated guests drawn AFTER tables (guests are game-root children
-        // added at creation, after the tables from the ctor): with the drop
-        // anchor Y = chairBottom + chairH/2 + 9 the full seated frame shows
-        // over the tablecloth edge.
+        // added at creation, after the tables from the ctor): anchor
+        // Y = boundsY1 + chairH/2 + 9 puts the seated frame's head above
+        // the chair back, sitting on the chair at the table edge.
         for gi in 0..self.guests.len() {
             if Some(gi) == dragging {
                 continue;
