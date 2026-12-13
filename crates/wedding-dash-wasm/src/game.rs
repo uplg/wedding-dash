@@ -5773,27 +5773,15 @@ impl Game {
     }
 
     /// GuestBook (game +0xaa0 at (0,440), FUN_00431ab0): the "guestbk"
-    /// background and "greenSpread" overlays are absent from the original
-    /// pack (invisible); the "Welcome!" text (30,25) and the four item
-    /// icons at y=67 are drawn until the first delivery hides them
-    /// (FUN_00432010 NULL branch). Icon x: appetizer 30, dinner 70,
-    /// cake 110, gift 150 (float tables in FUN_00431ab0 disasm).
-    fn draw_guestbook(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
-        if self.gb_welcome_visible {
-            // FUN_00431ab0: arial.mvec 14px at rel (30,25)
-            draw_text_left(ctx, FONT_ARIAL, 14.0, "#1a1a1a", 30.0, 440.0 + 25.0 + 10.0, "Welcome!");
-        }
-        if self.gb_icons_visible {
-            let icons = [
-                "images/food/item_appetizer.png",
-                "images/food/item_dinner.png",
-                "images/food/item_cake.png",
-                "images/food/item_gift.png",
-            ];
-            for (i, icon) in icons.iter().enumerate() {
-                draw_image(ctx, app, icon, 30.0 + i as f64 * 40.0, 440.0 + 67.0);
-            }
-        }
+    /// background sprite is absent from the original pack, so the
+    /// whole subtree (Welcome! text at rel (30,25), four item icons
+    /// at y=67) never renders in the original.
+    fn draw_guestbook(&mut self, _app: &mut App, _ctx: &CanvasRenderingContext2d) {
+        // The guestbk sprite is absent from the original pack, so the
+        // whole GuestBook subtree (Welcome! text + item icons) is
+        // invisible in the original — confirmed on captures (bottom
+        // left shows only the champagne table, Quinn/Flo, flowers and
+        // optionally the boostmeter cannon). Nothing to draw here.
     }
 
     fn draw_problems(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
