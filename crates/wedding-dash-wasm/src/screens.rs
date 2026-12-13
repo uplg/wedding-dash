@@ -778,7 +778,8 @@ pub fn draw_level_intro(app: &mut App) {
                 "buttons/planner_btn_idle.png"
             };
             draw_image_rect(&ctx, app, img, bx, by, bw, bh);
-            draw_centered_text(&ctx, &app.t("lets_plan_wedding"), bx + bw / 2.0, by + 42.0, &format!("24px {}", FONT_SCRIPT), "#1a1a1a");
+            // original capture: label ink centers ~15px right of button center
+            draw_centered_text(&ctx, &app.t("lets_plan_wedding"), bx + bw / 2.0 + 15.0, by + 42.0, &format!("24px {}", FONT_SCRIPT), "#1a1a1a");
             if hover
                 && app.release.map(|p| in_rect(p, bx, by, bw, bh)).unwrap_or(false)
                 && app.down_pos.map(|p| in_rect(p, bx, by, bw, bh)).unwrap_or(false)
@@ -802,9 +803,7 @@ pub fn draw_level_intro(app: &mut App) {
     // (same correction as the help title).
     draw_centered_text(&ctx, &app.t("selectionDialog"), 400.0, 37.0, &format!("34px {}", FONT_SCRIPT), "#000000");
     let title = app.t("selectionDialog2");
-    // ink measured centered at 416 at cx=400 (accented-glyph bearings):
-    // shift left so the ink itself is centered
-    draw_centered_text(&ctx, &title, 384.0, 80.0, &format!("24px {}", FONT_SCRIPT), "#000000");
+    draw_centered_text(&ctx, &title, 400.0, 80.0, &format!("24px {}", FONT_SCRIPT), "#000000");
     if tip {
         // planning_tutorial.lua (venue1/level1 only, FUN_00453870): modal
         // tip dialog over the planning screen with the option buttons not
@@ -1099,11 +1098,13 @@ pub fn draw_highscores_screen(app: &mut App) {
     };
     let ctx = app.ctx.clone();
     draw_image_rect(&ctx, app, "hiscore/hiscores_BG.jpg", 0.0, 0.0, 800.0, 600.0);
-    // hiscore recording: header Monotype40 black at y7; gamemode Monotype30
-    draw_centered_text(&ctx, &app.t("highscoreheader"), 400.0, 32.0, &format!("40px {}", FONT_SCRIPT), "#000000");
+    draw_image_rect(&ctx, app, "hiscore/global-hs-bb_large.png", 70.0, 140.0, 280.0, 355.0);
+    // hiscore recording: header Monotype40 black at y7 (ink y15..37 in the
+    // original capture); gamemode Monotype30 black centered cx602
+    draw_centered_text(&ctx, &app.t("highscoreheader"), 400.0, 37.0, &format!("40px {}", FONT_SCRIPT), "#000000");
     // gamemode selector
     let mode_lbl = if app.hiscore_arcade { app.t("gamemode2") } else { app.t("gamemode1") };
-    draw_centered_text(&ctx, &mode_lbl, 612.0, 119.0, &format!("30px {}", FONT_SCRIPT), "#000000");
+    draw_centered_text(&ctx, &mode_lbl, 602.0, 123.0, &format!("30px {}", FONT_SCRIPT), "#000000");
     let arrow_btn = |ctx: &CanvasRenderingContext2d, app: &App, x: f64, y: f64, kind: &str| -> bool {
         let (up, down, over) = match kind {
             "l" => ("buttons/arrowleft_up.png", "buttons/arrowleft_down.png", "buttons/arrowleft_over.png"),
@@ -1125,16 +1126,6 @@ pub fn draw_highscores_screen(app: &mut App) {
     }
     if arrow_btn(&ctx, app, 690.0, 92.0, "r") {
         app.hiscore_arcade = !app.hiscore_arcade;
-        app.hiscore_page = 0;
-    }
-    // category (venue) selector
-    draw_centered_text(&ctx, venue_name(app, app.hiscore_venue), 268.0, 192.0, &format!("700 18px {}", FONT_COMIC), "#1a1a1a");
-    if arrow_btn(&ctx, app, 167.0, 165.0, "bl") {
-        app.hiscore_venue = if app.hiscore_venue <= 1 { 5 } else { app.hiscore_venue - 1 };
-        app.hiscore_page = 0;
-    }
-    if arrow_btn(&ctx, app, 337.0, 165.0, "br") {
-        app.hiscore_venue = if app.hiscore_venue >= 5 { 1 } else { app.hiscore_venue + 1 };
         app.hiscore_page = 0;
     }
     // score list (local) / server state (global)
@@ -1175,54 +1166,75 @@ pub fn draw_highscores_screen(app: &mut App) {
             my_rank = Some(i + 1);
         }
     }
-    ctx.set_font(&format!("17px {}", FONT_COMIC));
+    // category (venue) selector: hidden by the original when the list
+    // is empty (no ink in captures at (168,170) in that state)
+    if !entries.is_empty() {
+        draw_centered_text(&ctx, &venue_name(app, venue), 268.0, 185.0, &format!("20px {}", FONT_SCRIPT), BURGUNDY);
+        if arrow_btn(&ctx, app, 167.0, 165.0, "bl") {
+            app.hiscore_venue = if app.hiscore_venue <= 1 { 5 } else { app.hiscore_venue - 1 };
+            app.hiscore_page = 0;
+        }
+        if arrow_btn(&ctx, app, 337.0, 165.0, "br") {
+            app.hiscore_venue = if app.hiscore_venue >= 5 { 1 } else { app.hiscore_venue + 1 };
+            app.hiscore_page = 0;
+        }
+    }
+    // score rows (recording: rank right box (13,y,75), icon (89,y+2),
+    // name left (110,y,220), score right box (13,y,100000 clamped to 800);
+    // Mono20/Arial17 burgundy, rows y=62+25i; empty rows draw nothing)
     for i in 0..10usize {
         let idx = page * 10 + i;
+        let Some((name, score)) = entries.get(idx) else { continue };
         let y = 62.0 + i as f64 * 25.0;
-        let (label, val) = match entries.get(idx) {
-            Some((n, s)) => (n.clone(), Some(*s)),
-            None => (String::new(), None),
-        };
-        draw_text_left(&ctx, FONT_COMIC, 17.0, "#1a1a1a", 122.0, y + 16.0, &format!("{}.", idx + 1));
-        draw_image_rect(&ctx, app, "hiscore/p1icon.png", 168.0, y + 2.0, 16.0, 16.0);
-        if !label.is_empty() {
-            draw_text_left(&ctx, FONT_COMIC, 17.0, "#1a1a1a", 195.0, y + 16.0, &label);
-        }
-        if let Some(s) = val {
-            draw_text_right(&ctx, FONT_COMIC, 17.0, "#1a1a1a", 425.0, y + 16.0, &s.to_string());
-        }
+        draw_text_right(&ctx, FONT_SCRIPT, 20.0, BURGUNDY, 88.0, y + 15.0, &format!("{}.", idx + 1));
+        draw_image_rect(&ctx, app, "hiscore/p1icon.png", 89.0, y + 2.0, 16.0, 16.0);
+        draw_text_left(&ctx, FONT_SCRIPT, 20.0, BURGUNDY, 110.0, y + 15.0, name);
+        draw_text_right(&ctx, FONT_ARIAL, 17.0, BURGUNDY, 800.0, y + 12.0, &score.to_string());
     }
-    if arrow_btn(&ctx, app, 420.0, 225.0, "u") && app.hiscore_page > 0 {
-        app.hiscore_page -= 1;
-    }
-    if arrow_btn(&ctx, app, 420.0, 430.0, "d") && (app.hiscore_page + 1) * 10 < entries.len() {
-        app.hiscore_page += 1;
+    if entries.len() > 10 {
+        if arrow_btn(&ctx, app, 420.0, 225.0, "u") && app.hiscore_page > 0 {
+            app.hiscore_page -= 1;
+        }
+        if arrow_btn(&ctx, app, 420.0, 430.0, "d") && (app.hiscore_page + 1) * 10 < entries.len() {
+            app.hiscore_page += 1;
+        }
     }
     // right panel
     if tab_global {
         draw_image_rect(&ctx, app, "hiscore/global-hs-bb_small.png", 470.0, 150.0, 256.0, 206.0);
-        draw_centered_text(&ctx, &app.t("globalhighscores"), 598.0, 180.0, &format!("700 17px {}", FONT_COMIC), "#1a1a1a");
-        rich_text(&ctx, &app.t("globalhighscoreinfo"), 485.0, 200.0, 226.0, FONT_COMIC, 13.0, "#1a1a1a", true);
-        if script_button(&ctx, app, (560.0, 280.0, 100.0, 44.0), &app.t("moreinfo"), BtnKind::GoldLong) {
-            app.sfx("audio/sfx/dialog_click.ogg");
-        }
-        // server unreachable (original server defunct): error text (475,400)
-        rich_text(&ctx, &app.t("ui.dialog.highscores.global.server_error.message"), 475.0, 420.0, 258.0, FONT_COMIC, 15.0, "#a02020", true);
+        // server/error texts: box (475,400,258,130) flags18 Mono18 black
+        // (original server defunct: error state, as captured)
+        rich_text_box(
+            &ctx,
+            &app.t("ui.dialog.highscores.global.server_error.message"),
+            475.0,
+            400.0,
+            258.0,
+            130.0,
+            FONT_SCRIPT,
+            18.0,
+            "#000000",
+            true,
+            true,
+        );
     } else {
         draw_image_rect(&ctx, app, "hiscore/local-hs-bb.png", 470.0, 150.0, 270.0, 297.0);
+        // tab labels stacked in the panel (captured ink baselines
+        // ~220/240/260 centered cx~602, Mono30)
+        for (key, by) in [("localhighscores", 220.0), ("globalhighscores", 240.0), ("topplayers", 260.0)] {
+            draw_centered_text(&ctx, &app.t(key), 602.0, by, &format!("30px {}", FONT_SCRIPT), "#000000");
+        }
         if let Some(rank) = my_rank {
             rich_text(&ctx, &app.t_args("yourrank", &[&rank.to_string()]), 485.0, 175.0, 240.0, FONT_COMIC, 15.0, "#1a1a1a", true);
             rich_text(&ctx, &app.t("congratshighscore"), 485.0, 205.0, 240.0, FONT_COMIC, 14.0, "#1a1a1a", true);
-        } else {
-            rich_text(&ctx, &app.t("scorednq"), 485.0, 205.0, 240.0, FONT_COMIC, 14.0, "#1a1a1a", true);
         }
     }
     let view_lbl = if tab_global { app.t("viewlocal") } else { app.t("viewglobal") };
-    if script_button(&ctx, app, (188.0, 501.0, 158.0, 51.0), &view_lbl, BtnKind::PurpleLong) {
+    if button(&ctx, app, (188.0, 501.0, 158.0, 51.0), &view_lbl, BtnKind::PurpleLong, 24.0, FONT_SCRIPT, "#000000") {
         tab_global = !tab_global;
         app.hiscore_page = 0;
     }
-    if script_button(&ctx, app, (400.0, 553.0, 100.0, 44.0), &app.t("back"), BtnKind::GoldLong) {
+    if button(&ctx, app, (350.0, 553.0, 100.0, 44.0), &app.t("back"), BtnKind::GoldLong, 24.0, FONT_SCRIPT, "#000000") {
         app.screen = Screen::MainMenu;
         return;
     }
