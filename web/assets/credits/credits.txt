@@ -1,0 +1,116 @@
+[ImaginEngine, Inc.]
+
+[Executive Producer]	| [Producer/Designer]
+Bridget Erdmann		| Jen Lak	
+			| 
+
+[Artists]		| [Engineering]
+Bridget Erdmann		| Robert Hoffman	
+Shawn Brownell		| Tim Ko
+			| Nick Baker
+			| Fred Nessopoulous
+
+[Quality Assurance]	| [Special Thanks]
+Jen Penkul		| Amy Sanborn
+Ben Hopkins		|
+
+
+[PlayFirst]
+
+Lead Producer - Angel Inokon 
+Lead Software Engineer - Eric Snider
+Lead Designer - Michelle Woods
+Lead Artist - David Ryan Paul
+
+
+
+[Executive Producer]	| [Senior Producer]
+Kenny Dinkin		| Craig Bocks
+			| Rebekah Cunningham
+
+[Game Design]			| [Level Design]
+Michelle Woods			| Michelle Woods
+Ethan Levy			| Jacob Rohrer
+
+[Art Director]			| [Script and Writing]			
+Nick Stern			| Michelle Woods
+
+[Lead Quality Assurance]		| [Quality Assurance]
+Devin Grayson				| Christopher Dunn
+					| Amy Belden
+					| Adam Gourdin
+					| Drew McKinney	
+					| Rebekah Cunningham
+
+[Additional Software Engineering] 	| [Marketing Manager]
+Oliver Marsh				| Kirem Marnett		
+
+	
+
+[Special Thanks]
+John Welch, Heidi Perry, Sheridan Hitchens, Maria Waters, Derek Smith, Michael McCormick, Jim Brooks, Hung Chang, and Brad Simon.
+
+[Playground Game Engine] 
+Tim Mensch (Lead)
+Reggie Seagraves (Mac Lead)
+Brad Edelman
+Jim Brooks 
+
+[Website Support ]
+Bruce Sherrod
+Wes Chao
+Peri Cumali
+Shannon Prickett
+Glenn Mulvaney
+
+
+[Dragonfly Game Design]
+
+[Producer/Designer]	
+Michael Gesner
+
+[Engineering]
+Michael Melson	
+Allen Seitz
+
+
+[Box Industries]
+
+[Animation]
+Aubrey Ankrum
+
+
+
+[Animotion]
+
+[Animation]
+David Hicock
+Larry Royer
+
+[Assistant Animators]
+Dave Allen
+Marlana Cogan
+Steve Dahler
+Babette Daniels
+Taegan Grice
+Timothy Jones
+Emily Skidmore
+Frank Tingue
+
+
+
+[SomaTone Interactive Audio]
+
+[Music]	
+Kane Minkus
+
+[Sound Effects]
+Nick Thomas
+
+
+[Special Thanks] 
+To the following businesses for their inspirational wedding art:
+Shinmin Li - I Dream of Cake
+Hollye Mackler - Hollye Mackler Designs
+
+© 2007 PlayFirst, Inc.  All Rights Reserved.  PlayFirst, the PlayFirst logo, and Wedding Dash are trademarks of PlayFirst, Inc.  PlayFirst and the PlayFirst logo are registered in the U.S. and other countries.  Protected by copyright and licenses restricting use, copying, distribution, and decompilation.

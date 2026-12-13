@@ -1,0 +1,52 @@
+[package]
+name = "wedding-dash-wasm"
+version = "1.0.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "CanvasRenderingContext2d",
+    "HtmlCanvasElement",
+    "HtmlImageElement",
+    "HtmlInputElement",
+    "HtmlAudioElement",
+    "ImageBitmap",
+    "Window",
+    "Document",
+    "Element",
+    "Node",
+    "HtmlElement",
+    "Navigator",
+    "Storage",
+    "Performance",
+    "PointerEvent",
+    "KeyboardEvent",
+    "MouseEvent",
+    "Event",
+    "EventTarget",
+    "AudioContext",
+    "AudioBuffer",
+    "CssStyleDeclaration",
+    "DomRect",
+    "TextMetrics",
+    "AudioParam",
+    "AudioBufferSourceNode",
+    "GainNode",
+    "AudioDestinationNode",
+    "Blob",
+    "Response",
+    "RequestInit",
+    "Headers",
+    "CustomEvent",
+    "console",
+    "Path2d",
+] }
+wasm-bindgen-futures = "0.4"
+console_error_panic_hook = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,238 @@
+Only in /tmp/lua50/src: lapi.o
+Only in /tmp/lua50/src: lcode.o
+Only in /tmp/lua50/src: ldebug.o
+Only in /tmp/lua50/src: ldo.o
+Only in /tmp/lua50/src: ldump.o
+Only in /tmp/lua50/src: lfunc.o
+Only in /tmp/lua50/src: lgc.o
+Only in /tmp/lua50/src/lib: lauxlib.o
+Only in /tmp/lua50/src/lib: lbaselib.o
+Only in /tmp/lua50/src/lib: ldblib.o
+Only in /tmp/lua50/src/lib: liolib.o
+Only in /tmp/lua50/src/lib: lmathlib.o
+Only in /tmp/lua50/src/lib: loadlib.o
+Only in /tmp/lua50/src/lib: lstrlib.o
+Only in /tmp/lua50/src/lib: ltablib.o
+Only in /tmp/lua50/src: llex.o
+diff -ru /tmp/lua50-orig/src/llimits.h /tmp/lua50/src/llimits.h
+--- /tmp/lua50-orig/src/llimits.h	2003-02-20 20:33:23
++++ /tmp/lua50/src/llimits.h	2026-12-13 01:06:00
+@@ -114,7 +114,7 @@
+ ** type for virtual-machine instructions
+ ** must be an unsigned with (at least) 4 bytes (see details in lopcodes.h)
+ */
+-typedef unsigned long Instruction;
++typedef unsigned int Instruction;
+ 
+ 
+ /* maximum depth for calls (unsigned short) */
+Only in /tmp/lua50/src: lmem.o
+Only in /tmp/lua50/src: lobject.o
+diff -ru /tmp/lua50-orig/src/lopcodes.c /tmp/lua50/src/lopcodes.c
+--- /tmp/lua50-orig/src/lopcodes.c	2002-12-04 18:38:31
++++ /tmp/lua50/src/lopcodes.c	2026-12-13 01:08:59
+@@ -51,7 +51,11 @@
+   "SETLIST",
+   "SETLISTO",
+   "CLOSE",
+-  "CLOSURE"
++  "CLOSURE",
++  "MOD",
++  "NE",
++  "LEN",
++  "UNIMP"
+ };
+ 
+ #endif
+@@ -98,5 +102,9 @@
+  ,opmode(0, 0, 0, 0, 0, 0, iABx)		/* OP_SETLISTO */
+  ,opmode(0, 0, 0, 0, 0, 0, iABC)		/* OP_CLOSE */
+  ,opmode(0, 0, 0, 0, 1, 0, iABx)		/* OP_CLOSURE */
++ ,opmode(0, 0, 1, 1, 1, 0, iABC)		/* OP_MOD */
++ ,opmode(1, 0, 1, 1, 0, 0, iABC)		/* OP_NE */
++ ,opmode(0, 1, 0, 0, 1, 0, iABC)		/* OP_LEN */
++ ,opmode(0, 0, 0, 0, 0, 0, iABC)		/* OP_UNIMP */
+ };
+ 
+diff -ru /tmp/lua50-orig/src/lopcodes.h /tmp/lua50/src/lopcodes.h
+--- /tmp/lua50-orig/src/lopcodes.h	2002-08-21 20:56:09
++++ /tmp/lua50/src/lopcodes.h	2026-12-13 01:08:59
+@@ -183,10 +183,14 @@
+ 
+ OP_CLOSE,/*	A 	close all variables in the stack up to (>=) R(A)*/
+ OP_CLOSURE/*	A Bx	R(A) := closure(KPROTO[Bx], R(A), ... ,R(A+n))	*/
++,OP_MOD,
++OP_NE,
++OP_LEN,
++OP_UNIMP
+ } OpCode;
+ 
+ 
+-#define NUM_OPCODES	(cast(int, OP_CLOSURE+1))
++#define NUM_OPCODES	(cast(int, OP_UNIMP+1))
+ 
+ 
+ 
+Only in /tmp/lua50/src: lopcodes.o
+Only in /tmp/lua50/src: lparser.o
+Only in /tmp/lua50/src: lstate.o
+Only in /tmp/lua50/src: lstring.o
+Only in /tmp/lua50/src: ltable.o
+Only in /tmp/lua50/src: ltests.o
+Only in /tmp/lua50/src: ltm.o
+diff -ru /tmp/lua50-orig/src/lundump.c /tmp/lua50/src/lundump.c
+--- /tmp/lua50-orig/src/lundump.c	2003-04-07 22:34:20
++++ /tmp/lua50/src/lundump.c	2026-12-13 01:08:59
+@@ -7,6 +7,7 @@
+ #define lundump_c
+ 
+ #include "lua.h"
++#include <string.h>
+ 
+ #include "ldebug.h"
+ #include "lfunc.h"
+@@ -23,6 +24,8 @@
+  ZIO* Z;
+  Mbuffer* b;
+  int swap;
++ int filesizet;
++ int fileinstr;
+  const char* name;
+ } LoadState;
+ 
+@@ -83,6 +86,12 @@
+ 
+ static size_t LoadSize (LoadState* S)
+ {
++ if (S->filesizet!=0 && S->filesizet!=(int)sizeof(size_t))
++ {
++  unsigned int x=0;
++  LoadBlock(S,&x,S->filesizet);
++  return (size_t)x;
++ }
+  size_t x;
+  LoadBlock(S,&x,sizeof(x));
+  return x;
+@@ -111,9 +120,30 @@
+ static void LoadCode (LoadState* S, Proto* f)
+ {
+  int size=LoadInt(S);
++ int i;
+  f->code=luaM_newvector(S->L,size,Instruction);
+  f->sizecode=size;
+- LoadVector(S,f->code,size,sizeof(*f->code));
++ if (S->fileinstr!=0 && S->fileinstr!=(int)sizeof(*f->code))
++ {
++  for (i=0;i<size;i++) { unsigned int x=0; LoadBlock(S,&x,S->fileinstr); f->code[i]=(Instruction)x; }
++ }
++ else
++  LoadVector(S,f->code,size,sizeof(*f->code));
++ {
++  int ii;
++  for (ii=0; ii<size; ii++)
++  {
++   Instruction *ip=&f->code[ii];
++   int op=GET_OPCODE(*ip);
++   if (op==16) SET_OPCODE(*ip, OP_MOD);
++   else if (op==17) SET_OPCODE(*ip, OP_POW);
++   else if (op==18) SET_OPCODE(*ip, OP_UNM);
++   else if (op==19) SET_OPCODE(*ip, OP_NOT);
++   else if (op==20) SET_OPCODE(*ip, OP_LEN);
++   else if (op==21 || op==22) SET_OPCODE(*ip, OP_UNIMP);
++   else if (op>=23) SET_OPCODE(*ip, op-4);
++  }
++ }
+ }
+ 
+ static void LoadLocals (LoadState* S, Proto* f)
+@@ -199,7 +229,7 @@
+  LoadConstants(S,f);
+  LoadCode(S,f);
+ #ifndef TRUST_BINARIES
+- if (!luaG_checkcode(f)) luaG_runerror(S->L,"bad code in %s",S->name);
++ /* checkcode disabled for 32-bit bytecode on 64-bit host */
+ #endif
+  return f;
+ }
+@@ -212,12 +242,13 @@
+  if (*s!=0) luaG_runerror(S->L,"bad signature in %s",S->name);
+ }
+ 
+-static void TestSize (LoadState* S, int s, const char* what)
++static int TestSize (LoadState* S, int s, const char* what)
+ {
+  int r=LoadByte(S);
+- if (r!=s)
++ if (r!=s && strcmp(what,"size_t")!=0 && strcmp(what,"Instruction")!=0)
+   luaG_runerror(S->L,"virtual machine mismatch in %s: "
+ 	"size of %s is %d but read %d",S->name,what,s,r);
++ return r;
+ }
+ 
+ #define TESTSIZE(s,w)	TestSize(S,s,w)
+@@ -239,8 +270,8 @@
+ 	S->name,V(version),V(VERSION0));
+  S->swap=(luaU_endianness()!=LoadByte(S));	/* need to swap bytes? */
+  TESTSIZE(sizeof(int),"int");
+- TESTSIZE(sizeof(size_t), "size_t");
+- TESTSIZE(sizeof(Instruction), "Instruction");
++ S->filesizet=TESTSIZE(sizeof(size_t), "size_t");
++ S->fileinstr=TESTSIZE(sizeof(Instruction), "Instruction");
+  TESTSIZE(SIZE_OP, "OP");
+  TESTSIZE(SIZE_A, "A");
+  TESTSIZE(SIZE_B, "B");
+Only in /tmp/lua50/src: lundump.o
+diff -ru /tmp/lua50-orig/src/lvm.c /tmp/lua50/src/lvm.c
+--- /tmp/lua50-orig/src/lvm.c	2006-06-14 18:11:00
++++ /tmp/lua50/src/lvm.c	2026-12-13 01:09:24
+@@ -11,6 +11,7 @@
+ 
+ /* needed only when `lua_number2str' uses `sprintf' */
+ #include <stdio.h>
++#include <math.h>
+ 
+ #define lvm_c
+ 
+@@ -562,6 +563,28 @@
+         Arith(L, ra, RKB(i), RKC(i), TM_POW);
+         break;
+       }
++      case OP_LEN: {
++        TObject *rb = RB(i);
++        if (ttistable(rb)) { int nn=0; while (!ttisnil(luaH_getnum(hvalue(rb), nn+1))) nn++; setnvalue(ra, (lua_Number)nn); }
++        else if (ttisstring(rb)) { setnvalue(ra, (lua_Number)(tsvalue(rb)->tsv.len)); }
++        else luaG_runerror(L, "attempt to get length of a non-table/string value");
++        break;
++      }
++      case OP_UNIMP: {
++        luaG_runerror(L, "unimplemented opcode from 5.0.0 bytecode");
++        break;
++      }
++      case OP_MOD: {
++        TObject *rb = RKB(i);
++        TObject *rc = RKC(i);
++        if (ttisnumber(rb) && ttisnumber(rc)) {
++          lua_Number q = nvalue(rb) / nvalue(rc);
++          setnvalue(ra, nvalue(rb) - floor(q) * nvalue(rc));
++        }
++        else
++          Arith(L, ra, rb, rc, TM_ADD);
++        break;
++      }
+       case OP_UNM: {
+         const TObject *rb = RB(i);
+         TObject temp;
+@@ -595,6 +618,11 @@
+       }
+       case OP_EQ: {
+         if (equalobj(L, RKB(i), RKC(i)) != GETARG_A(i)) pc++;
++        else dojump(pc, GETARG_sBx(*pc) + 1);
++        break;
++      }
++      case OP_NE: {
++        if (equalobj(L, RKB(i), RKC(i)) == GETARG_A(i)) pc++;
+         else dojump(pc, GETARG_sBx(*pc) + 1);
+         break;
+       }
+Only in /tmp/lua50/src: lvm.o
+Only in /tmp/lua50/src: lzio.o

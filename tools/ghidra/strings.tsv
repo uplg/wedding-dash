@@ -1,0 +1,3057 @@
+0053052c	bad allocation
+005305b0	QuinnEventsCompleted
+005305c8	assets/audio/sfx/dog_bark.ogg
+005305e8	assets/audio/sfx/bridesmaids_fight.ogg
+00530617	Cassets/images/Problems/Fight/exit4.xml
+00530640	assets/images/Problems/Fight/exit3.xml
+00530668	assets/images/Problems/Fight/exit2.xml
+00530690	assets/images/Problems/Fight/exit1.xml
+005306b8	assets/images/Problems/Fight/fight3.xml
+005306e0	assets/images/Problems/Fight/fight2.xml
+00530708	assets/images/Problems/Fight/fight1.xml
+00530730	assets/images/Problems/Fight/enter3.xml
+00530758	assets/images/Problems/Fight/enter2.xml
+00530780	assets/images/Problems/Fight/enter1.xml
+005307af	Cassets/images/Problems/dog/dogleave.xml
+005307d8	assets/images/Problems/dog/dogbark.xml
+00530800	assets/images/Problems/dog/dogenter.xml
+00530828	bgHappy%.2d
+00530834	bgNeutral%.2d
+00530844	bgMad%.2d
+00530850	pause
+005308b0	assets/images/Problems/table_tipped
+005308d4	assets/images/cake_table
+005308f0	assets/audio/sfx/cake_teetering.ogg
+0053097c	button%d
+00530988	newplayer
+00530994	editname
+005309a0	chooseok
+005309ac	delete
+005309b4	GetSelectedPlayerName
+005309cc	GetCurrentSelectedUser
+005309e4	SetPlayerChoices
+005309fc	</font>
+00530a04	<font color='
+00530a20	%02x%02x%02x%02x
+00530a3e	o@headercolor
+00530a4c	fontcolor
+00530a58	fontsize
+00530af4	version
+00530b64	enterok
+00530b6c	nameedit
+00530b78	audio/sfx/keystroke.ogg
+00530ba8	%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %f, %d, %d, %d, %d
+00530bfc	%d.%m.%Y %H:%M:%S
+00530c10	SessionData
+00530c1c	1.0, %d, %d, %d, %d
+00530c30	%d.%d, %d, %d, %d
+00530c44	Progress-15
+00530c50	Progress-30
+00530c5c	Progress-59
+00530c74	PauseComicScreenTimer
+00530c8c	StartComicScreenTimer
+00530ca4	LevelCompleteArcade
+00530cc0	LevelCompleteStory
+00530cd4	, %d, %d, %d, %d
+00530ce8	%d.%d, 
+00530cfc	list<T> too long
+00530d8c	scrolldown
+00530d98	scrollup
+00530da4	rankvalue
+00530db0	yourrankglobalinfo
+00530dc4	yourrank
+00530dd4	congratulations
+00530de4	topplayers
+00530df0	global
+00530df8	local
+00530e00	category
+00530e14	error
+00530e1c	server
+00530e24	highscoresasterisk
+00530e38	eligible_no_astrix
+00530e4c	eligible
+00530e60	categoryright
+00530e70	categoryleft
+00530e80	moreinfo
+00530e8c	viewlocal
+00530ea0	submit
+00530ea8	rightpanelsmall
+00530eb8	rightpanel
+00530ec4	gamemode1
+00530ed0	gamemode2
+00530edc	scripts/hiscoresubmit.lua
+00530ef8	gamemoderight
+00530f08	gamemodeleft
+00530f18	gamemode
+00530f24	leftpanel
+00530f30	p1_%d
+00530f38	score%d
+00530f40	name%d
+00530fc4	eligiblescore
+00530fd4	submiterrorok
+00530fe4	submiterror
+00530ff0	submitconnect
+00531000	remember
+0053100c	passedit
+00531018	accountedit
+00531024	submitcancel
+00531034	submittoserver
+00531044	passeditbox
+00531050	accounteditbox
+00531060	nameeditbox
+0053106c	passtext
+00531078	nametext
+00531084	yourpfaccount
+00531094	yourscore
+005310a0	playertext
+005310ac	headershadow
+005310bc	header
+005310d3	@GameWindow
+005311b4	assets/images/Quinn_expert
+005311d0	assets/images/Quinn_normal
+005311ec	assets/images/Quinn_poor
+00531208	totalScore
+00531214	totalscore
+00531220	masterscore
+0053122c	passscore
+00531238	lets_plan
+00531244	lets_plan_wedding
+00531258	buttonname
+00531264	fonts/monotype_corsiva.mvec
+00531280	images/character/Brides and Grooms/gmg4_normal
+005312b0	images/character/Brides and Grooms/gmg3_normal
+005312e0	images/character/Brides and Grooms/gmg2_normal
+00531310	images/character/Brides and Grooms/gmg1_normal
+00531340	images/character/Brides and Grooms/gen_g3_normal
+00531374	images/character/Brides and Grooms/gen_g2_normal
+005313a8	images/character/Brides and Grooms/gen_g1_normal
+005313dc	images/character/Brides and Grooms/bfg4_normal
+0053140c	images/character/Brides and Grooms/bfg3_normal
+0053143c	images/character/Brides and Grooms/bfg2_normal
+0053146c	images/character/Brides and Grooms/bfg1_normal
+0053149c	images/character/Brides and Grooms/gen_b3_normal
+005314d0	images/character/Brides and Grooms/gen_b2_normal
+00531504	images/character/Brides and Grooms/gen_b1_normal
+00531538	expert
+00531540	images/expertbadge
+00531554	FutureGroom
+00531560	FutureBride
+00531576	(?ui.dialog.metamap.title
+00531590	ui.dialog.restartlevel.title
+005315b0	continue
+005315bc	assets/buttons/planner_btn_down
+005315dc	assets/buttons/planner_btn_hl
+005315fc	assets/buttons/planner_btn_idle
+0053161c	assets/buttons/buttondown
+00531638	assets/buttons/buttonrollover
+00531658	assets/buttons/buttonup
+00531672	L>fonts/arial.mvec
+0053168f	=assets/audio/sfx/end_of_level_lose.ogg
+005316b8	buttons/btn_down_long
+005316d0	buttons/btn_hl_long
+005316e4	buttons/btn_idle_long
+005316fc	assets/audio/sfx/expert_score.ogg
+00531720	assets/audio/sfx/end_of_level.ogg
+00531744	http://www.playfirst.com/privacypolicy.html
+00531770	scripts/privacy.lua
+00531784	scripts/closeconfirm.lua
+005317a7	?anonymous
+005317b4	scripts/mainloop.lua
+005317cc	InQuitConfirm
+005317dc	InGame
+005317e4	QuitApplication
+005317f4	InSplashScreen
+00531804	PlayComicMusic
+00531814	LaunchPrivacyPolicy
+00531828	GetRandomRange
+00531838	SelectionDialog
+00531848	PauseMenu
+00531854	MetaMap
+0053185c	UpgradeDialog
+0053186c	EnterNameWindow
+0053187c	CreditsWindow
+0053188c	ChoosePlayerWindow
+005318a0	HiscoreWindow
+005318b0	Slider
+005318b8	OptionsWindow
+005318c8	MainMenu
+005318d4	cursor/cursor?colorkeyed
+005318f0	VersionNumber
+00531900	ArcadeModeSessionTime
+00531918	StoryModeSessionTime
+00531930	ArcadeModePlayTime
+00531944	StoryModePlayTime
+00531958	LatestLevelArcade
+0053196c	LatestLevelStory
+00531980	SessionTime
+0053198c	scripts/metrics.lua
+005319a0	windowtitle
+005319ac	curuser
+005319b4	user1
+005319bc	currentUser
+005319c8	weddingdash_career
+005319dc	weddingdash_endlessreception
+005319fc	assets/scripts/arcadeMetamap.lua
+00531a20	Expert%d.%d
+00531a2c	lastLevel
+00531a38	lastMap
+00531a40	Score%d.%d
+00531a60	isFirstTime
+00531a6c	ui.dialog.highscores.global.welcome.label
+00531a98	changeplayer
+00531aa8	welcome
+00531b1c	assets/audio/music/uptempo_2.ogg
+00531b40	assets/audio/music/cannon_in_d.ogg
+00531bcc	moregames
+00531bd8	xsell/xsell.xml
+00531be8	inPauseMenu
+00531bf7	?fx/fx_ui_sparkle.lua
+00531c28	invalid map/set<T> iterator
+00531c4a	-Cimages/character/Quinn/quinnblink2.xml
+00531cbf	BHideMainMenu
+00531cd0	GetCurrentLevel
+00531ce0	GetCurrentVenue
+00531cf0	GetBestScore
+00531d00	GetLevelStatus
+00531d10	SetComicOff
+00531d1c	IsFirstTime
+00531d28	GetCurrentUser
+00531d38	GetUser
+00531d40	SetWelcomeName
+00531d68	assets/scripts/album.lua
+00531d84	button%d.%d
+00531d90	assets/scripts/game%d.%d.lua
+00531db0	assets/scripts/arcade%d.lua
+00531dcc	arcadeLevel
+00531e3c	%s: %d
+00531e44	%s: %d %s: %d
+00531e54	current_venue
+00531e64	best_score
+00531e70	expert_goal
+00531e7c	beginner_goal
+00531e8c	current_level
+00531e9c	images/metamap/level_selected
+00531ebc	images/metamap/level_open_expert
+00531ee0	images/metamap/level_open
+00531efc	images/metamap/level_locked
+00531f7f	Cassets/images/metamap/metamap_venue5
+00531fa8	assets/images/metamap/metamap_venue4
+00531fd0	assets/images/metamap/metamap_venue3
+00531ff8	assets/images/metamap/metamap_venue2
+0053202c	levelMarker%d_%d
+00532040	album
+0053204c	gameMode
+00532058	arcade
+00532060	showAll
+00532068	config
+00532076	)Cassets/images/metamap/eyes.xml
+00532098	PlayButton
+005320a4	RestartLevel
+005320b4	GetCurrentMap
+005320c4	ToLevel
+005320cc	vector<T> too long
+00532144	musiclevel
+00532150	musiclevelslider
+00532164	soundlevel
+00532170	sfxlevelslider
+00532180	soundoff
+0053218c	mutebox
+00532194	fullscreen
+005321a0	SaveVolumes
+00532214	DeliverMsg
+00532220	assets/images/iconAlone
+00532238	QuinnEventsGenerated
+0053225e	i@scoreFix
+0053226c	Can't find event by key. Key = %d
+00532290	FixDynamicQuinnEvent() -- eventKey = %d
+005322b8	assets/images/quinn_alert_balloon_highlight_selected.png
+005322f4	assets/images/quinn_alert_balloon_highlight.png
+00532324	assets/images/quinn_alert_balloon.png
+0053234c	correct
+00532354	selection
+005323dc	planning_result_perfect
+005323f4	planning_result_okay
+0053240c	planning_result_bad
+00532420	button%d%d
+00532438	selectionDone
+00532448	Groupgap
+00532454	ButtonXGap
+00532466	H@ButtonY
+00532476	Q@ButtonX
+00532480	assets/buttons/btn_idle_long
+005324a0	assets/audio/sfx/phone_dial_tone.ogg
+005324c8	assets/audio/sfx/planning_lose.ogg
+005324ec	assets/audio/sfx/planning_win.ogg
+00532510	assets/audio/sfx/planning_wrong_choice.ogg
+0053253c	assets/audio/sfx/planning_right_choice.ogg
+00532568	assets/images/Wedding Panning/planning_end_note
+00532598	assets/images/Wedding Panning/points_heart.png
+005325f7	@PreWeddingSelection
+0053260c	images/Wedding Panning/wp_down
+0053262c	images/Wedding Panning/wp_over
+0053264c	IsSelectDone
+0053265c	PlaceOrder
+00532668	HideOkButton
+00532678	InitScoring
+00532684	Select
+0053268c	SaveSelection
+0053269c	oN6FaIuBkAAA
+005326b4	firstpeek
+005326c0	weddingdash
+005326cc	IsNameInUse
+005326d8	DeleteUser
+005326e4	ChangeCurrentUserName
+005326fc	SetCurrentUser
+0053270c	CreateNewUser
+0053271c	GetNumUsers
+00532728	SetCurrentGameMode
+0053273c	ToggleSoundMute
+0053274c	ToggleFullScreen
+005327c4	scale
+005327cc	sliderrollimage
+005327dc	sliderimage
+005327e8	railimage
+00532838	</outline>
+00532844	<outline color='%.2x%.2x%.2x' size='%d'>
+005328b6	b@map/set<T> too long
+005328cc	texture_name
+005328dc	pulse_interval
+005328ec	use_position_offset
+00532900	velocity
+0053290c	randomize_rotation_speed
+00532928	rotation_speed
+00532938	fadeout_point
+00532948	duration
+00532954	position_offset
+00532964	rotation
+00532970	end_scale
+0053297c	start_scale
+0053298c	position
+00532998	fromgame
+005329a4	font_size
+005329c0	color
+005329d0	outlineColor
+005329e0	outline
+005329e8	sound_name
+005329f4	override_sound_from_game
+00532a10	looping
+00532a18	particles_script
+00532a2c	particles
+00532a38	sound
+00532a40	sprite
+00532a48	sfx_list
+00532a54	_ALERT
+00532a5c	LOVESICK_PAIR
+00532a6c	SPEAKER_UNPLUGGED
+00532a80	BRIDESMAIDS_FIGHTING
+00532a98	CAKE_TIPPING
+00532aa8	UNCLE_DRUNK
+00532ab4	AUNT_CRYING
+00532ac0	QUINN_ON_HER_WAY
+00532ad4	QUINN_EVENT_STARTED
+00532ae8	QUINN_EVENT_SOLVED
+00532afc	SERVER
+00532b04	PLANNER
+00532b0c	WAITRESS_SELECTED
+00532b20	ITEM_DELIVERED
+00532b30	BONUS_DRINK
+00532b3c	BONUS_MUSIC
+00532b48	BONUS_MATCH
+00532b54	BONUS_DANCE
+00532b60	BONUS_GIFT
+00532b6c	BONUS_CAKE
+00532b78	BONUS_DINNER
+00532b88	BONUS_APPETIZER
+00532b98	BONUS_SIT
+00532ba4	ITEM_PICKEDUP
+00532bb4	ITEM_CREATED
+00532bc4	WANT_DANCE
+00532bd0	WANT_COFFEE
+00532bdc	WANT_TISSUE
+00532be8	WANT_RESIT
+00532bf4	WANT_MATCH
+00532c00	WANT_DRINK
+00532c0c	WANT_MUSIC
+00532c18	WANT_CAKE
+00532c24	WANT_DINNER
+00532c30	WANT_APPETIZER
+00532c40	WANT_GIFT
+00532c4c	WANT_SIT
+00532c58	REQUEST_DESIRE
+00532c68	start
+00532c78	parameter
+00532c84	condition
+00532c90	action
+00532c98	triggers
+00532ca4	TutorialSteps
+00532cb4	assets/images/pointleft
+00532cd4	MUSIC
+00532ce4	GUEST
+00532cec	LOVESICK_WOMAN
+00532cfc	LOVESICK_MAN
+00532d0c	QUINN
+00532d14	assets/audio/sfx/tutorial_window.ogg
+00532d3c	StartBridesMaids
+00532d50	ServerCanPickUpAnything
+00532d68	PauseServerPickup
+00532d7c	RestrictServerPickUpToCakeOnly
+00532d9c	RestrictServerPickUpToDinnersOnly
+00532dc0	RestrictServerPickUpToAppetizersOnly
+00532de8	RestrictServerPickUpToGiftsOnly
+00532e08	TurnOffRestrictedSeating
+00532e24	RestrictSeatingToSpecificChairNumber
+00532e4c	UnpauseDishBin
+00532e5c	PauseDishBin
+00532e6c	UnpauseCook
+00532e78	PauseCook
+00532e84	UnpauseWaitress
+00532e94	PauseWaitress
+00532ea4	UnpauseSeating
+00532eb4	PauseSeatingAfterDelay
+00532ecc	PauseSeating
+00532edc	UnpauseRequests
+00532eec	PauseRequests
+00532efc	HideArrows
+00532f08	HideTextBox
+00532f14	PlaceArrow
+00532f20	PlaceArrowEntity
+00532f34	TextBox
+00532f3c	fonts/arial.mvec.mvec
+00532f54	assets/backgrounds/hintbg
+00532f70	waitingUpgrade
+00532f80	arcadeUpgrade
+00532f90	endless
+00532ffc	fonts/comic_book.mvec
+00533024	description
+00533030	prereq
+00533040	UpgradeItem
+0053304c	UpgradePriorityVenue%d
+00533064	ArcadeUpgradePriorityVenue%d
+00533084	currentLevel
+00533094	levelUpgrade%d
+005330a4	arcadeUpgradeFlag
+005330b8	currentMap
+005330ce	Z@images/upgrades/upgrade_down
+005330f0	images/upgrades/upgrade_rollover
+00533114	SaveUpgrade
+00533120	UpgradeIt
+0053312c	deque<T> too long
+00533148	TWeddingGuest::OnGuestClicked -- Window is NULL.
+0053317c	assets/images/guestbubble_alert0003
+005331a0	assets/images/guestbubble_alert_reseat.png
+005331cc	assets/images/guestbubble_warning_reseat.png
+005331fc	assets/images/guestbubble_normal
+00533220	assets/images/guestbubble_normal_reseat.png
+0053324c	assets/images/guestbubble_warning
+0053328c	assets/images/food/item_list
+005332ac	assets/images/food/item_gift
+005332cc	assets/images/cross
+005332e8	Unhandled guest type in SetHighlightImage
+00533314	fx/fx_guest_ready_to_dance.lua
+00533334	PlayTime
+00533342	pAassets/images/checkmark
+0053335c	assets/audio/sfx/guest_done_eating.ogg
+00533384	assets/audio/sfx/guest_patience.ogg
+005333a8	assets/audio/sfx/guest_happy.ogg
+00533420	boost::bad_weak_ptr
+00533434	assets/images/character/flo/flo_east2.xml
+00533460	assets/images/character/flo/flo_east1.xml
+0053348c	assets/images/character/flo/flo_east0.xml
+005334b8	assets/images/character/flo/flo_north2.xml
+005334e4	assets/images/character/flo/flo_north1.xml
+00533510	assets/images/character/flo/flo_north0.xml
+0053353c	assets/images/character/flo/flo_south2.xml
+00533568	assets/images/character/flo/flo_south1.xml
+00533594	assets/images/character/flo/flo_south0.xml
+005335c0	assets/images/character/flo/flo_west2.xml
+005335ec	assets/images/character/flo/flo_west1.xml
+00533618	assets/images/character/flo/flo_west0.xml
+00533644	assets/images/character/flo/flo_idle2.xml
+00533670	assets/images/character/flo/flo_idle1.xml
+0053369c	assets/images/character/flo/flo_idle.xml
+005336c8	assets/images/character/Blue/waitress_blue_ambient2.xml
+00533700	assets/images/character/Blue/waitress_blue_ambient1.xml
+00533738	assets/images/character/Blue/waitress_blue_ambient.xml
+00533770	assets/images/character/Blue/waitress_blue_east2.xml
+005337a8	assets/images/character/Blue/waitress_blue_east1.xml
+005337e0	assets/images/character/Blue/waitress_blue_east0.xml
+00533818	assets/images/character/Blue/waitress_blue_north2.xml
+00533850	assets/images/character/Blue/waitress_blue_north1.xml
+00533888	assets/images/character/Blue/waitress_blue_north0.xml
+005338c0	assets/images/character/Blue/waitress_blue_south2.xml
+005338f8	assets/images/character/Blue/waitress_blue_south1.xml
+00533930	assets/images/character/Blue/waitress_blue_south0.xml
+00533968	assets/images/character/Blue/waitress_blue_west2.xml
+005339a0	assets/images/character/Blue/waitress_blue_west1.xml
+005339d8	assets/images/character/Blue/waitress_blue_west0.xml
+00533a10	assets/images/character/Blue/waitress_blue_idle2.xml
+00533a48	assets/images/character/Blue/waitress_blue_idle1.xml
+00533a80	assets/images/character/Blue/waitress_blue_idle.xml
+00533ab4	assets/images/character/Red/waitress_red_2amb1.xml
+00533ae8	assets/images/character/Red/waitress_red_1amb1.xml
+00533b1c	assets/images/character/Red/waitress_red_amb1.xml
+00533b50	assets/images/character/Red/waitress_red_east2.xml
+00533b84	assets/images/character/Red/waitress_red_east1.xml
+00533bb8	assets/images/character/Red/waitress_red_east0.xml
+00533bec	assets/images/character/Red/waitress_red_north2.xml
+00533c20	assets/images/character/Red/waitress_red_north1.xml
+00533c54	assets/images/character/Red/waitress_red_north0.xml
+00533c88	assets/images/character/Red/waitress_red_south2.xml
+00533cbc	assets/images/character/Red/waitress_red_south1.xml
+00533cf0	assets/images/character/Red/waitress_red_south0.xml
+00533d24	assets/images/character/Red/waitress_red_west2.xml
+00533d58	assets/images/character/Red/waitress_red_west1.xml
+00533d8c	assets/images/character/Red/waitress_red_west0.xml
+00533dc0	assets/images/character/Red/waitress_red_idle2.xml
+00533df4	assets/images/character/Red/waitress_red_idle1.xml
+00533e28	assets/images/character/Red/waitress_red_idle.xml
+00533eba	HBassets/audio/sfx/quinn_fixing_problem.ogg
+00534024	assets/images/greenSpread
+00534040	assets/images/heart
+0053405f	Bassets/images/food/item_cake
+00534083	Bassets/images/food/item_dinner
+005340a7	Bassets/images/food/item_appetizer
+005340d3	AWelcome!
+005340e0	assets/images/guestbk
+00534122	 Aassets/images/table/servingtable_large.png
+00534150	assets/images/table/servingtable_extend.png
+0053417c	Couldn't find an open space for this type of food.
+00534230	assets/images/food/item_drink
+005342f0	assets/fonts/arial.mvec
+00534360	assets/images/food/item_tray
+00534460	scoreDisplay
+005344b8	Level: 
+005344c0	Level: %d.%d
+005344d0	couple%d
+00534598	assets/images/UI/UI_Flute/ui_flute_13.xml
+005345c4	assets/images/UI/UI_Flute/ui_flute_12.xml
+005345f0	assets/images/UI/UI_Flute/ui_flute_11.xml
+0053461c	assets/images/UI/UI_Flute/ui_flute_10.xml
+00534648	assets/images/UI/UI_Flute/ui_flute_09.xml
+00534674	assets/images/UI/UI_Flute/ui_flute_08.xml
+005346a0	assets/images/UI/UI_Flute/ui_flute_07.xml
+005346cc	assets/images/UI/UI_Flute/ui_flute_06.xml
+005346f8	assets/images/UI/UI_Flute/ui_flute_05.xml
+00534724	assets/images/UI/UI_Flute/ui_flute_04.xml
+00534750	assets/images/UI/UI_Flute/ui_flute_03.xml
+0053477c	assets/images/UI/UI_Flute/ui_flute_02.xml
+005347a8	assets/images/UI/UI_Flute/ui_flute_01.xml
+005347d4	assets/images/UI/UI_Flute/ui_flute_00.xml
+00534800	assets/audio/sfx/elated_groom_bride.ogg
+00534828	assets/audio/sfx/kissing.ogg
+00534848	assets/audio/sfx/bride_groom_sad.ogg
+00534870	assets/audio/sfx/bridezilla.ogg
+00534898	assets/backgrounds/thoughtballoon
+005348bc	fx/fx_kiss.lua
+005348d2	TBimages/character/Brides and Grooms/bfg4_angry.xml
+00534908	images/character/Brides and Grooms/bfg4_mad.xml
+00534938	images/character/Brides and Grooms/bfg4_normal.xml
+0053496c	images/character/Brides and Grooms/bfg4_happy.xml
+005349a0	images/character/Brides and Grooms/bfg3_angry.xml
+005349d4	images/character/Brides and Grooms/bfg3_mad.xml
+00534a04	images/character/Brides and Grooms/bfg3_normal.xml
+00534a38	images/character/Brides and Grooms/bfg3_happy.xml
+00534a6c	images/character/Brides and Grooms/bfg2_angry.xml
+00534aa0	images/character/Brides and Grooms/bfg2_mad.xml
+00534ad0	images/character/Brides and Grooms/bfg2_normal.xml
+00534b04	images/character/Brides and Grooms/bfg2_happy.xml
+00534b38	images/character/Brides and Grooms/bfg1_angry.xml
+00534b6c	images/character/Brides and Grooms/bfg1_mad.xml
+00534b9c	images/character/Brides and Grooms/bfg1_normal.xml
+00534bd0	images/character/Brides and Grooms/bfg1_happy.xml
+00534c04	images/character/Brides and Grooms/gen_b3_angry.xml
+00534c38	images/character/Brides and Grooms/gen_b3_mad.xml
+00534c6c	images/character/Brides and Grooms/gen_b3_normal.xml
+00534ca4	images/character/Brides and Grooms/gen_b3_happy.xml
+00534cd8	images/character/Brides and Grooms/gen_b2_angry.xml
+00534d0c	images/character/Brides and Grooms/gen_b2_mad.xml
+00534d40	images/character/Brides and Grooms/gen_b2_normal.xml
+00534d78	images/character/Brides and Grooms/gen_b2_happy.xml
+00534dac	images/character/Brides and Grooms/gen_b1_angry.xml
+00534de0	images/character/Brides and Grooms/gen_b1_mad.xml
+00534e14	images/character/Brides and Grooms/gen_b1_normal.xml
+00534e4c	images/character/Brides and Grooms/gen_b1_happy.xml
+00534e83	Bimages/character/Brides and Grooms/gmg4_angry.xml
+00534eb8	images/character/Brides and Grooms/gmg4_mad.xml
+00534ee8	images/character/Brides and Grooms/gmg4_normal.xml
+00534f1c	images/character/Brides and Grooms/gmg4_happy.xml
+00534f50	images/character/Brides and Grooms/gmg3_angry.xml
+00534f84	images/character/Brides and Grooms/gmg3_mad.xml
+00534fb4	images/character/Brides and Grooms/gmg3_normal.xml
+00534fe8	images/character/Brides and Grooms/gmg3_happy.xml
+0053501c	images/character/Brides and Grooms/gmg2_angry.xml
+00535050	images/character/Brides and Grooms/gmg2_mad.xml
+00535080	images/character/Brides and Grooms/gmg2_normal.xml
+005350b4	images/character/Brides and Grooms/gmg2_happy.xml
+005350e8	images/character/Brides and Grooms/gmg1_angry.xml
+0053511c	images/character/Brides and Grooms/gmg1_mad.xml
+0053514c	images/character/Brides and Grooms/gmg1_normal.xml
+00535180	images/character/Brides and Grooms/gmg1_happy.xml
+005351b4	images/character/Brides and Grooms/gen_g3_angry.xml
+005351e8	images/character/Brides and Grooms/gen_g3_mad.xml
+0053521c	images/character/Brides and Grooms/gen_g3_normal.xml
+00535254	images/character/Brides and Grooms/gen_g3_happy.xml
+00535288	images/character/Brides and Grooms/gen_g2_angry.xml
+005352bc	images/character/Brides and Grooms/gen_g2_mad.xml
+005352f0	images/character/Brides and Grooms/gen_g2_normal.xml
+00535328	images/character/Brides and Grooms/gen_g2_happy.xml
+0053535c	images/character/Brides and Grooms/gen_g1_angry.xml
+00535390	images/character/Brides and Grooms/gen_g1_mad.xml
+005353c4	images/character/Brides and Grooms/gen_g1_normal.xml
+005353fc	images/character/Brides and Grooms/gen_g1_happy.xml
+00535437	Dimages/character/Brides and Grooms/bg_genericdance.xml
+00535470	fx/fx_bridezilla.lua
+00535488	fx/fx_steam.lua
+005354a3	Cloading
+005354b3	Cimages/loading/loadscreen_quinn
+005354d4	images/loading/loading
+005354ec	backgrounds/longdialog
+00535504	images/metamap/metamap_bg.png
+00535568	goalY
+00535570	goalX
+00535578	scoreY
+00535580	scoreX
+00535588	levelY
+00535590	levelX
+00535598	meterY
+005355a0	meterX
+005355b0	StatusWidget
+00535610	assets/images/UI/ui_bg
+00535630	expertgoal
+00535824	delay
+0053582c	effectsPath
+00535838	quinnEvents
+00535844	gameObject
+00535850	charImgClickArea
+00535864	charImgFrameNum
+00535874	charImg
+0053587c	maxGuestsToCreate
+00535890	minGuestsToCreate
+005358a4	guestCreationSpeedIncrease
+005358c7	@guestCreationDelay
+005358e7	@levelSetting
+005358f8	passScore
+00535904	percentRequestTissue
+0053591c	percentRequestCoffee
+00535934	percentRequestResit
+00535948	percentRequestMusic
+0053595c	percentRequestDrink
+00535970	waitBeforeGift
+00535980	waitBeforeCake
+00535990	waitBeforeDinner
+005359a4	waitBeforeAppetizer
+005359b8	waitBeforeSit
+005359c8	tolerance
+005359d4	guestAttributes
+005359e4	auntPercent
+005359f0	unclePercent
+00535a00	male04Percent
+00535a10	male03Percent
+00535a20	male02Percent
+00535a30	male01Percent
+00535a40	female04Percent
+00535a50	female03Percent
+00535a60	female02Percent
+00535a70	female01Percent
+00535a80	guestListPercentage
+00535a94	levelSetting%d
+00535aa4	assets/images/food/item_app%d
+00535ac4	assets/images/food/App%dEmpty
+00535ae4	assets/images/food/app%dfull
+00535b04	assets/images/food/item_dinner%d
+00535b28	assets/images/food/Dinner%dEmpty
+00535b4c	assets/images/food/Dinner%dFull
+00535b6c	assets/images/Wedding Panning/small_PLANNER_Flowers0%d
+00535ba4	assets/images/Wedding Panning/cake%d_tipped.xml
+00535bd4	assets/images/Wedding Panning/cake%d.xml
+00535c00	assets/images/Problems/ira_tipped.xml
+00535c28	assets/images/Wedding Panning/ira.xml
+00535c50	assets/images/Problems/barbara_tipped.xml
+00535c7c	assets/images/Wedding Panning/barbara.xml
+00535ca8	assets/images/Problems/audrey_tipped.xml
+00535cd4	assets/images/Wedding Panning/audrey.xml
+00535d00	assets/images/Problems/cake4_tipped.xml
+00535d28	assets/images/Wedding Panning/cake4.xml
+00535d50	assets/images/Problems/cake5_tipped.xml
+00535d78	assets/images/Wedding Panning/cake5.xml
+00535da0	assets/images/Problems/cake6_tipped.xml
+00535dc8	assets/images/Wedding Panning/cake6.xml
+00535df0	assets/scripts/upgrade1.lua
+00535e0c	<medal name="weddingdash_expert" per="game"/>
+00535e3c	<medal name="weddingdash_flo" per="game"/>
+00535e68	played_as_flo
+00535e78	<medal name="weddingdash_finish" per="game"/>
+00535ea8	<medal name="weddingdash_island" per="game"/>
+00535ed8	<medal name="weddingdash_cruise" per="game"/>
+00535f08	<medal name="weddingdash_ballroom" per="game"/>
+00535f38	<medal name="weddingdash_backyard" per="game"/>
+00535fa4	assets/audio/music/wedding_march_sting.ogg
+00535fd0	assets/audio/music/Big Band 2.ogg
+00535ff4	assets/audio/music/Big Band 1.ogg
+00536018	fastMusic2
+00536024	fastMusic
+00536030	slowMusic
+0053603c	GUEST_CLICKED
+0053604c	fx/fx_upgrade.lua
+00536060	upgrade
+0053606f	?assets/images/food/wineglass
+00536090	ExpertAchived
+005360a0	fx/fx_expert_goal_reached.lua
+005360c0	fx/fx_goal_reached.lua
+005360db	CInvalid food type in AddFood()
+005360fc	noteText%d.%d
+0053610c	arcadeNoteText%d
+00536120	audio/sfx/food_ready.ogg
+0053613c	audio/sfx/game_click.ogg
+00536158	audio/sfx/wedding_planning_bonus.ogg
+00536180	audio/sfx/champagne_mood_boost.ogg
+005361a4	audio/sfx/lost_points.ogg
+005361c0	audio/sfx/confetti_blaster.ogg
+005361e0	audio/sfx/wasted_item.ogg
+005361fc	audio/sfx/lets_plan_a_wedding_button.ogg
+00536228	assets/audio/sfx/crowd_cheer.ogg
+0053624c	assets/audio/sfx/dancing_guest_02.ogg
+00536274	assets/audio/sfx/dancing_guest_01.ogg
+0053629c	assets/audio/sfx/bride_groom_to_dancefloor.ogg
+005362cc	assets/audio/sfx/seating_puzzel_perfect.ogg
+005362f8	assets/audio/sfx/seating_puzzel_ok.ogg
+00536320	assets/audio/sfx/guest_elated.ogg
+00536344	assets/audio/sfx/special_request.ogg
+0053636c	assets/audio/sfx/speakerwire_flap.ogg
+00536394	assets/audio/sfx/ready_to_switch_seats.ogg
+005363c0	assets/audio/sfx/ready_to_be_seated.ogg
+005363e8	assets/audio/sfx/preparing_food.ogg
+0053640c	assets/audio/sfx/pickup_guest.ogg
+00536430	assets/audio/sfx/pickup_up_gift.ogg
+00536454	assets/audio/sfx/pickup_food.ogg
+00536478	assets/audio/sfx/drunk_uncle.ogg
+0053649c	assets/audio/sfx/aunt_sobs.ogg
+005364bc	assets/audio/sfx/deliver_gift.ogg
+005364e0	assets/audio/sfx/bring_drink.ogg
+00536504	assets/audio/sfx/main_click.ogg
+00536524	assets/audio/sfx/quinn_problem.ogg
+00536548	assets/audio/sfx/switch_waitress.ogg
+00536570	assets/audio/sfx/seat_guest.ogg
+00536590	assets/audio/sfx/deliver_food.ogg
+005365b4	assets/audio/sfx/bonus_points.ogg
+005365d8	assets/images/heart.png
+005365f0	fx/fx_end_of_level_%d_fullscreen.lua
+00536618	fx/fx_end_of_level_%d.lua
+00536634	fx/fx_end_of_game_fullscreen.lua
+00536658	fx/fx_end_of_game.lua
+00536670	fx/fx_small_point_explosion.lua
+00536690	fx/fx_medium_point_explosion.lua
+005366b4	fx/fx_large_point_explosion.lua
+005366d4	assets/images/food/wineglass_icon
+005366f8	assets/images/badMood
+00536710	assets/images/goodMood
+00536728	scoreCombo
+00536734	<outline color="000000" size="2">x %d\n
+0053675c	<outline color="000000" size="2">%s</outline>
+00536790	bonus
+005367a3	>scoreBonus
+005367b0	<outline color="401045" size="2">
+005367d4	<outline color="000000" size="2">
+00536806	^?<outline color="410516" size="2">
+00536836	p?<outline color="46380a" size="2">
+0053685c	assets/images/star
+00536873	=fx/fx_lost_points.lua
+0053688c	fx/fx_normal_point_explosion.lua
+005368b0	seatingCombo
+005368c0	GuestPenaltiesSuffered
+005368d8	CLOSE_QUINN_TALK_BUBBLE
+005368f0	winText3.8
+005368fc	scoreCake
+0053690f	DDance floor is full. Now what?
+00536930	songRequestCombo
+00536944	scoreRequest
+00536954	drinkCombo
+00536960	scoreDrink
+0053696c	giftCombo
+00536978	scoreGift
+00536984	cakeCombo
+00536990	dinnerCombo
+0053699c	scoreDinner
+005369a8	appetizerCombo
+005369b8	scoreAppetizer
+005369cf	Dfx/fx_guest_is_happier.lua
+005369ec	MOOD_BOOST
+005369f8	fx/fx_champagne_mood_boost.lua
+00536a18	dumpedFoodPlural
+00536a2c	dumpedFoodSingular
+00536a40	assets/backgrounds/shortdialog
+00536a60	images/outro/outro
+00536a74	EndState
+00536a80	fx/fx_quinn_boost_meter.lua
+00536a9c	SeatingMatchesMade
+00536ab0	scoreSeating
+00536afc	assets/scripts/pausemenu.lua
+00536b1c	IS_RESEATED
+00536b28	IS_RESEATED_INCORRECTLY
+00536b40	IS_RESEATED_CORRECTLY
+00536b58	ReSeatingMatchesMade
+00536b70	scoreReseat
+00536b7c	GUEST_OVER_CHAIR
+00536b90	images/table/chair06
+00536ba8	PointsEarned
+00536c20	invalid vector<T> subscript
+00536c3c	numChefUpgrades is %d which is not handled
+00536c68	TotalGuests
+00536c74	markImage
+00536c80	tableImage
+00536c8c	numChairs
+00536c98	tableID
+00536ca0	assets/images/orangeArrow
+00536cbc	assets/images/food/menu.png
+00536cd8	PlanningCorrectChoices
+00536cf0	Unhandled category type in Wedding Planning scoring and game set up
+00536d34	assets/images/Wedding Panning/small_PLANNER_Flowers04
+00536d6c	assets/images/food/Cake1Empty
+00536d8c	assets/images/food/Cake1Full
+00536dac	assets/images/food/item_dinner1
+00536dcc	assets/images/food/Dinner1Empty
+00536dec	assets/images/food/Dinner1Full
+00536e0c	assets/images/food/item_app3
+00536e2c	assets/images/food/App3Empty
+00536e4c	assets/images/food/app3full
+00536e68	assets/scripts/comic3.lua
+00536e84	assets/scripts/comic2.lua
+00536ea0	updateMetamap
+00536eb0	Select Upgrade
+00536ec0	UpgradeWindow
+00536ed0	assets/scripts/selection scripts/selection%d.%d.lua
+00536f04	scoreMatch
+00536f10	scripts/planning_tutorial.lua
+00536f30	IS_SEATED
+00536f3c	IS_SEATED_INCORRECTLY
+00536f54	IS_SEATED_CORRECTLY
+00536f68	assets/images/Quinn_ThoughtBalloon.png
+00536f90	#####
+00536f98	specialIntroImage%d.%d
+00536fb0	assets/images/quinnbubble
+00536fd4	RevealPlanningButtons
+00536fec	HidePlanningButtons
+00537000	CurrentLevel
+00537010	CurrentVenue
+00537020	PauseAnims
+0053702c	DumpMetricsData
+0053703c	OpenArcadeUpgrade
+00537050	SetUpgrade
+0053705c	DoPause
+00537064	PauseAction
+00537070	ReSeatingRequestsGenerated
+0053708c	dislikes
+00537098	likes
+005370a0	matchType
+005370b7	@comment
+005370ca	MCfx/fx_last_guest_foreground.lua
+005370ec	fx/fx_last_guest.lua
+00537104	tutorialIntro
+00537117	Cassets/images/boostmeter
+00537137	Cassets/images/lovepotionIcon
+0053715b	Cassets/images/lovepotion
+0053717f	Dassets/images/band.xml
+00537198	assets/images/character/dj.xml
+005371bf	Dassets/images/table/musictable
+005371e0	assets/images/speakerwire.xml
+00537202	CDassets/images/speaker_idle.xml
+00537224	numServers
+00537230	useFloAsServer
+00537240	assets/images/food/champagneglass
+00537264	assets/images/table/QuinnsTable
+00537284	assets/images/table/champagnetable
+005372a8	numMoodBoosts
+005372b8	assets/images/character/selectCircle
+005372e0	assets/images/character/Quinn/quinn_happy.xml
+00537310	assets/images/character/Quinn/quinn_fix.xml
+0053733c	assets/images/character/Quinn/quinn_amb2.xml
+0053736c	assets/images/character/Quinn/quinn_amb1.xml
+0053739c	assets/images/character/Quinn/quinn_amb0.xml
+005373cc	assets/images/character/Quinn/quinn_east.xml
+005373fc	assets/images/character/Quinn/quinn_north.xml
+0053742c	assets/images/character/Quinn/quinn_south.xml
+0053745c	assets/images/character/Quinn/quinn_west.xml
+0053748c	assets/images/character/Quinn/quinn_idle.xml
+005374c8	reseatingList
+005374d8	guestList
+005374e4	availableTables
+005374f4	chair_image
+0053750a	zCassets/images/table/winetable
+0053752c	useWineTable
+0053753c	assets/images/table/dishbin
+0053755f	Bassets/images/character/chef_fast_work.xml
+0053758c	assets/images/character/chef_spin.xml
+005375b4	assets/images/character/chef_normal.xml
+005375de	/Dassets/images/chair2Icon
+005375fc	assets/images/chair1Icon
+00537618	guestHighlightImages
+00537630	headIcon
+0053763c	waitressMaxQueue
+00537656	Y@arcadeWinTextFlo%d
+0053766c	arcadeLoseText%d
+00537680	arcadeWinText%d
+00537690	winTextFlo%d.%d
+005376a0	loseText%d.%d
+005376b0	winText%d.%d
+005376c0	 %d.%d\n\n
+005376cc	introText%d.%d
+005376dc	introBG
+005376e4	maxCoupleHappiness
+005376f8	assets/images/table/headtable1
+00537718	highScore
+00537724	guestRequestTablePercent
+00537740	needMatchBeforeDance
+0053775c	blaster
+00537764	guestLeaveAllow
+0053777f	@lastRequest
+0053778c	tissueRequestTime
+005377a0	coffeeRequestTime
+005377b4	matchRequestTime
+005377c8	drinkRequestTime
+005377dc	musicRequestTime
+005377f0	patiencePenaltyTime
+00537804	patienceBonusTime
+0053781f	@seatingDifficultyLevel
+00537838	speakerChance
+00537848	cakeTipDelay
+00537858	cakeTipChance
+00537868	bridesmaidsDelay
+0053787c	bridesmaidsChance
+00537890	bridesmaidsUseDog
+005378a4	images/heartburst
+005378b8	matchGameLength
+005378c8	matchGameDelay
+005378de	cAtotalTime
+005378f7	@specialAppearTime
+0053790c	requestAppearTime
+00537927	@LevelNumber
+00537934	scripts/arcadelevelcomplete_metrics.lua
+0053795c	scripts/storylevelcomplete_metrics.lua
+00537984	level
+00537998	negativeReq
+005379a4	reqSitSameGuest
+005379be	4@reqSitRandomGuest
+005379d4	tutorial
+005379e0	quinnSpeed3
+005379ec	quinnSpeed2
+005379f8	quinnSpeed1
+00537a04	waitressSpeed3
+00537a14	waitressSpeed2
+00537a24	waitressSpeed1
+00537a34	basicSetting
+00537a57	?fx/fx_planningreward.lua
+00537a7b	BgotPlanningPoints
+00537a90	\nreturn 
+00537abc	Random
+00537ac4	SetAlpha
+00537ad0	GetScript
+00537ae4	IsPlaying
+00537af0	Pause
+00537afc	WaitLuaNextFrame
+00537b10	SetCurrentFrame
+00537b20	ganimationscript
+00537b84	    frames{
+00537b90	    delay(60);\n
+00537ba0	function DoAnim()\n
+00537bc8	luascript
+00537bd4	script
+00537bdc	anchor
+00537be4	frame
+00537bec	framelist
+00537c08	xform
+00537c24	source
+00537c2c	sequence
+00537c84	 until false; 
+00537c98	 repeat   
+00537ca4	    delay(%d);\n
+00537cb4	DoAnim
+00537d7f	?OGG file could not be opened
+00537de0	No Sound Manager
+00537df4	Play of uninitialized sound
+00537e10	OGG file not found: %s
+00537e30	%s;%d;%d
+00537e3c	group=
+00537e48	$Lua: Lua 5.0.2 Copyright (C) 1994-2004 Tecgraf, PUC-Rio $\n$Authors: R. Ierusalimschy, L. H. de Figueiredo & W. Celes $\n$URL: www.lua.org $\n
+00537ed8	no value
+00537ee8	Lua 5.0.2
+00537f94	mouse:up
+00537fb8	gReturnValue
+00537fc8	LuaAction:
+00537fec	label
+00538074	SetTopModalOnly
+00538084	XSellWindow
+00538098	hiscoreanon
+005380a4	hiscorelocal
+005380b4	encryptionkey
+005380c4	installkey
+005380d0	buildtag
+005380dc	computerid
+005380e8	cheatmode
+005380f4	EnumDisplayDevicesA
+00538108	GetMonitorInfoA
+00538118	EnumDisplayMonitors
+0053812c	MonitorFromPoint
+00538140	MonitorFromRect
+00538150	MonitorFromWindow
+00538164	GetSystemMetrics
+00538178	USER32
+00538180	DISPLAY
+00538188	TestHook
+00538194	pfHarness.dll
+005381a8	iexplore.exe
+005381c5	host=
+005381cc	Begin2d called when already in Begin3d state
+005381fc	Begin2d called when already in Begin2d state
+0053822c	End2d called when not in Begin2d state
+00538254	DrawVertices called when not in Begin2d or Begin3d state
+00538290	DrawIndexedVertices called when not in Begin2d or Begin3d state
+005382d8	Error using BringWindowToTop: %x
+005382fc	Window does NOT have topmost style
+00538320	RestoreAssets: DX broken
+0053833c	PlayFirst
+00538348	Error: mExternalWindowParent is lost, exiting!
+00538378	Playground Version %d.%d.%d.%d<br>FPS<tab pos='200'>%f<br>
+005383b4	fps: %f\n
+005383cc	cheatcode
+005383d8	assets\
+005383e0	_WNDCLASS
+005383ec	_MUTEX
+005383f8	%s, version %s.
+00538408	strings.xml
+00538414	\StringFileInfo\040904b0\InternalName
+0053843c	\StringFileInfo\040904b0\ProductName
+00538464	%d.%d.%d.%d
+00538470	options=
+0053847c	settings
+00538488	settings.xml
+00538498	startupdir
+005384a4	--axtest
+005384b0	-max_levels
+005384bc	-upsell_levels
+005384cc	-com_interval
+005384dc	-zylom
+005384f0	screensaver
+005384fc	--multiple
+00538508	--cheat
+00538538	Lua error: %s
+00538548	%s[%s] - %s[%s]
+00538558	parent
+00538560	gCurrentDefaultStyle
+00538590	PopBool used on a type that isn't a number, a boolean, or nil. (type: %d)
+005385dc	PopBool used on lua string %s
+00538610	_SCRIPT
+00538618	DumpTable
+00538624	DebugOut
+00538648	lua_resume error: %s
+00538660	TScript::RunFunction failure. Too many return results? (%d, FAILURE CODE %d)
+005386b0	function GetClosure( f, ... ) return function() f( arg[1], arg[2], arg[3], arg[4], arg[5], arg[6] ); end; end
+00538720	GetClosure
+0053872c	LuaErrorMessage
+0053873c	DoLuaString %s %s
+00538750	Lua Error: %s\n\twhen %s
+00538768	running
+00538770	parsing
+00538778	LUA_PATH='
+00538788	assets/?;../?;?
+00538798	lua_resume ERROR: %s
+005387b0	Failed to run script %s: %d
+005387cc	assets/?;?;../?;../../?
+0054b430	/outline
+0054b43c	/font
+0054b454	/right
+0054b45c	right
+0054b464	/left
+0054b474	/center
+0054b47c	center
+0054b484	cursor
+0054b4c7	?Font not found: %s
+0054b4dc	fonts/default.mvec
+0054b4f0	__DEFAULT
+0054b500	ERROR: FONT missing in text when attempting to render string %s.
+0054b5c4	ERROR: Command window %s not found
+0054b5e8	ERROR: Command window %s not a derived class of TButton
+0054b70c	<cursor>
+0054b820	assets
+0054b828	common:
+0054b830	user:
+0054b840	firstpeek.txt
+0054b850	final.txt
+0054b860	hiscore.xml
+0054b86c	user:hiscore.dat
+0054b880	hiscoreserver.txt
+0054b894	http://www.playfirst.com/go/hiscore
+0054b8b8	HiscoreServer_CreateLocalServer
+0054b8d8	pfservlet_stub.dll
+0054b8ec	defaulterror
+0054b8fc	language
+0054b908	hiscore
+0054b914	serverData
+0054b920	gameData
+0054b940	score
+0054b948	HiscoreServer_RequestCategoryInformation
+0054b97c	tables
+0054b994	HiscoreServer_RequestScores
+0054b9b0	username
+0054b9bc	numScores
+0054b9c8	table
+0054b9d4	Unable to connect to server. Please try again later.
+0054ba0c	hiscore.error.invalidUsernameOrPassword
+0054ba3c	account
+0054ba44	HiScores parsed incorrectly\n
+0054ba6c	HiScore Protocol Error: %s\n
+0054ba88	protocolError
+0054ba98	HiScore User Message: %s\n
+0054bab4	message
+0054babc	HiScore XML parsing error!\n
+0054bad8	scores
+0054bae0	HiScore Tables parsed incorrectly\n
+0054bb0c	player
+0054bb1c	<?xml version="1.0"?>\n
+0054bb34	HiscoreServer_FreeLocalServer
+0054bb54	HiScores: Checksum did not match! Ignoring saved score data.\n
+0054bb94	medals
+0054bba0	Score request failed because no category information has been received yet
+0054bbec	Score request failed because game mode is not valid
+0054bc20	Missing required parameter: type
+0054bc44	HiscoreServer_GetContents
+0054bc60	HiscoreServer_GetStatus
+0054bc78	HiscoreServer_SubmitScore
+0054bc94	</score>
+0054bca0	password
+0054bcac	ERROR: No encryption key set before TPfHiscores construction!
+0054bcf4	<Data
+0054bcfc	 ##### : Missing string for label '%s'
+0054bd38	pfMessageMetatable
+0054bdb4	%x:tex:r
+0054be20	pfinstallkey
+0054be30	install
+0054be38	install.txt
+0054be44	data2
+0054be4c	data1
+0054be54	user:prefs.dat
+0054be64	=====
+0054be6c	unknown
+0054be74	ERROR: No encryption key set before TPrefs construction!
+0054bec4	TSoundManagerMutex
+0054bef0	/logfile.txt
+0054bf00	\n\n\n\n ****************** LOG WRAP AROUND ******************\n\n\n\n
+0054bf48	c:\playground.log
+0054bf60	error in error handling
+0054bf78	not enough memory
+0054bf8c	stack overflow
+0054bfa8	C stack overflow
+0054bfbc	cannot yield a C function
+0054bfd8	attempt to yield across metamethod/C-call boundary
+0054c00c	cannot resume non-suspended coroutine
+0054c034	cannot resume dead coroutine
+0054c054	%s:%d: 
+0054c060	stack overflow (%s)
+0054c078	__mode
+0054c080	cannot read %s: %s
+0054c09c	bad argument #%d to `%s' (%s)
+0054c0bc	calling `%s' on bad self (%s)
+0054c0dc	method
+0054c0e4	%s expected, got %s
+0054c0f8	value expected
+0054c108	apos;
+0054c110	quot;
+0054c19c	!DOCTYPE
+0054c1ec	table overflow
+0054c1fc	table index is NaN
+0054c210	table index is nil
+0054c224	invalid key for `next'
+0054c23c	__call
+0054c244	__concat
+0054c260	__unm
+0054c268	__pow
+0054c270	__div
+0054c278	__mul
+0054c280	__sub
+0054c288	__add
+0054c2a0	__newindex
+0054c2ac	__index
+0054c2b4	wstring
+0054c2bc	thread
+0054c2c4	function
+0054c2d0	string
+0054c2d8	number
+0054c2e0	userdata
+0054c2ec	boolean
+0054c35c	%.14g
+0054c364	index
+0054c36c	loop in gettable
+0054c380	loop in settable
+0054c394	string size overflow
+0054c3ac	`__pow' (`^' operator) is not a function
+0054c3d8	`for' step must be a number
+0054c3f4	`for' limit must be a number
+0054c414	`for' initial value must be a number
+0054c55c	[string "
+0054c5a0	=(tail call)
+0054c5b0	field
+0054c5b8	%s:%d: %s
+0054c5c4	value for `lua_getinfo' is not a function
+0054c5f0	attempt to %s a %s value
+0054c60c	attempt to %s %s `%s' (a %s value)
+0054c630	concatenate
+0054c63c	perform arithmetic on
+0054c654	attempt to compare %s with %s
+0054c674	attempt to compare two %s values
+0054c6b8	gYieldResult
+0054c6f0	table.insert(gCommandQueue,gMessageCommand); gMessageCommand=nil;
+0054c734	gMessageCommand
+0054c748	table.insert(gMessageQueue,gMessageToQueue); gMessageToQueue=nil;
+0054c78c	gMessageToQueue
+0054c79c	_is_not_found
+0054c7ac	_is_not_a_TText_window_or_TButton
+0054c7e8	function %s( table )\tCreating( '%s', table );\ttable.create=GenericCreate;\ttable.typename='%s';\n\treturn Window(table);end;
+0054c864	gDialogWidth = %d; gDialogHeight= %d ;
+0054c88c	align
+0054c894	cleanup
+0054c89c	command
+0054c8a4	image%d
+0054c8ac	graphics
+0054c8b8	tooltip
+0054c8c4	factory
+0054c8cc	_button
+0054c8d4	default
+0054c8dc	close
+0054c8e4	beginGroup
+0054c8f0	sendToParent
+0054c900	rolloversound
+0054c910	mipmap
+0054c918	alpha
+0054c920	image
+0054c928	_window
+0054c930	ERROR: Attempting to create text window of size(0,0): named '%s', label '%s'
+0054c980	_text
+0054c988	rotationOriginY
+0054c998	rotationOriginX
+0054c9a8	padding
+0054c9b0	flags
+0054c9b8	defflags
+0054c9c4	0123456789.
+0054c9d0	Font error: Font has zero height!
+0054c9f4	Font error: Font has no name!
+0054ca14	font.mvec
+0054ca20	_textedit
+0054ca2c	ignore
+0054ca34	length
+0054ca3c	typename
+0054ca48	gScreenInit
+0054ca54	DestroyWindow
+0054ca64	ImageLoaded
+0054ca70	StopMovie
+0054ca7c	IsMoviePlaying
+0054ca8c	StartMovie
+0054ca98	_GetString
+0054caa4	PostMessageToParent
+0054cab8	PostMessage
+0054cac4	CreateCloseMessage
+0054cad8	CreateNamedMessage
+0054caec	GenericCreate
+0054cafc	HandleGetMessage
+0054cb10	DoPopModal
+0054cb1c	ClearModalChildren
+0054cb30	PushModal
+0054cb3c	UpdateWindow
+0054cb4c	StringToClipboard
+0054cb60	RealSetFocus
+0054cb70	PopWindow
+0054cb7c	DoSelectLayer
+0054cb8c	GetTimer
+0054cb98	CreateTextEdit
+0054cba8	CreateText
+0054cbb4	CreateWindow
+0054cbc4	CreateBitmap
+0054cbd4	SetCommand
+0054cbe0	SetPosition
+0054cbec	_SetBitmap
+0054cbf8	SetLabel
+0054cc04	GetLabel
+0054cc10	PostCreate
+0054cc1c	CreateButton
+0054cc2c	playfirstlogo
+0054cc3c	sitelogo
+0054cc48	text2
+0054cc50	centertext2
+0054cc5c	text1
+0054cc64	centertext1
+0054cc70	centertext
+0054cc7c	gamesite
+0054cc88	sitelink
+0054cc9c	 <u><font color="003cff"><a id='
+0054ccc0	</a></font></u>
+0054ccd0	xsellbutton%d
+0054cce0	linktext
+0054ccec	descrip%d
+0054ccf8	gameinfo
+0054cd04	xsell
+0054cd0c	LaunchGameLink
+0054cd1c	SetupXSell
+0054cdf4	gDialogFunction
+0054ce08	function gDialogFunction() DebugOut('inside a dialog function'); WaitForCloseMessage('%s'); end;
+0054ce6c	 gDialogTable.body=[[%s]]; gDialogTable.title=[[%s]];
+0054cea4	http=
+0054ceac	%s%s%s
+0054cebc	PlayFirst\
+0054d000	TPlatform::EndDraw: Unexpected error (see above) on UpdateFrame or EndScene
+0054d04c	Bad viewport: %d, %d, %d, %d
+0054d06c	TPlatform::BeginDraw: DDERR_SURFACELOST on BeginScene
+0054d0a4	Failed to SetRenderTarget with alpha bit depth %d
+0054d0d8	Failed to SetRenderTarget with bit depth 16
+0054d104	Bad viewport in switching render target!
+0054d130	common:display.xml
+0054d144	LowMemoryVideo
+0054d154	Settings
+0054d160	TPlatformData::Restore: mDirectDraw NULL. Calling SetDisplay()
+0054d1a0	Restore: RestoreAllSurfaces resulted in DDERR_WRONGMODE. Calling SetDisplay.
+0054d1f0	RestoreAllSurfaces failed!\n
+0054d210	TPlatformData::Restore: Working count too small (%d). Calling SetDisplay()
+0054d25c	Restore: Test Cooperative level failed. Calling SetDisplay
+0054d2b7	?Low memory video card setting enabled!
+0054d3dc	Failed to initialize windowed mode. Trying full screen.
+0054d418	Failed to initialize full screen mode. Your video card is not supported. Trying to run in a window.
+0054d480	Failed to initialize window. Please try running the game again. If that doesn't help, try changing the screen resolution and color depth. If that fails, then your video card does not support this game.
+0054d54c	ERROR FALLBACK FAILED: %d, %d, %d, %d, %d
+0054d578	Cannot run in a window: Insufficient video memory. Switching to full screen.
+0054d5c8	Cannot run in a window when your desktop is set to 800x600 or lower resolution. Switching to full screen.
+0054d638	Cannot run in 256 color mode or lower in a window. Switching to full screen.
+0054d688	SetDisplay marking DirectX Broken: %s, %s
+0054d6b4	INACTIVE
+0054d6c0	ACTIVE
+0054d6c8	BACKGROUND
+0054d6d4	FOREGROUND
+0054d6e0	DirectX requires that you have your screen set to 256 color mode or higher for any DirectX application to run. Please go to your control panel and select 256 color mode or install new video drivers to run this game. Exiting.
+0054d7c4	Create failed: %d, %d, %d, %d, %d: %d, %d
+0054d7f0	Your video card doesn't have enough memory in the current mode. Changing to another mode. This setting will be saved so you won't see this box again. This will take less than a minute. Press OK to continue.
+0054d8c0	Reconfiguring
+0054d8d0	You cannot run this application at your current screen resolution or bit depth (out of memory). Change your display settings and run again.
+0054d95c	SetDisplay Forcing Fullscreen (SMALL)
+0054d988	You cannot run this application at your current screen resolution. Change your display settings and run again.
+0054d9f8	SetDisplay Forcing Fullscreen (PALLETTED)
+0054da28	You cannot run this application when your video mode is 8 bits or less. Change your display settings and run again.
+0054da9c	Error
+0054daa8	SetDisplay active or force, active %d, changed %d, new active %d, force %d
+0054daf4	SetDisplay Forcing Fullscreen (MEMORY)
+0054db54	%08x%08x%08x%08x
+0054dcde	I?remove
+0054dce8	insert
+0054dd08	foreachi
+0054dd14	foreach
+0054dd1c	concat
+0054dd70	table contains non-strings
+0054dd8c	invalid order function for sorting
+0054ddb0	unpack
+0054ddc0	lualex
+0054ddd0	gfind
+0054dde8	format
+0054de04	upper
+0054de0c	lower
+0054dea8	invalid value
+0054deb8	unable to dump given function
+0054ded8	invalid capture index
+0054def0	invalid pattern capture
+0054df08	malformed pattern (ends with `%')
+0054df2c	malformed pattern (missing `]')
+0054df4c	unbalanced pattern
+0054df60	too many captures
+0054df74	missing `[' after `%%f' in pattern
+0054df98	unfinished capture
+0054dfac	^$*+?.([%-
+0054dfb8	string or function expected
+0054dfdc	\x%02x
+0054dfe4	\x%04x
+0054dfec	invalid format (too long)
+0054e008	invalid format (width or precision too long)
+0054e038	-+ #0
+0054e040	invalid option to `format'
+0054e05c	obsolete option (d$) to `format'
+0054e080	false
+0054e088	bad code `?'
+0054e098	expected a boolean
+0054e0ac	_wstring
+0054e0b8	_thread
+0054e0c0	_userdata
+0054e0cc	_function
+0054e0d8	_table
+0054e0e0	_string
+0054e0e8	_number
+0054e0f0	_lightuserdata
+0054e100	_boolean
+0054e114	status
+0054e11c	yield
+0054e124	resume
+0054e134	create
+0054e13c	require
+0054e144	loadstring
+0054e150	dofile
+0054e158	loadfile
+0054e164	gcinfo
+0054e16c	collectgarbage
+0054e17c	xpcall
+0054e184	pcall
+0054e18c	rawset
+0054e194	rawget
+0054e19c	rawequal
+0054e1a8	assert
+0054e1b0	towstring
+0054e1bc	tostring
+0054e1c8	tonumber
+0054e1d4	print
+0054e1dc	pairs
+0054e1e4	ipairs
+0054e1ec	setfenv
+0054e1f4	getfenv
+0054e1fc	setmetatable
+0054e20c	getmetatable
+0054e350	`tostring' must return a string to `print'
+0054e380	base out of range
+0054e394	__metatable
+0054e3a0	cannot change a protected metatable
+0054e3c4	nil or table expected
+0054e3dc	no function environment for tail call at level %d
+0054e414	invalid level
+0054e424	level must be non-negative
+0054e440	__fenv
+0054e448	`setfenv' cannot change environment of given function
+0054e480	`setfenv' cannot change a protected environment
+0054e4b0	assertion failed!
+0054e4c4	table too big to unpack
+0054e4dc	thread: %p
+0054e4e8	userdata: %p
+0054e4f8	function: %p
+0054e508	table: %p
+0054e514	__tostring
+0054e520	%.40s: %p
+0054e530	boolean or proxy expected
+0054e54c	?;?.lua
+0054e554	LUA_PATH
+0054e560	too many marks in a path component
+0054e584	_REQUIREDNAME
+0054e594	could not load package `%s' from path `%s'
+0054e5c0	error loading package `%s' (%s)
+0054e5e0	`_LOADED' is not a table
+0054e5fc	_LOADED
+0054e604	too many results to resume
+0054e620	too many arguments to resume
+0054e640	coroutine expected
+0054e654	Lua function expected
+0054e66c	suspended
+0054e680	newproxy
+0054e68c	_VERSION
+0054e69c	coroutine
+0054e6dc	error reading %s from flat file
+0054e704	Failed to open flat file %s
+0054e720	@%d:%ld,%ld
+0054e73c	::assets/
+0054e750	pflib
+0054e7c0	Error creating connection (InternetOpenUrl) %d
+0054e7f0	Error creating connection (POST) %d
+0054e814	Content-Type: application/x-www-form-urlencoded
+0054e850	Error creating connection (HTTPS) %d
+0054e878	https:
+0054e880	1.2.1
+0054e888	Invalid parameter
+0054e8a0	ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=
+0054e8e4	ABCDEFGHIJKLMNOPQRSTUVWXYZ234567=
+0054e908	0123456789ABCDEF
+0054e91c	memory allocation error: block too big
+0054e968	`%s' expected
+0054e978	`%s' expected (to close `%s' at line %d)
+0054e9a4	<name> expected
+0054e9b4	local variables
+0054e9c4	upvalues
+0054e9d4	parameters
+0054e9e0	constant table overflow
+0054e9f8	items in a constructor
+0054ea10	size expected following & (line %d)
+0054ea34	<name> or `...' expected
+0054ea58	ambiguous syntax (function call x new statement)
+0054ea8c	function arguments expected
+0054eaa8	unexpected symbol
+0054eabc	too many syntax levels
+0054ead4	syntax error
+0054eae4	`while' condition too complex
+0054eb04	(for step)
+0054eb10	(for limit)
+0054eb1c	(for state)
+0054eb28	(for generator)
+0054eb38	`=' or `in' expected
+0054eb50	no loop to break
+0054eb64	loop block number out of range
+0054eb84	loop block number must be integer
+0054eba8	no loop to continue
+0054ebbc	<eof> expected
+0054ebcc	unexpected end of file in %s
+0054ebec	bad integer in %s
+0054ec00	bad nupvalues in %s: read %d; expected %d
+0054ec2c	bad constant type (%d) in %s
+0054ec4c	bad code in %s
+0054ec5c	bad signature in %s
+0054ec70	virtual machine mismatch in %s: size of %s is %d but read %d
+0054ecb0	unknown number format in %s
+0054ecd4	Instruction
+0054ece0	size_t
+0054ecec	%s too old: read version %d.%d; expected at least %d.%d
+0054ed24	%s too new: read version %d.%d; expected at most %d.%d
+0054ed5c	binary string
+0054ed6c	<eof>
+0054ed7c	*wstring
+0054ed88	*string
+0054ed90	*number
+0054eda8	*name
+0054edb0	while
+0054edb8	until
+0054edc8	return
+0054edd0	repeat
+0054edf0	elseif
+0054ee04	break
+0054ee9c	%s:%d: %s near `%s'
+0054eeb4	malformed integer
+0054eec8	malformed number
+0054eedc	ambiguous syntax (decimal point x string concatenation)
+0054ef14	too many %s (limit=%d)
+0054ef2c	lines in a chunk
+0054ef40	unfinished long comment
+0054ef58	unfinished long string
+0054ef70	unfinished string
+0054ef84	escape sequence too large
+0054efa0	invalid control char
+0054efb8	invalid wide char
+0054efcc	char(%d)
+0054efd8	$a $ a4A
+0054f008	Movie
+0054f010	assets/
+0054f018	Playing
+0054f020	FlashVersion
+0054f030	AtlAxWin
+0054f03c	ShockwaveFlash.ShockwaveFlash.4
+0054f05c	PlayFirstBlockerWindowClass
+0054f078	AtlAxGetControl
+0054f088	AtlAxWinInit
+0054f098	ATL.DLL
+0054f0c0	TDXContextMouseMutex:%x:%x:%x:%x
+0054f0ef	@TDXContext::Create - context does not support 1024x1024 textures! Failing!
+0054f13c	D3DDESC: %s\n
+0054f14c	DDCAPS: %s\n
+0054f158	Device identifier:  \n  Driver: '%s'\n  Description: '%s'\n  Version: %x:%x\n  Vendor ID: %x (%d)\n  Device ID: %x (%d)\n  SubSys:  : %x (%d)\n  Revision:  %x (%d)\n  GUID:      %x:%x:%x:%x\n
+0054f210	TDXContext::Create failed! Could not find a hardware renderer.
+0054f250	Cursor surface missing!
+0054f268	Second concurrent call to RestoreMouseImage
+0054f298	TDxTextureData::Restore: Failed to restore %dx%d texture (%d,%d)
+0054f2dc	TDxTextureData::Restore: Failed to restore from file %s.
+0054f318	TDxTextureData::Restore: Failed to restore from file %s and %s.
+0054f370	FAILED to attach z-buffer for render surface!
+0054f3a0	FAILED to create z-buffer for render surface!
+0054f3d0	SURFACE request FAILED to get DDPF_ALPHAPIXELS.
+0054f400	SURFACE request FAILED for palettized texture format.
+0054f438	TDxTextureData::CreateSurface: Out of Memory in 32 bit mode. Tagging to restart.
+0054f49c	palette
+0054f4a4	palettized
+0054f4b0	simple
+0054f4c0	Unable to activate palette: %s
+00550df0	incorrect length check
+00550e08	incorrect data check
+00550e20	invalid distance too far back
+00550e40	invalid distance code
+00550e58	invalid literal/length code
+00550e74	invalid distances set
+00550e8c	invalid literal/lengths set
+00550ea8	invalid bit length repeat
+00550ec4	too many length or distance symbols
+00550ee8	invalid code lengths set
+00550f04	invalid stored block lengths
+00550f24	invalid block type
+00550f38	header crc mismatch
+00550f4c	unknown header flags set
+00550f68	incorrect header check
+00550f80	invalid window size
+00550f94	unknown compression method
+00550fc8	control structure too long
+00550fe4	function or expression too complex
+00551008	code size overflow
+00551024	FAILED to create front buffer with DDSCAPS2_ENABLEALPHACHANNEL
+00551064	Created screen at %d bpp.
+00551080	Failed to create screen at %d bpp.
+005510a8	Sorry, but this product isn't compatible with your display. Try using a different display, if you have the option.
+0055111c	Failed to create a DirectDraw device after trying all GUIDs
+00551158	incompatible version
+00551170	buffer error
+00551180	insufficient memory
+00551194	data error
+005511a0	stream error
+005511b0	file error
+005511bc	stream end
+005511c8	need dictionary
+00551200	 inflate 1.2.1 Copyright 1995-2003 Mark Adler 
+00553330	Application transferred too many scanlines
+0055335c	Invalid SOS parameters for sequential JPEG
+00553388	Corrupt JPEG data: found marker 0x%02x instead of RST%d
+005533c0	Premature end of JPEG file
+005533dc	Warning: unknown JFIF revision number %d.%02d
+0055340c	Corrupt JPEG data: bad Huffman code
+00553430	Corrupt JPEG data: premature end of data segment
+00553464	Corrupt JPEG data: %u extraneous bytes before marker 0x%02x
+005534a0	Inconsistent progression sequence for component %d coefficient %d
+005534e4	Unknown Adobe color transform code %d
+0055350c	Obtained XMS handle %u
+00553524	Freed XMS handle %u
+00553538	Unrecognized component IDs %d %d %d, assuming YCbCr
+0055356c	JFIF extension marker: RGB thumbnail image, length %u
+005535a4	JFIF extension marker: palette thumbnail image, length %u
+005535e0	JFIF extension marker: JPEG-compressed thumbnail image, length %u
+00553624	Opened temporary file %s
+00553640	Closed temporary file %s
+0055365c	  Ss=%d, Se=%d, Ah=%d, Al=%d
+0055367c	    Component %d: dc=%d ac=%d
+0055369c	Start Of Scan: %d components
+005536bc	Start of Image
+005536cc	    Component %d: %dhx%dv q=%d
+005536ec	Start Of Frame 0x%02x: width=%u, height=%u, components=%d
+00553728	Smoothing not supported with nonstandard sampling ratios
+00553764	RST%d
+0055376c	At marker 0x%02x, recovery action %d
+00553794	Selected %d colors for quantization
+005537b8	Quantizing to %d colors
+005537d0	Quantizing to %d = %d*%d*%d colors
+005537f4	        %4u %4u %4u %4u %4u %4u %4u %4u
+0055381c	Unexpected marker 0x%02x
+00553838	Miscellaneous marker 0x%02x, length %u
+00553860	    with %d x %d thumbnail image
+00553884	JFIF extension marker: type 0x%02x, length %u
+005538b4	Warning: thumbnail image size does not match data length %u
+005538f0	JFIF APP0 marker: version %d.%02d, density %dx%d  %d
+00553928	        %3d %3d %3d %3d %3d %3d %3d %3d
+00553950	End Of Image
+00553960	Obtained EMS handle %u
+00553978	Freed EMS handle %u
+0055398c	Define Restart Interval %u
+005539a8	Define Quantization Table %d  precision %d
+005539d4	Define Huffman Table 0x%02x
+005539f0	Define Arithmetic Table 0x%02x: 0x%02x
+00553a18	Unknown APP14 marker (not Adobe), length %u
+00553a44	Unknown APP0 marker (not JFIF), length %u
+00553a70	Adobe APP14 marker: version %d, flags 0x%04x 0x%04x, transform %d
+00553ab4	Caution: quantization tables are too coarse for baseline JPEG
+00553af4	6b  27-Mar-1998
+00553b04	Copyright (C) 1998, Thomas G. Lane
+00553b28	Write to XMS failed
+00553b3c	Read from XMS failed
+00553b54	Image too wide for this implementation
+00553b7c	Virtual array controller messed up
+00553ba0	Unsupported marker type 0x%02x
+00553bc0	Application transferred too few scanlines
+00553bec	Write failed on temporary file --- out of disk space?
+00553c24	Seek failed on temporary file
+00553c44	Read failed on temporary file
+00553c64	Failed to create temporary file %s
+00553c88	Invalid JPEG file structure: SOS before SOF
+00553cb4	Invalid JPEG file structure: two SOI markers
+00553ce4	Unsupported JPEG process: SOF type 0x%02x
+00553d10	Invalid JPEG file structure: missing SOS marker
+00553d40	Invalid JPEG file structure: two SOF markers
+00553d70	Cannot quantize to more than %d colors
+00553d98	Cannot quantize to fewer than %d colors
+00553dc0	Cannot quantize more than %d color components
+00553df0	Insufficient memory (case %d)
+00553e10	Not a JPEG file: starts with 0x%02x 0x%02x
+00553e3c	Quantization table 0x%02x was not defined
+00553e68	JPEG datastream contains no image
+00553e8c	Huffman table 0x%02x was not defined
+00553eb4	Backing store not supported
+00553ed0	Requested feature was omitted at compile time
+00553f00	Not implemented yet
+00553f14	Invalid color quantization mode change
+00553f3c	Scan script does not transmit all data
+00553f64	Cannot transcode due to multiple use of quantization table %d
+00553fa4	Premature end of input file
+00553fc0	Empty input file
+00553fd4	Maximum supported image dimension is %u pixels
+00554004	Missing Huffman code table entry
+00554028	Huffman code size table overflow
+0055404c	Fractional sampling not implemented yet
+00554074	Output file write error --- out of disk space?
+005540a4	Input file read error
+005540bc	Didn't expect more than one scan
+005540e0	Write to EMS failed
+005540f4	Read from EMS failed
+0055410c	Empty JPEG image (DNL not supported)
+00554134	Bogus DQT index %d
+00554148	Bogus DHT index %d
+0055415c	Bogus DAC value 0x%x
+00554174	Bogus DAC index %d
+00554188	Unsupported color conversion request
+005541b0	Too many color components: %d, max %d
+005541d8	CCIR601 sampling not implemented yet
+00554200	Suspension not allowed here
+0055421c	Buffer passed to JPEG library is too small
+00554248	Bogus virtual array access
+00554268	JPEG parameter struct mismatch: library thinks size is %u, caller expects %u
+005542b8	Improper call to JPEG library in state %d
+005542e4	Invalid scan script at entry %d
+00554304	Bogus sampling factors
+0055431c	Invalid progressive parameters at scan script entry %d
+00554354	Invalid progressive parameters Ss=%d Se=%d Ah=%d Al=%d
+0055438c	Unsupported JPEG data precision %d
+005543b0	Invalid memory pool code %d
+005543cc	Sampling factors too large for interleaved scan
+005543fc	Wrong JPEG library version: library is %d, caller expects %d
+0055443c	Bogus marker length
+00554450	Bogus JPEG colorspace
+00554468	Bogus input colorspace
+00554480	Bogus Huffman table definition
+005544a0	IDCT output block size %d not supported
+005544c8	DCT coefficient out of range
+005544e8	Invalid component ID %d in SOS
+00554508	Bogus buffer control mode
+00554524	MAX_ALLOC_CHUNK is wrong, please fix
+0055454c	ALIGN_TYPE is wrong, please fix
+0055456c	Sorry, there are legal restrictions on arithmetic coding
+005545a8	Bogus message code %d
+005547b4	Read Error
+005547c0	Visual PNG: out of memory
+005547e8	1.2.5
+00554800	%ld%c
+00554808	JPEGMEM
+00554810	0123456789ABCDEFlibpng error: %s\n
+00554834	libpng error: %s, offset=%d\n
+00554854	libpng error no. %s: %s\n
+00554870	libpng warning: %s\n
+00554884	libpng warning no. %s: %s\n
+005548a0	Unknown zlib error
+005548b4	zlib version error
+005548c8	zlib memory error
+005548dc	Incompatible libpng version in application and library
+00554914	Application  is  running with png.c from libpng-%.20s
+0055494c	Application was compiled with png.h from libpng-%.20s
+00554984	Missing PLTE before IDAT
+005549a0	Missing IHDR before IDAT
+005549bc	Invalid chunk length.
+005549d4	PNG file corrupted by ASCII conversion
+005549fc	Not a PNG file
+00554a10	Ignoring extra png_read_update_info() call; row buffer not reallocated
+00554a58	Extra compressed data
+00554a70	Decompression error
+00554a84	Not enough image data
+00554a9c	Invalid attempt to read row data
+00554ac0	Too many IDAT's found
+00554ad8	Width too large for libpng to process image data.
+00554b0c	Invalid image height
+00554b24	Invalid image width
+00554b38	Invalid color type
+00554b4c	Invalid bit depth
+00554b7f	>png_do_dither returned rowbytes=0
+00554ba4	png_do_rgb_to_gray found nongray pixel
+00554bcc	NULL row buffer for row %ld, pass %d
+00554d90	Too many bytes for PNG signature.
+00554db4	Call to NULL read function
+00554dd0	same structure.  Resetting write_data_fn to NULL.
+00554e08	It's an error to set both read_data_fn and write_data_fn in the 
+005550cf	?Out of Memory
+005550e0	Out of Memory!
+005550f0	Unknown zTXt compression type %d
+00555114	Not enough memory for text.
+00555130	Incomplete compressed datastream in %s chunk
+00555160	Data error in compressed datastream in %s chunk
+00555190	Buffer error in compressed datastream in %s chunk
+005551c4	Not enough memory to decompress chunk
+005551ec	Not enough memory to decompress chunk..
+00555214	Not enough memory to decompress chunk.
+0055523c	invalid chunk type
+00555250	Ignoring bad adaptive filter type
+00555274	CRC error
+00555280	Invalid IHDR chunk
+00555294	Out of place IHDR
+005552a8	Truncating incorrect info tRNS chunk length
+005552d4	Truncating incorrect tRNS chunk length
+005552fc	Invalid palette chunk
+00555314	Ignoring PLTE chunk in grayscale PNG
+0055533c	Duplicate PLTE chunk
+00555354	Invalid PLTE after IDAT
+0055536c	Missing IHDR before PLTE
+00555388	Incorrect IEND chunk length
+005553a4	No image in file
+005553b8	gamma = (%d/100000)\n
+005553d0	Ignoring incorrect gAMA value when sRGB is also present
+00555408	Ignoring gAMA chunk with gamma=0
+0055542c	Duplicate gAMA chunk
+00555444	Out of place gAMA chunk
+0055545c	Invalid gAMA after IDAT
+00555474	Incorrect gAMA chunk length
+00555490	Missing IHDR before gAMA
+005554ac	Duplicate sBIT chunk
+005554c4	Out of place sBIT chunk
+005554dc	Invalid sBIT after IDAT
+005554f4	Incorrect sBIT chunk length
+00555510	Missing IHDR before sBIT
+0055552c	Invalid cHRM white point
+00555548	Invalid cHRM red point
+00555560	Invalid cHRM green point
+0055557c	Invalid cHRM blue point
+00555594	gx=%f, gy=%f, bx=%f, by=%f\n
+005555b0	wx=%f, wy=%f, rx=%f, ry=%f\n
+005555cc	Ignoring incorrect cHRM value when sRGB is also present
+00555604	Duplicate cHRM chunk
+0055561c	Missing PLTE before cHRM
+00555638	Invalid cHRM after IDAT
+00555650	Incorrect cHRM chunk length
+0055566c	Missing IHDR before cHRM
+00555688	incorrect gamma=(%d/100000)\n
+005556a8	Unknown sRGB intent
+005556bc	Duplicate sRGB chunk
+005556d4	Out of place sRGB chunk
+005556ec	Invalid sRGB after IDAT
+00555704	Incorrect sRGB chunk length
+00555720	Missing IHDR before sRGB
+0055573c	Profile size field missing from iCCP chunk
+00555768	Ignoring truncated iCCP profile.\n
+0055578c	Ignoring nonzero compression type in iCCP chunk
+005557bc	Malformed iCCP chunk
+005557d4	Duplicate iCCP chunk
+005557ec	Out of place iCCP chunk
+00555804	Invalid iCCP after IDAT
+0055581c	Missing IHDR before iCCP
+00555838	sPLT chunk has bad length
+00555854	malformed sPLT chunk
+0055586c	Invalid sPLT after IDAT
+00555884	Missing IHDR before sPLT
+005558a0	tRNS chunk not allowed with alpha channel
+005558cc	Incorrect tRNS chunk length
+005558e8	Duplicate tRNS chunk
+00555900	Invalid tRNS after IDAT
+00555918	Zero length tRNS chunk
+00555930	Missing PLTE before tRNS
+0055594c	Missing IHDR before tRNS
+00555968	Incorrect bKGD chunk index value
+0055598c	Incorrect bKGD chunk length
+005559a8	Duplicate bKGD chunk
+005559c0	Missing PLTE before bKGD
+005559dc	Invalid bKGD after IDAT
+005559f4	Missing IHDR before bKGD
+00555a10	Duplicate hIST chunk
+00555a28	Missing PLTE before hIST
+00555a44	Invalid hIST after IDAT
+00555a5c	Incorrect hIST chunk length
+00555a78	Missing IHDR before hIST
+00555a94	Duplicate pHYs chunk
+00555aac	Invalid pHYs after IDAT
+00555ac4	Incorrect pHYs chunk length
+00555ae0	Missing IHDR before pHYs
+00555afc	Duplicate oFFs chunk
+00555b14	Invalid oFFs after IDAT
+00555b2c	Incorrect oFFs chunk length
+00555b48	Missing IHDR before oFFs
+00555b64	No memory for pCAL params.
+00555b80	Unrecognized equation type for pCAL chunk
+00555bac	Invalid pCAL parameters for equation type
+00555bd8	Invalid pCAL data
+00555bec	Duplicate pCAL chunk
+00555c04	Invalid pCAL after IDAT
+00555c1c	No memory for pCAL purpose.
+00555c38	Missing IHDR before pCAL
+00555c54	Invalid sCAL data
+00555c68	malformed height string in sCAL chunk
+00555c90	malformed width string in sCAL chunk
+00555cb8	Duplicate sCAL chunk
+00555cd0	Invalid sCAL after IDAT
+00555ce8	Out of memory while processing sCAL chunk
+00555d14	Missing IHDR before sCAL
+00555d30	Duplicate tIME chunk
+00555d48	Incorrect tIME chunk length
+00555d64	Out of place tIME chunk
+00555d7c	Insufficient memory to process text chunk.
+00555da8	Not enough memory to process text chunk.
+00555dd4	No memory to process text chunk.
+00555df8	Missing IHDR before tEXt
+00555e14	Insufficient memory to store zTXt chunk.
+00555e40	Not enough memory to process zTXt chunk.
+00555e6c	Unknown compression type in zTXt chunk
+00555e94	Zero length zTXt chunk
+00555eac	Out of memory processing zTXt chunk.
+00555ed4	Missing IHDR before zTXt
+00555ef0	unknown critical chunk
+00555f08	Extra compression data
+00555f20	Extra compressed data.
+00555f38	Decompression Error
+00555f6f	?Ignoring attempt to set negative chromaticity value
+00555fa4	Ignoring attempt to set chromaticity value exceeding 21474.83
+00555ff7	ASetting gamma=0
+00556008	Limiting gamma to 21474.83
+00556024	Setting negative gamma to zero
+00556044	Insufficient memory for hIST chunk data.
+00556070	Palette size 0, hIST allocation skipped.
+0055609c	Width too large to process image data; rowbytes will overflow.
+005560dc	Invalid filter method in IHDR
+005560fc	Unknown filter method in IHDR
+0055611c	MNG features are not allowed in a PNG datastream\n
+00556150	Unknown compression method in IHDR
+00556174	Unknown interlace method in IHDR
+00556198	Invalid color type/bit depth combination in IHDR
+005561cc	Invalid color type in IHDR
+005561e8	Invalid bit depth in IHDR
+00556204	Invalid image size in IHDR
+00556220	Image width or height is zero in IHDR
+00556248	Insufficient memory for pCAL parameter.
+00556270	Insufficient memory for pCAL params.
+00556298	Insufficient memory for pCAL units.
+005562bc	Insufficient memory for pCAL purpose.
+005562e4	Unable to malloc palette
+00556347	?iTXt chunk not supported.
+00556364	No memory for sPLT palettes.
+00556384	Out of memory while processing unknown chunk.
+0055643f	.D3DXInitialize - Could not start up D3DX.
+005564bc	D3DXUninitialize - Need to call D3DXInitialize first.
+00556508	D3DXGetNthMipmap: (%d, %d) No such mip-map level found for this texture
+00556558	CDDrawDeviceNode::GetCurrentVideoMode - Could not get current video mode.
+005565a8	CD3duDeviceNode::GetCapsAtVideoMode - Could not obtain caps at a display mode.
+005565f8	CD3duDeviceNodet::GetCapsAtVideoMode - Could not obtain caps at a display mode.
+00556648	CD3duDeviceNode::GetCapsAtVideoMode - Couldn't obtain info for this display mode.
+005566a0	CD3duDeviceNode::RefreshCaps - D3DX only supports 16 bit or higher color depths.
+005566f4	CD3duDeviceNode::RefreshCaps - Ran out of memory.
+0055673c	CD3duContext::UpdateFrame - Failed to release device handle.
+0055677c	CD3duContext::UpdateFrame - StretchBlt failed.
+005567ac	CD3duContext::UpdateFrame - Failed to get device handle.
+005567e8	CD3duContext::UpdateFrame - Blt failed.
+00556810	CD3duContext::UpdateFrame - Flip failed.
+0055683c	CD3duContext::Clear - Failed to clear viewport.
+00556870	CD3duContext::_CreatePalette - Could not set backbuffer palette.
+005568b8	CD3duContext::_CreatePalette - Could not set frontbuffer palette.
+005568fc	CD3duContext::_CreatePalette - Could not create palette.
+00556938	CD3duContext::_CreatePalette - Couldn't get surface desc for front buffer.
+00556984	CD3duContext::SetViewport - Failed to set viewport.
+005569b8	_ChooseZBuffer - No suitable depth/stencil buffer found
+005569f0	CD3duContext::_CreateZBuffer - Could not create Z buffer.
+00556a2c	CD3duContext::_CreateZBuffer - Z Buffer format not supported.
+00556a6c	CD3duContext::_DestroyDXBuffers - Could not detach Z buffer.
+00556ab0	CD3duContext::_CreateFullscreenBuffers - Could not enumerate back buffers.
+00556afc	CD3duContext::_EnumBackBuffers - Could not allocate memory.
+00556ba0	CD3duContext::QueryInterface - ID3DXContext and IUnknown are the only interfaces available.
+00556bfc	CD3duContext::QueryInterface - NULL passed for LPVOID ppvObj.
+00556c40	CD3duContext::DrawDebugText - Could not release device context.
+00556c80	CD3duContext::DrawDebugText - Could not get device context.
+00556cbc	CD3duContext::DrawDebugText - There is no render buffer.
+00556cf8	CD3duContext::DrawDebugText - NULL passed for pString.
+00556d30	CD3duContext::_CreateFullscreenBuffers - Requested display mode is not valid.
+00556d80	_CreateFullscreenBuffers - Front buffer is already there
+00556dc0	CD3duContext::_CreateWindowedBuffers - Could not create back buffer(s).
+00556e08	CD3duContext::_CreateWindowedBuffers - Could not attach clipper.
+00556e50	CD3duContext::_CreateWindowedBuffers - Could not create clipper.
+00556e98	CD3duContext::_CreateOffScreenBuffers - Could not create front buffer.
+00556ee0	_CreateOffScreenBuffers - Front buffer is already there
+00556f18	CD3duContext::Resize - Failed to set render target to new render buffer.
+00556f68	CD3duContext::Resize - Failed to set render target to temporary surface.
+00556fb4	CD3duContext::Resize - Failed to attach temporary Z buffer.
+00556ff0	CD3duContext::Resize - Could not create temporary Z buffer.
+00557030	CD3duContext::Resize - Failed to set palette on temporary surface.
+00557074	CD3duContext::Resize - Failed to create temporary surface.
+005570b0	CD3duContext::Resize - Out of video memory.
+005570e8	CHelInfo::GenerateSurfaceFormatList - ZBuffer format enumeration failed.
+00557138	CHelInfo::GenerateSurfaceFormatList - Could not get software rasterizer info.
+0055719c	CDDrawDeviceNode - SetCooperativeLevel failed
+005571d0	CDDrawDeviceNode - SetCooperativeLevel failed to set focus window.
+00557214	CDDrawDeviceNode::SetDisplayMode - Failed!
+00557240	CreatePrimary - 3D capabilities mismatch for the primary
+0055727c	CDDrawDeviceNode::CreatePrimary - Failed CreateSurface.
+005572b4	CreatePrimary - Currently in FullScreen mode
+005572e8	CD3duGlobals::ObtainCapsAtDisplayMode - Error while trying to obtain caps.
+00557334	D3DX Dummy
+00557340	_d3dxInitConvert - Memory allocation failed.
+005573a3	ARegisterLine - out of memory
+00557628	Init();
+00557630	?;assets/?;assets/fx/?
+005576a8	Update(%d);
+005576b4	_ALERT('Type not found: %s');
+005576d4	particles.lua
+005576e4	RandomFloat
+005576f0	RandomRange
+005576fc	_SetBlendMode
+0055770c	ResetDone
+00557718	SetDone
+00557720	Process
+00557728	_DoSpecular
+00557734	_DoColor
+00557740	_DoScale
+0055774c	_DoFrame
+00557758	_DoPosition
+00557764	_DoVelocity
+00557770	_DoUp
+00557778	_DoAge
+00557784	_InitSpecular
+00557794	_InitColor
+005577a0	_InitExtra1
+005577ac	_InitScale
+005577b8	_InitFrame
+005577c4	_InitPosition
+005577d4	_InitVelocity
+005577e4	_InitUp
+005577ec	_InitAge
+005577f8	CreateParticles
+00557808	_SetTexture
+00557814	SetNumParticles
+00557824	expire
+0055782c	clipy
+0055783c	vRotate
+0055784c	vOscillate
+00557858	vRadius
+00557860	vNormalizeVelocity
+00557874	fScale
+0055787c	fRange
+00557884	fConstant
+00557890	cFade
+00557898	cSelect
+005578a0	cRange
+005578a8	cConstant
+005578b4	iRange
+005578c4	iConstant
+005578d0	vRange
+005578d8	vConstant
+005578f4	string too long
+00557904	invalid string position
+00557930	Access violation - no RTTI data!
+00557954	Bad dynamic_cast!
+00557994	Unknown exception
+005579cc	HH:mm:ss
+005579d8	dddd, MMMM dd, yyyy
+005579ec	MM/dd/yy
+00557a00	December
+00557a0c	November
+00557a18	October
+00557a20	September
+00557a2c	August
+00557a44	April
+00557a4c	March
+00557a54	February
+00557a60	January
+00557a98	Saturday
+00557aa4	Friday
+00557aac	Thursday
+00557ab8	Wednesday
+00557ac4	Tuesday
+00557acc	Monday
+00557ad4	Sunday
+00557afc	am/pm
+00557b04	CorExitProcess
+00557b14	mscoree.dll
+00557b20	Visual C++ CRT: Not enough memory to complete call to strerror.
+00557bb0	runtime error 
+00557bc0	TLOSS error\n
+00557bd0	SING error\n
+00557be0	DOMAIN error\n
+00557bf0	R6034\nAn application has made an attempt to load the C runtime library incorrectly.\nPlease contact the application's support team for more information.\n
+00557c90	R6033\n- Attempt to use MSIL code from this assembly during native code initialization\nThis indicates a bug in your application. It is most likely the result of calling an MSIL-compiled (/clr) function from a native constructor or from DllMain.\n
+00557d88	R6032\n- not enough space for locale information\n
+00557dc0	R6031\n- Attempt to initialize the CRT more than once.\nThis indicates a bug in your application.\n
+00557e24	R6030\n- CRT not initialized\n
+00557e44	R6028\n- unable to initialize heap\n
+00557e6c	R6027\n- not enough space for lowio initialization\n
+00557ea4	R6026\n- not enough space for stdio initialization\n
+00557edc	R6025\n- pure virtual function call\n
+00557f04	R6024\n- not enough space for _onexit/atexit table\n
+00557f3c	R6019\n- unable to open console device\n
+00557f68	R6018\n- unexpected heap error\n
+00557f8c	R6017\n- unexpected multithread lock error\n
+00557fbc	R6016\n- not enough space for thread data\n
+00557fe8	\nThis application has requested the Runtime to terminate it in an unusual way.\nPlease contact the application's support team for more information.\n
+00558080	R6009\n- not enough space for environment\n
+005580ac	R6008\n- not enough space for arguments\n
+005580d8	R6002\n- floating point support not loaded\n
+00558108	Microsoft Visual C++ Runtime Library
+00558134	<program name unknown>
+0055814c	Runtime Error!\n\nProgram: 
+00558168	.mixcrt
+00558170	EncodePointer
+00558180	KERNEL32.DLL
+00558190	DecodePointer
+005581a0	FlsFree
+005581a8	FlsSetValue
+005581b4	FlsGetValue
+005581c0	FlsAlloc
+005581cc	e+000
+005581e6	GAIsProcessorFeaturePresent
+00558204	KERNEL32
+00558220	bad exception
+00558240	UTF-8
+00558248	UTF-16LE
+00558254	UNICODE
+00558260	SunMonTueWedThuFriSat
+00558278	JanFebMarAprMayJunJulAugSepOctNovDec
+005594c0	(null)
+005594d0	(null)
+00559538	InitializeCriticalSectionAndSpinCount
+00559560	kernel32.dll
+00559570	Illegal byte sequence
+00559588	Directory not empty
+0055959c	Function not implemented
+005595b8	No locks available
+005595cc	Filename too long
+005595e0	Resource deadlock avoided
+005595fc	Result too large
+00559610	Domain error
+00559620	Broken pipe
+0055962c	Too many links
+0055963c	Read-only file system
+00559654	Invalid seek
+00559664	No space left on device
+0055967c	File too large
+0055968c	Inappropriate I/O control operation
+005596b0	Too many open files
+005596c4	Too many open files in system
+005596e4	Invalid argument
+005596f8	Is a directory
+00559708	Not a directory
+00559718	No such device
+00559728	Improper link
+00559738	File exists
+00559744	Resource device
+00559754	Unknown error
+00559764	Bad address
+00559770	Permission denied
+00559784	Not enough space
+00559798	Resource temporarily unavailable
+005597bc	No child processes
+005597d0	Bad file descriptor
+005597e4	Exec format error
+005597f8	Arg list too long
+0055980c	No such device or address
+00559828	Input/output error
+0055983c	Interrupted function call
+00559858	No such process
+00559868	No such file or directory
+00559884	Operation not permitted
+0055989c	No error
+0055d26c	floor
+0055d284	exp10
+0055d2a0	log10
+0055eacf	7_nextafter
+0055eaf0	frexp
+0055eb10	ldexp
+0055eb28	atan2
+0055eb48	 Complete Object Locator'
+0055eb64	 Class Hierarchy Descriptor'
+0055eb84	 Base Class Array'
+0055eb98	 Base Class Descriptor at (
+0055ebb4	 Type Descriptor'
+0055ebc8	`local static thread guard'
+0055ebe4	`managed vector copy constructor iterator'
+0055ec10	`vector vbase copy constructor iterator'
+0055ec3c	`vector copy constructor iterator'
+0055ec60	`dynamic atexit destructor for '
+0055ec84	`dynamic initializer for '
+0055eca0	`eh vector vbase copy constructor iterator'
+0055eccc	`eh vector copy constructor iterator'
+0055ecf4	`managed vector destructor iterator'
+0055ed1c	`managed vector constructor iterator'
+0055ed44	`placement delete[] closure'
+0055ed64	`placement delete closure'
+0055ed80	`omni callsig'
+0055ed90	 delete[]
+0055ed9c	 new[]
+0055eda4	`local vftable constructor closure'
+0055edc8	`local vftable'
+0055edd8	`RTTI
+0055ede4	`udt returning'
+0055edf4	`copy constructor closure'
+0055ee10	`eh vector vbase constructor iterator'
+0055ee38	`eh vector destructor iterator'
+0055ee58	`eh vector constructor iterator'
+0055ee7c	`virtual displacement map'
+0055ee98	`vector vbase constructor iterator'
+0055eebc	`vector destructor iterator'
+0055eedc	`vector constructor iterator'
+0055eefc	`scalar deleting destructor'
+0055ef1c	`default constructor closure'
+0055ef3c	`vector deleting destructor'
+0055ef5c	`vbase destructor'
+0055ef70	`string'
+0055ef7c	`local static guard'
+0055ef94	`typeof'
+0055efa0	`vcall'
+0055efa8	`vbtable'
+0055efb4	`vftable'
+0055f018	operator
+0055f030	 delete
+0055f040	__unaligned
+0055f04c	__restrict
+0055f058	__ptr64
+0055f060	__clrcall
+0055f06c	__fastcall
+0055f078	__thiscall
+0055f084	__stdcall
+0055f090	__pascal
+0055f09c	__cdecl
+0055f0a4	__based(
+0055f230	GetProcessWindowStation
+0055f248	GetUserObjectInformationA
+0055f264	GetLastActivePopup
+0055f278	GetActiveWindow
+0055f288	MessageBoxA
+0055f294	USER32.DLL
+0055fb04	1#QNAN
+0055fb0c	1#INF
+0055fb14	1#IND
+0055fb1c	1#SNAN
+0055fb24	CONOUT$
+0055fb3f	Crandomseed
+0055fb4c	random
+0055fc3f	?interval is empty
+0055fc54	wrong number of arguments
+00565c18	vorbis
+0057cbe2	GetSystemMetrics
+0057cbf6	GetWindowRect
+0057cc06	SystemParametersInfoA
+0057cc1e	IntersectRect
+0057cc2e	OffsetRect
+0057cc3c	SendMessageA
+0057cc4c	GetParent
+0057cc58	PostMessageA
+0057cc68	SetWindowTextA
+0057cc7a	GetWindowLongA
+0057cc8c	TrackMouseEvent
+0057cc9e	MessageBoxA
+0057ccac	PostQuitMessage
+0057ccbe	SetForegroundWindow
+0057ccd4	SetClipboardData
+0057cce8	CloseClipboard
+0057ccfa	EmptyClipboard
+0057cd0c	OpenClipboard
+0057cd1c	GetClipboardData
+0057cd30	IsClipboardFormatAvailable
+0057cd4e	SetCursorPos
+0057cd5e	SetWindowPos
+0057cd6e	IsWindowVisible
+0057cd80	GetWindow
+0057cd8c	ShowWindow
+0057cd9a	SetActiveWindow
+0057cdac	GetForegroundWindow
+0057cdc2	SetTimer
+0057cdce	GetClientRect
+0057cdde	MsgWaitForMultipleObjects
+0057cdfa	ReleaseCapture
+0057ce0c	SetCapture
+0057ce1a	SetFocus
+0057ce26	EndPaint
+0057ce32	BeginPaint
+0057ce40	GetKeyState
+0057ce4e	DispatchMessageA
+0057ce62	TranslateMessage
+0057ce76	PeekMessageA
+0057ce86	IsWindow
+0057ce92	SetMenuItemInfoA
+0057cea6	GetSystemMenu
+0057ceb6	DefWindowProcA
+0057cec8	SetWindowLongA
+0057ceda	CreateWindowExA
+0057ceec	RegisterClassA
+0057cefe	LoadCursorA
+0057cf0c	LoadIconA
+0057cf18	SetClassLongA
+0057cf28	FindWindowA
+0057cf36	DestroyWindow
+0057cf46	GetCapture
+0057cf54	ReleaseDC
+0057cf60	GetDC
+0057cf68	SetCursor
+0057cf74	MoveWindow
+0057cf82	SetParent
+0057cf8e	InvalidateRect
+0057cfa0	GetCursorPos
+0057cfb0	CopyRect
+0057cfbc	SetRect
+0057cfc6	ClientToScreen
+0057cfd8	AdjustWindowRectEx
+0057cfee	GetMenu
+0057cff6	USER32.dll
+0057d004	timeGetTime
+0057d010	WINMM.dll
+0057d01c	InternetOpenA
+0057d02c	InternetReadFile
+0057d040	InternetQueryDataAvailable
+0057d05e	InternetOpenUrlA
+0057d072	HttpSendRequestA
+0057d086	HttpAddRequestHeadersA
+0057d0a0	InternetSetOptionA
+0057d0b6	InternetQueryOptionA
+0057d0ce	HttpOpenRequestA
+0057d0e2	InternetCloseHandle
+0057d0f8	InternetConnectA
+0057d10c	InternetCrackUrlA
+0057d11e	WININET.dll
+0057d12c	VerQueryValueA
+0057d13e	GetFileVersionInfoA
+0057d154	GetFileVersionInfoSizeA
+0057d16c	VERSION.dll
+0057d17a	DirectDrawEnumerateExA
+0057d194	DirectDrawCreateEx
+0057d1a8	DDRAW.dll
+0057d1b2	DSOUND.dll
+0057d1c0	GetAdaptersInfo
+0057d1d0	iphlpapi.dll
+0057d1e0	GetVersionExA
+0057d1f0	GetProcAddress
+0057d202	GetModuleHandleA
+0057d216	lstrcpyA
+0057d222	LoadLibraryA
+0057d232	Sleep
+0057d23a	GetShortPathNameA
+0057d24e	GetFileAttributesA
+0057d264	GlobalUnlock
+0057d274	GlobalLock
+0057d282	GlobalAlloc
+0057d290	GetLastError
+0057d2a0	OutputDebugStringA
+0057d2b6	CreateMutexA
+0057d2c6	SetLastError
+0057d2d6	SetCurrentDirectoryA
+0057d2ee	GetCurrentDirectoryA
+0057d306	GetModuleFileNameA
+0057d31c	GetSystemDirectoryA
+0057d332	SetThreadPriority
+0057d346	CreateThread
+0057d356	GetExitCodeThread
+0057d36a	FreeLibrary
+0057d378	WaitForSingleObject
+0057d38e	ReleaseMutex
+0057d39e	CloseHandle
+0057d3ac	TerminateProcess
+0057d3c0	CreateEventA
+0057d3d0	GetFullPathNameA
+0057d3e4	CreateDirectoryA
+0057d3f8	FindFirstFileA
+0057d40a	FindClose
+0057d416	FindNextFileA
+0057d426	GetTickCount
+0057d436	ExitThread
+0057d444	GetVersion
+0057d452	UnmapViewOfFile
+0057d464	MapViewOfFile
+0057d474	CreateFileMappingA
+0057d48a	CreateFileA
+0057d498	ReadFile
+0057d4a4	DeleteFileA
+0057d4b2	GetFileSize
+0057d4c0	GetWindowsDirectoryA
+0057d4d6	KERNEL32.dll
+0057d4e6	GetStockObject
+0057d4f8	GetDeviceCaps
+0057d508	BitBlt
+0057d512	StretchBlt
+0057d520	SetTextColor
+0057d530	SetBkMode
+0057d53c	GetPaletteEntries
+0057d54e	GDI32.dll
+0057d55a	ShellExecuteA
+0057d56a	SHGetSpecialFolderPathA
+0057d582	SHELL32.dll
+0057d590	CoCreateGuid
+0057d5a0	CoInitialize
+0057d5ae	ole32.dll
+0057d5ba	wsprintfA
+0057d5c6	DrawTextA
+0057d5d2	UnregisterClassA
+0057d5e6	RtlUnwind
+0057d5f2	RaiseException
+0057d604	GetSystemTimeAsFileTime
+0057d61e	GetCurrentProcess
+0057d632	UnhandledExceptionFilter
+0057d64e	SetUnhandledExceptionFilter
+0057d66c	IsDebuggerPresent
+0057d680	GetTimeFormatA
+0057d692	GetDateFormatA
+0057d6a4	GetCommandLineA
+0057d6b6	HeapFree
+0057d6c2	HeapAlloc
+0057d6ce	GetProcessHeap
+0057d6e0	GetStartupInfoA
+0057d6f2	ExitProcess
+0057d700	HeapReAlloc
+0057d70e	EnterCriticalSection
+0057d726	LeaveCriticalSection
+0057d73e	WriteFile
+0057d74a	GetStdHandle
+0057d75a	TlsGetValue
+0057d768	TlsAlloc
+0057d774	TlsSetValue
+0057d782	TlsFree
+0057d78c	InterlockedIncrement
+0057d7a4	GetCurrentThreadId
+0057d7ba	InterlockedDecrement
+0057d7d2	HeapSize
+0057d7de	SetHandleCount
+0057d7f0	GetFileType
+0057d7fe	DeleteCriticalSection
+0057d816	WideCharToMultiByte
+0057d82c	GetTimeZoneInformation
+0057d846	GetCPInfo
+0057d852	GetACP
+0057d85c	GetOEMCP
+0057d868	IsValidCodePage
+0057d87a	FreeEnvironmentStringsA
+0057d894	GetEnvironmentStrings
+0057d8ac	FreeEnvironmentStringsW
+0057d8c6	GetEnvironmentStringsW
+0057d8e0	HeapDestroy
+0057d8ee	HeapCreate
+0057d8fc	VirtualFree
+0057d90a	QueryPerformanceCounter
+0057d924	GetCurrentProcessId
+0057d93a	VirtualAlloc
+0057d94a	LCMapStringA
+0057d95a	MultiByteToWideChar
+0057d970	LCMapStringW
+0057d980	GetConsoleCP
+0057d990	GetConsoleMode
+0057d9a2	InitializeCriticalSection
+0057d9be	SetFilePointer
+0057d9d0	FlushFileBuffers
+0057d9e4	CompareStringA
+0057d9f6	CompareStringW
+0057da08	GetLocaleInfoA
+0057da1a	SetStdHandle
+0057da2a	GetStringTypeA
+0057da3c	GetStringTypeW
+0057da4e	WriteConsoleA
+0057da5e	GetConsoleOutputCP
+0057da74	WriteConsoleW
+0057da84	SetEnvironmentVariableA
+0057da9e	SetEndOfFile
+0057e00c	.?AVsp_counted_base@detail@boost@@
+0057e038	.?AV?$sp_counted_base_impl@PAVTBridesmaids@@U?$checked_deleter@VTBridesmaids@@@boost@@@detail@boost@@
+0057e0a8	.?AU?$checked_deleter@VTBridesmaids@@@boost@@
+0057e0e0	.?AVTBridesmaids@@
+0057e0fc	.?AVTWeddingStateAnim@@
+0057e11c	.?AVTWeddingAnimSprite@@
+0057e140	.?AVTAnimatedSprite@@
+0057e160	.?AVTSprite@@
+0057e178	.?AV?$enable_shared_from_this@VTSprite@@@boost@@
+0057e1b4	.?AVTTexture@@
+0057e1cc	.?AVTAnimatedTexture@@
+0057e1f0	.?AV?$sp_counted_base_impl@PAVTCakeTable@@U?$checked_deleter@VTCakeTable@@@boost@@@detail@boost@@
+0057e25c	.?AU?$checked_deleter@VTCakeTable@@@boost@@
+0057e290	.?AVTCakeTable@@
+0057e2b0	.?AVTChoosePlayer@@
+0057e2cc	.?AVTWindow@@
+0057e2e8	.?AVTCredits@@
+0057e300	.?AVTCreditsTask@@
+0057e31c	.?AVTAnimTask@@
+0057e334	.?AVTTask@@
+0057e34c	.?AVTImage@@
+0057e368	.?AVTEnterName@@
+0057e388	.?AVbad_alloc@std@@
+0057e3a4	.?AVexception@std@@
+0057e3c0	.?AVTClock@@
+0057e3d8	.?AVlogic_error@std@@
+0057e3f8	.?AVlength_error@std@@
+0057e41c	.?AVTUpdateHiscoreWindow@@
+0057e440	.?AVTHiscore@@
+0057e45c	.?AVTUpdateHiscoreSubmitWindow@@
+0057e488	.?AVTHiscoreSubmit@@
+0057e4a8	.?AVTModalWindow@@
+0057e4c8	.?AVTMessage@@
+0057e4e0	.?AVTImageButton@@
+0057e4fc	.?AVTButton@@
+0057e514	.?AVTLayeredWindow@@
+0057e534	.?AVTLevelDialog@@
+0057e558	.?AVTUpdateMainMenuTask@@
+0057e57c	.?AVTMainMenuOverlay@@
+0057e59c	.?AVTMainMenu@@
+0057e5b4	.?AVout_of_range@std@@
+0057e5d8	.?AVTUpdateMetamapTask@@
+0057e5fc	.?AVTMetaMap@@
+0057e614	.?AVTCakeLevelDots@@
+0057e63c	.?AVTOptions@@
+0057e65c	.?AVTPauseMenu@@
+0057e684	.?AVTSelectionDialogTask@@
+0057e6a8	.?AVTSelectionDialog@@
+0057e6dc	.?AVTSlider@@
+0057e6f8	.?AVTSpecialEffect@@
+0057e718	.?AVTParticleSpecialEffect@@
+0057e740	.?AVTTextSpecialEffect@@
+0057e764	.?AVTSoundSpecialEffect@@
+0057e788	.?AVTSpriteSpecialEffect@@
+0057e7b4	.?AVTUpgradeDialog@@
+0057e7d8	.?AVTWaitressPathfinding@@
+0057e800	.?AV?$sp_counted_base_impl@PAVTWeddingGuest@@U?$checked_deleter@VTWeddingGuest@@@boost@@@detail@boost@@
+0057e870	.?AU?$checked_deleter@VTWeddingGuest@@@boost@@
+0057e8a8	.?AVTWeddingGuest@@
+0057e940	.?AVbad_weak_ptr@boost@@
+0057e968	.?AV?$sp_counted_base_impl@PAVTWeddingWaitress@@U?$checked_deleter@VTWeddingWaitress@@@boost@@@detail@boost@@
+0057e9e0	.?AU?$checked_deleter@VTWeddingWaitress@@@boost@@
+0057ea1c	.?AVTRequestItem@@
+0057ea38	.?AVTWeddingObject@@
+0057ea58	.?AVTItemTable@@
+0057ea74	.?AVTWeddingWaitress@@
+0057ea98	.?AVTDishBin@@
+0057eab0	.?AVTWeddingSprite@@
+0057ead0	.?AV?$sp_counted_base_impl@PAVTDishBin@@U?$checked_deleter@VTDishBin@@@boost@@@detail@boost@@
+0057eb38	.?AU?$checked_deleter@VTDishBin@@@boost@@
+0057eb70	.?AVTWeddingText@@
+0057eb90	.?AV?$sp_counted_base_impl@PAVTWeddingText@@U?$checked_deleter@VTWeddingText@@@boost@@@detail@boost@@
+0057ec00	.?AU?$checked_deleter@VTWeddingText@@@boost@@
+0057ec38	.?AV?$sp_counted_base_impl@PAVTGuestBook@@U?$checked_deleter@VTGuestBook@@@boost@@@detail@boost@@
+0057eca4	.?AU?$checked_deleter@VTGuestBook@@@boost@@
+0057ecd8	.?AVTGuestBook@@
+0057ecf8	.?AV?$sp_counted_base_impl@PAVTSpeaker@@U?$checked_deleter@VTSpeaker@@@boost@@@detail@boost@@
+0057ed60	.?AU?$checked_deleter@VTSpeaker@@@boost@@
+0057ed98	.?AV?$sp_counted_base_impl@PAVTItemTable@@U?$checked_deleter@VTItemTable@@@boost@@@detail@boost@@
+0057ee04	.?AU?$checked_deleter@VTItemTable@@@boost@@
+0057ee38	.?AVTSpeaker@@
+0057ee58	.?AV?$sp_counted_base_impl@PAVTSMenu@@U?$checked_deleter@VTSMenu@@@boost@@@detail@boost@@
+0057eebc	.?AU?$checked_deleter@VTSMenu@@@boost@@
+0057eeec	.?AVTSMenu@@
+0057ef08	.?AV?$sp_counted_base_impl@PAVTMovingParticle@@U?$checked_deleter@VTMovingParticle@@@boost@@@detail@boost@@
+0057ef7c	.?AU?$checked_deleter@VTMovingParticle@@@boost@@
+0057efb8	.?AVTMovingParticle@@
+0057efe0	.?AV?$sp_counted_base_impl@PAVTRequestItem@@U?$checked_deleter@VTRequestItem@@@boost@@@detail@boost@@
+0057f050	.?AU?$checked_deleter@VTRequestItem@@@boost@@
+0057f08c	.?AVTScoreMeter@@
+0057f0a8	.?AVTScoreBoard@@
+0057f0c4	.?AVTLevelDisplay@@
+0057f0e0	.?AV?$sp_counted_base_impl@PAVTHintBox@@U?$checked_deleter@VTHintBox@@@boost@@@detail@boost@@
+0057f148	.?AU?$checked_deleter@VTHintBox@@@boost@@
+0057f180	.?AV?$sp_counted_base_impl@PAVTScoreMeter@@U?$checked_deleter@VTScoreMeter@@@boost@@@detail@boost@@
+0057f1ec	.?AU?$checked_deleter@VTScoreMeter@@@boost@@
+0057f228	.?AV?$sp_counted_base_impl@PAVTScoreBoard@@U?$checked_deleter@VTScoreBoard@@@boost@@@detail@boost@@
+0057f294	.?AU?$checked_deleter@VTScoreBoard@@@boost@@
+0057f2d0	.?AV?$sp_counted_base_impl@PAVTLevelDisplay@@U?$checked_deleter@VTLevelDisplay@@@boost@@@detail@boost@@
+0057f340	.?AU?$checked_deleter@VTLevelDisplay@@@boost@@
+0057f378	.?AV?$sp_counted_base_impl@PAVTScoreTable@@U?$checked_deleter@VTScoreTable@@@boost@@@detail@boost@@
+0057f3e4	.?AU?$checked_deleter@VTScoreTable@@@boost@@
+0057f41c	.?AVTHintBox@@
+0057f434	.?AVTScoreTable@@
+0057f458	.?AV?$sp_counted_base_impl@PAVTStatusWidget@@U?$checked_deleter@VTStatusWidget@@@boost@@@detail@boost@@
+0057f4c8	.?AU?$checked_deleter@VTStatusWidget@@@boost@@
+0057f500	.?AVTStatusWidget@@
+0057f520	.?AVTWeddingChair@@
+0057f540	.?AV?$sp_counted_base_impl@PAVTWeddingChair@@U?$checked_deleter@VTWeddingChair@@@boost@@@detail@boost@@
+0057f5b0	.?AU?$checked_deleter@VTWeddingChair@@@boost@@
+0057f5e8	.?AV?$sp_counted_base_impl@PAVTWeddingTable@@U?$checked_deleter@VTWeddingTable@@@boost@@@detail@boost@@
+0057f658	.?AU?$checked_deleter@VTWeddingTable@@@boost@@
+0057f690	.?AVTWeddingTable@@
+0057f6b8	.?AV?$sp_counted_base_impl@PAVTWeddingObject@@U?$checked_deleter@VTWeddingObject@@@boost@@@detail@boost@@
+0057f72c	.?AU?$checked_deleter@VTWeddingObject@@@boost@@
+0057f7b4	.?AVTMusicTable@@
+0057f7d0	.?AVTMusicCallBack@@
+0057f7f0	.?AVTSoundCallBack@@
+0057f810	.?AVTSimpleIcon@@
+0057f82c	.?AVTUpdateGameLevelTask@@
+0057f850	.?AV?$sp_counted_base_impl@PAVTMusicTable@@U?$checked_deleter@VTMusicTable@@@boost@@@detail@boost@@
+0057f8bc	.?AU?$checked_deleter@VTMusicTable@@@boost@@
+0057f8f8	.?AV?$sp_counted_base_impl@PAVTLoadingBox@@U?$checked_deleter@VTLoadingBox@@@boost@@@detail@boost@@
+0057f964	.?AU?$checked_deleter@VTLoadingBox@@@boost@@
+0057f9a0	.?AV?$sp_counted_base_impl@PAVTSimpleIcon@@U?$checked_deleter@VTSimpleIcon@@@boost@@@detail@boost@@
+0057fa0c	.?AU?$checked_deleter@VTSimpleIcon@@@boost@@
+0057fa44	.?AVTLoadingBox@@
+0057fa60	.?AVTGameLevel@@
+0057fa9a	@animationscript.lua
+0057fb67	framedelay
+0057fb90	alpha
+0057fba4	alphadelta
+0057fbbd	alphacount
+0057fbcd	delay
+0057fbd8	pause
+0057fbe2	\nshowFrame
+0057fbf2	fadeout
+0057fbff	fadein
+0057fc0a	\tsetAlpha
+0057fc19	frames
+0057fc4a	\nisPlaying
+0057fc5a	endReferences
+0057fc77	random
+0057fcb5	framedelay
+0057fd14	WaitLuaNextFrame
+0057fd69	framedelay
+0057fd7d	WaitLuaNextFrame
+0057fdd6	numberOfFrames
+0057fdfa	alphadelta
+0057fe0a	alpha
+0057fe15	alphacount
+0057fe70	numberOfFrames
+0057fe94	alphadelta
+0057fead	alpha
+0057feb8	alphacount
+0057ff26	alpha
+0057ff30	\tSetAlpha
+00580009	\nframelist
+0058002e	(for limit)
+00580046	(for step)
+00580061	framedelay
+00580075	count
+00580080	table
+0058009e	frame
+005800a9	alphacount
+005800c2	alpha
+005800cd	alphadelta
+005800dc	\tSetAlpha
+005800eb	SetCurrentFrame
+00580100	WaitLuaNextFrame
+005801f5	times
+00580206	\nframelist
+0058022b	(for limit)
+00580243	(for step)
+0058026c	frames
+00580347	table
+00580358	\txmlToRun
+0058036e	functionToRun
+00580388	image
+005803ab	script
+005803df	image
+00580404	DoAnim
+00580419	\nGetScript
+00580439	loadstring
+00580552	Pause
+005805be	depth
+005805ea	\nIsPlaying
+00580681	depth
+005806ae	Pause
+00580735	Random
+00580830	.?AVTAsset@@
+00580848	.?AV?$enable_shared_from_this@VTAsset@@@boost@@
+00580880	.?AV?$sp_counted_base_impl@PAVTAnimatedTexture@@U?$checked_deleter@VTAnimatedTexture@@@boost@@@detail@boost@@
+005808f8	.?AU?$checked_deleter@VTAnimatedTexture@@@boost@@
+00580938	.?AV?$sp_counted_base_impl@PAVTWeddingSprite@@U?$checked_deleter@VTWeddingSprite@@@boost@@@detail@boost@@
+005809ac	.?AU?$checked_deleter@VTWeddingSprite@@@boost@@
+005809e8	.?AV?$sp_counted_base_impl@PAVTWeddingAnimSprite@@U?$checked_deleter@VTWeddingAnimSprite@@@boost@@@detail@boost@@
+00580a64	.?AU?$checked_deleter@VTWeddingAnimSprite@@@boost@@
+00580aa0	.?AV?$sp_counted_base_impl@PAVTWeddingStateAnim@@U?$checked_deleter@VTWeddingStateAnim@@@boost@@@detail@boost@@
+00580b18	.?AU?$checked_deleter@VTWeddingStateAnim@@@boost@@
+00580b5c	.?AVTStreamSpooler@@
+00580b7c	.?AVTStreamNotify@@
+00580b98	.?AV?$sp_counted_base_impl@PAVTSound@@U?$checked_deleter@VTSound@@@boost@@@detail@boost@@
+00580bfc	.?AU?$checked_deleter@VTSound@@@boost@@
+00580c2c	.?AVTMemSpooler@@
+00580c48	.?AVTSoundData@@
+00580c64	.?AVTSound@@
+00580c80	.?AVTWindowSpider@@
+00580c9c	.?AVTDirtyChildren@@
+00580cbc	.?AVChildrenDelete@@
+00580cdc	.?AVTWindowAnim@@
+00580cf8	.?AVAction@TButton@@
+00580d18	.?AVLuaAction@TButton@@
+00580d38	.?AVTRadioButtonSpider@@
+00580d5c	.?AVTWindowClearFlags@@
+00580d7c	.?AVTWindowManager@@
+00580dd0	.?AVTLuaObjectWrapper@@
+00580df0	.?AVTLuaFunction@@
+00580e10	.?AV?$sp_counted_base_impl@PAVTScriptCode@@U?$checked_deleter@VTScriptCode@@@boost@@@detail@boost@@
+00580e7c	.?AU?$checked_deleter@VTScriptCode@@@boost@@
+00580eb4	.?AVTScriptCode@@
+00580ed0	.?AVTScript@@
+00580ee8	.?AV?$sp_counted_base_impl@PAVTTextLine@@U?$checked_deleter@VTTextLine@@@boost@@@detail@boost@@
+00580f50	.?AU?$checked_deleter@VTTextLine@@@boost@@
+00580f84	.?AVTText@@
+00580f9c	.?AVFindDefault@@
+00580fb8	.?AV?$sp_counted_base_impl@PAV?$list@PAVTTextEdit@@V?$allocator@PAVTTextEdit@@@std@@@std@@U?$checked_deleter@V?$list@PAVTTextEdit@@V?$allocator@PAVTTextEdit@@@std@@@std@@@boost@@@detail@boost@@
+00581088	.?AU?$checked_deleter@V?$list@PAVTTextEdit@@V?$allocator@PAVTTextEdit@@@std@@@std@@@boost@@
+005810ec	.?AVTextSpider@@
+00581108	.?AVTTextEdit@@
+00581128	.?AVTFileData@@
+00581140	.?AVTDiskFileData@@
+00581180	.?AV?$sp_counted_base_impl@PAVTTexture@@U?$checked_deleter@VTTexture@@@boost@@@detail@boost@@
+005811e8	.?AU?$checked_deleter@VTTexture@@@boost@@
+00581220	.?AV?$sp_counted_base_impl@PAVTSoundStream@@U?$checked_deleter@VTSoundStream@@@boost@@@detail@boost@@
+00581290	.?AU?$checked_deleter@VTSoundStream@@@boost@@
+005812c8	.?AVTSoundManager@@
+005812e4	.?AVTLuaTable@@
+00581314	.?AVTGetChar@@
+0058132c	.?AVTGetCharFile@@
+00581348	.?AVTGetCharString@@
+00581368	.?AVTXmlNode@@
+00581380	.?AVTAssetManager@@
+0058139c	.?AVTSoundStream@@
+005813b8	.?AV?$enable_shared_from_this@VTSoundStream@@@boost@@
+00581447	LUA_PATH
+0058147d	kToggle
+00581493	kRadio
+005814a8	kHAlignLeft
+005814b9	kHAlignCenter
+005814cc	kHAlignRight
+005814de	kVAlignTop
+005814ee	kVAlignCenter
+0058150a	kVAlignBottom
+00581526	kAllLayers
+0058153f	kCenter
+00581568	kDefault
+0058157f	kPushButtonAlignment
+00581599	kRadioButtonAlignment
+005815b4	kToggleButtonAlignment
+005815d0	kCloseWindow
+005815e2	kDefaultAction
+005815f6	kButtonPress
+00581608	kPressAnyKey
+0058161a	kQuitNow
+00581628	kModalClosed
+0058163a	gReturnValue
+0058164c	Color
+00581657	FColor
+00581663	idtable
+00581670	gParent
+0058167d	gCurrentDefaultStyle
+00581697	gCurID
+005816ac	gBeginGroup
+005816d0	DoWindow
+005816de	DoDialogCommand
+005816f3	MakeDialog
+00581703	Creating
+00581711	Window
+00581727	TextEdit
+00581735	Button
+00581741	Bitmap
+0058174d	SetBeginGroup
+00581760	BeginGroup
+00581770	GetTag
+0058177c	SetDefaultStyle
+00581791	SetStyle
+0058179f	AppendStyle
+005817b0	SetFocus
+005817be	SetDefault
+005817ce	DistributeX
+005817df	DistributeY
+005817f0	gClosedWindows
+00581804	WaitForCloseMessage
+0058181d	DoModal
+0058182a	ModalReturn
+0058183b	DisplaySplash
+0058184e	gCommandQueue
+00581861	gMessageQueue
+00581874	FlushMessages
+00581887	WaitForMessage
+005818a6	ReadFile
+005818b4	CloseWindow
+005818c5	CustomCreator
+005818d8	GetString
+005818e7	SetBitmap
+005818f6	PopModal
+00581904	SwapToModal
+00581915	gDialogTable
+00581927	DisplayDialog
+0058193a	SelectLayer
+0058194b	Group
+00581956	Pause
+00581a74	table
+00581a7f	insert
+00581a8b	gParent
+00581ae1	table
+00581aec	remove
+00581af8	gParent
+00581b4a	beginGroup
+00581b5a	gBeginGroup
+00581b74	create
+00581b80	MakeDialog
+00581b90	PopWindow
+00581c27	gCurrentDefaultStyle
+00581c41	table
+00581c4c	foreachi
+00581c5a	DoDialogCommand
+00581c6f	typename
+00581c7d	SetDefaultStyle
+00581c92	PostCreate
+00581d36	create
+00581d42	Creating
+00581d50	Window
+00581d5c	CreateWindow
+00581d8e	DoWindow
+00581e08	Creating
+00581e20	create
+00581e2c	CreateText
+00581e3c	Window
+00581e98	Creating
+00581ea6	TextEdit
+00581eb4	create
+00581ec0	CreateTextEdit
+00581ed4	Window
+00581f30	Creating
+00581f3e	Button
+00581f4a	create
+00581f56	CreateButton
+00581f88	GetTag
+00581f94	label
+00581fdc	kRadio
+00581fe8	kPushButtonAlignment
+00582002	kToggle
+0058200f	kToggleButtonAlignment
+0058202b	kRadioButtonAlignment
+00582046	textfactory
+00582062	table
+0058206d	insert
+00582079	AppendStyle
+00582094	flags
+005820cf	defflags
+005820dd	factory
+005820ea	growparent
+005820fa	DoWindow
+00582108	cleanup
+00582325	Creating
+00582333	Bitmap
+0058233f	create
+0058234b	CreateBitmap
+0058235d	Window
+005823b9	gBeginGroup
+00582423	SetBeginGroup
+0058247f	GetTag
+0058248b	gCurrentDefaultStyle
+005824a5	parent
+0058253d	gCurrentDefaultStyle
+005825a3	SetDefaultStyle
+00582620	parent
+0058262c	gCurrentDefaultStyle
+00582646	SetDefaultStyle
+005826cf	RealSetFocus
+00582781	divisor
+0058279e	gDialogWidth
+00582829	gDialogHeight
+00582898	WaitForMessage
+005828ad	gLastMessage
+005828c9	kModalClosed
+005828e5	gClosedWindows
+005829a1	PushModal
+005829b0	ReadFile
+005829be	WaitForCloseMessage
+005829d7	gReturnValue
+00582a45	gReturnValue
+00582a83	PushModal
+00582a92	DisplaySplash
+00582aa5	inMovie
+00582ab2	StartMovie
+00582ac2	GetTimer
+00582ad0	GetTag
+00582adc	splashoverlay
+00582aef	Group
+00582afa	MakeDialog
+00582b0a	Bitmap
+00582b20	splashimage
+00582b31	image
+00582b3c	UpdateWindow
+00582b4e	Pause
+00582b62	ImageLoaded
+00582b73	WaitForMessage
+00582b9b	kCloseWindow
+00582bad	kModalClosed
+00582bbf	kPressAnyKey
+00582bd1	IsMoviePlaying
+00582be5	StopMovie
+00582bf4	PopModal
+00582de6	HandleGetMessage
+00582e05	gCommandQueue
+00582e18	gMessageQueue
+00582e8b	table
+00582ea0	gMessageQueue
+00582ebc	message
+00582ec9	remove
+00582ed5	HandleGetMessage
+00582eeb	gYieldResult
+00582efd	gCommandQueue
+00582fe0	coroutine
+00583032	dofile
+0058303e	assets/
+0058308b	PostMessage
+0058309c	CreateCloseMessage
+005830b4	ModalReturn
+0058313f	_GetString
+005831e1	_SetBitmap
+00583239	ModalReturn
+0058324a	DoPopModal
+0058329e	ClearModalChildren
+005832b6	ReadFile
+0058330f	DebugOut
+0058331d	DisplayDialog called with empty script; aborting
+00583353	PushModal
+00583362	gDialogTable
+00583374	ReadFile
+00583382	WaitForCloseMessage
+0058339b	gReturnValue
+00583451	DoSelectLayer
+005834cc	MakeDialog
+00583525	GetTimer
+00583533	WaitForMessage
+00583551	kPressAnyKey
+00583563	table
+0058356e	insert
+0058357a	gMessageQueue
+005838a4	.?AVTWindowFactory@@
+005838c4	.?AVTLuaMessage@@
+005838e0	.?AVTLuaMessageWrapper@@
+00583904	.?AVTButtonFactory@@
+00583924	.?AVTTextFactory@@
+00583940	.?AVTTextEditFactory@@
+00583960	.?AVTWindowScript@@
+00583980	.?AVTXSellWindow@@
+005839a0	.?AVTDialog@@
+005839c0	.?AVTDisplayHandler@@
+005839e0	.?AVTTextureData@@
+00583a00	.?AV?$sp_counted_base_impl@PAUSRenderTarget@TDxDisplayHandlerData@@U?$checked_deleter@USRenderTarget@TDxDisplayHandlerData@@@boost@@@detail@boost@@
+00583aa0	.?AU?$checked_deleter@USRenderTarget@TDxDisplayHandlerData@@@boost@@
+00583af0	.?AVTDxDisplayHandler@@
+00583b10	.?AVTDxTextureData@@
+00583b34	.?AVTPfMiniVecDraw@@
+00583b54	.?AVTScreen@@
+00583b6c	.?AVTDx3dDisplayHandler@@
+00583bc4	.?AVTFlatFileMap@@
+00583be0	.?AVTFileMapHandler@@
+00583c04	.?AVTSimpleHttp@@
+00583cdc	.?AVTWindowStyle@@
+00583cfc	.?AVMouseTextureListener@@
+00583d20	.?AVTDXContext@@
+00583d40	.?AV?$sp_counted_base_impl@PAVTFileMapData@@U?$checked_deleter@VTFileMapData@@@boost@@@detail@boost@@
+00583db0	.?AU?$checked_deleter@VTFileMapData@@@boost@@
+00583de8	.?AVCDisplay@@
+00584120	Error decoding compressed text
+00584148	.?AVCD3duAlloc@@
+00584164	.?AVCD3DXException@@
+0058517a	@c:\depot\releases\sdk-3.5\pflib\devel\src\particles.lua
+00585394	kBlendNormal
+005853af	kBlendOpaque
+005853ca	kBlendAdditive
+005853e7	kBlendAdditiveAlpha
+00585409	kBlendSubtractive
+00585429	kBlendLit
+00585456	Color
+00585461	InitAge
+0058546e	InitFrame
+0058547d	InitUp
+00585489	InitVelocity
+0058549b	InitPosition
+005854ad	InitScale
+005854bc	InitExtra1
+005854cc	InitColor
+005854db	InitSpecular
+005854f5	DoAge
+0058550a	DoVelocity
+0058551a	DoPosition
+0058552a	DoFrame
+00585537	DoScale
+00585544	DoColor
+00585551	DoSpecular
+00585561	Gravity
+0058556e	SetBlendMode
+00585589	NewParticleGenerator
+005855a3	NewTimeout
+005855b3	SetTexture
+005855c3	Update
+00585617	CreateParticles
+0058562c	Create
+00585811	string
+0058581d	table
+00585828	remove
+00585834	iConstant
+00585843	_InitAge
+00585940	string
+0058594c	table
+00585957	remove
+00585963	iConstant
+00585972	_InitFrame
+00585a71	string
+00585a7d	table
+00585a88	remove
+00585a94	vConstant
+00585aa3	_InitUp
+00585b9f	string
+00585bab	table
+00585bb6	remove
+00585bc2	vConstant
+00585bd1	_InitVelocity
+00585cd3	string
+00585cdf	table
+00585cea	remove
+00585cf6	vConstant
+00585d05	_InitPosition
+00585e07	string
+00585e13	table
+00585e1e	remove
+00585e2a	fConstant
+00585e39	_InitScale
+00585f38	string
+00585f44	table
+00585f4f	remove
+00585f5b	fConstant
+00585f6a	_InitExtra1
+0058606a	string
+00586076	table
+00586081	remove
+0058608d	cConstant
+0058609c	_InitColor
+0058619b	string
+005861a7	table
+005861b2	remove
+005861be	cConstant
+005861cd	_InitSpecular
+00586464	_DoVelocity
+00586503	_DoPosition
+005865a2	_DoFrame
+0058663e	_DoScale
+005866da	_DoColor
+00586776	_DoSpecular
+005867ea	amount
+00586806	DoVelocity
+005868a3	layer
+005868c7	_SetBlendMode
+00586931	timeAccumulator
+0058695f	ParticlesPerSecond
+005869f9	newParticles
+00586a16	timeAccumulator
+00586a39	floor
+00586af7	duration
+00586b6b	duration
+00586c05	texture
+00586c33	_SetTexture
+00586e64	.?AVTProcessValue@@
+00586e80	.?AVTProcessVec@@
+00586e9c	.?AVTProcessFloat@@
+00586eb8	.?AVTProcessColor@@
+00586ed4	.?AVTColorRange@@
+00586ef0	.?AVTProcessInt@@
+00586f0c	.?AVTIntAge@@
+00586f24	.?AVTIntRange@@
+00586f3c	.?AVTFloatRange@@
+00586f58	.?AVTVecRange@@
+00586f70	.?AVTVecRadius@@
+00586f8c	.?AVTVecNormalizeVelocity@@
+00586fb0	.?AVTVecRotate@@
+00586fcc	.?AVTVecOscillate@@
+00586fe8	.?AVTVecAdd@@
+00587000	.?AVTProcessTask@@
+0058701c	.?AVTClipY@@
+00587034	.?AVTExpire@@
+0058704c	.?AVTVecConstant@@
+00587068	.?AVTFloatConstant@@
+00587088	.?AVTColorConstant@@
+005870a8	.?AVTIntConstant@@
+005870c4	.?AVTMove@@
+005870d8	.?AVTColorSelect@@
+005870f4	.?AVTFloatScale@@
+00587110	.?AVTColorFade@@
+0058712c	.?AVTLuaParticleSystem@@
+00587150	.?AVTParticleSystem@@
+005871e8	.?AVtype_info@@
+0058721c	.?AVbad_typeid@std@@
+0058723c	.?AV__non_rtti_object@std@@
+00587260	.?AVbad_cast@std@@
+005878d4	.?AVbad_exception@std@@
+00587b3e	abcdefghijklmnopqrstuvwxyz
+00587b5e	ABCDEFGHIJKLMNOPQRSTUVWXYZ
+00587d49	abcdefghijklmnopqrstuvwxyz
+00587d69	ABCDEFGHIJKLMNOPQRSTUVWXYZ
+00588b10	log10
+005a8f66	weddingdash
+005a8f88	weddingdash
+005a8fa4	GroupIcon
+005a9054	GroupIcon
+005a912e	StringFileInfo
+005a9152	040904b0
+005a916a	FileDescription
+005a918c	WeddingDash
+005a91aa	FileVersion
+005a91c4	1, 0, 0, 358
+005a91e6	InternalName
+005a9200	weddingdash
+005a921e	LegalCopyright
+005a923c	Copyright (C) 2006
+005a926a	OriginalFilename
+005a928c	WeddingDash.exe
+005a92b2	ProductName
+005a92cc	weddingdash
+005a92ea	ProductVersion
+005a9308	1, 0, 0, 358
+005a932a	VarFileInfo
+005a934a	Translation
+ffdfff50	00000000-0000-0000-0000-000000000000

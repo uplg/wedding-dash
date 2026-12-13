@@ -1,0 +1,6 @@
+target/
+web/pkg/
+.asset-tmp/
+__pycache__/
+*.pyc
+.DS_Store

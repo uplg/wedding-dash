@@ -1,0 +1,3614 @@
+{
+ "?$sp_counted_base_impl": {
+  "td": "0x5839f8",
+  "rtti": ".?AV?$sp_counted_base_impl@PAUSRenderTarget@TDxDisplayHandlerData@@U?$checked_deleter@USRenderTarget@TDxDisplayHandlerData@@@boost@@@detail@boost@@",
+  "vtables": [
+   {
+    "col": "0x568de4",
+    "vftable": "0x54d29c",
+    "methods": [
+     "0x4a39a0",
+     "0x4a3990",
+     "0x401000",
+     "0x4a36d0"
+    ]
+   }
+  ]
+ },
+ "Action": {
+  "td": "0x580cf0",
+  "rtti": ".?AVAction@TButton@@",
+  "vtables": [
+   {
+    "col": "0x568188",
+    "vftable": "0x537fb0",
+    "methods": [
+     "0x46ca80",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "CDisplay": {
+  "td": "0x583de0",
+  "rtti": ".?AVCDisplay@@",
+  "vtables": [
+   {
+    "col": "0x5691b4",
+    "vftable": "0x551020",
+    "methods": [
+     "0x4c2080"
+    ]
+   }
+  ]
+ },
+ "ChildrenDelete": {
+  "td": "0x580cb4",
+  "rtti": ".?AVChildrenDelete@@",
+  "vtables": [
+   {
+    "col": "0x5680d8",
+    "vftable": "0x537f10",
+    "methods": [
+     "0x46aeb0",
+     "0x46aa10"
+    ]
+   }
+  ]
+ },
+ "FindDefault": {
+  "td": "0x580f94",
+  "rtti": ".?AVFindDefault@@",
+  "vtables": [
+   {
+    "col": "0x568564",
+    "vftable": "0x54b6a0",
+    "methods": [
+     "0x47ee20",
+     "0x47edd0"
+    ]
+   }
+  ]
+ },
+ "LuaAction": {
+  "td": "0x580d10",
+  "rtti": ".?AVLuaAction@TButton@@",
+  "vtables": [
+   {
+    "col": "0x5681d0",
+    "vftable": "0x537fd8",
+    "methods": [
+     "0x46d030",
+     "0x46cea0"
+    ]
+   }
+  ]
+ },
+ "MouseTextureListener": {
+  "td": "0x583cf4",
+  "rtti": ".?AVMouseTextureListener@@",
+  "vtables": [
+   {
+    "col": "0x5690d4",
+    "vftable": "0x54f0ac",
+    "methods": [
+     "0x4b8a60",
+     "0x476e10",
+     "0x4ba5d0"
+    ]
+   }
+  ]
+ },
+ "TAnimTask": {
+  "td": "0x57e314",
+  "rtti": ".?AVTAnimTask@@",
+  "vtables": [
+   {
+    "col": "0x56853c",
+    "vftable": "0x54b624",
+    "methods": [
+     "0x47ea20",
+     "0x47ea40",
+     "0x47eb00",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TAnimatedSprite": {
+  "td": "0x57e138",
+  "rtti": ".?AVTAnimatedSprite@@",
+  "vtables": [
+   {
+    "col": "0x567bd4",
+    "vftable": "0x537aa0",
+    "methods": [
+     "0x401430",
+     "0x45e0b0",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890"
+    ]
+   }
+  ]
+ },
+ "TAnimatedTexture": {
+  "td": "0x57e1c4",
+  "rtti": ".?AVTAnimatedTexture@@",
+  "vtables": [
+   {
+    "col": "0x567be8",
+    "vftable": "0x537b3c",
+    "methods": [
+     "0x45f580",
+     "0x461c80",
+     "0x488f80",
+     "0x45f540",
+     "0x45ef60",
+     "0x45eef0",
+     "0x45fa20",
+     "0x488f10",
+     "0x4897e0",
+     "0x45f060",
+     "0x45f030",
+     "0x4892e0",
+     "0x461a20"
+    ]
+   }
+  ]
+ },
+ "TAsset": {
+  "td": "0x580828",
+  "rtti": ".?AVTAsset@@",
+  "vtables": [
+   {
+    "col": "0x567f80",
+    "vftable": "0x537da4",
+    "methods": [
+     "0x45eda0",
+     "0x465b40",
+     "0x465b20",
+     "0x465b30"
+    ]
+   }
+  ]
+ },
+ "TAssetManager": {
+  "td": "0x581378",
+  "rtti": ".?AVTAssetManager@@",
+  "vtables": [
+   {
+    "col": "0x5689bc",
+    "vftable": "0x54c1e0",
+    "methods": [
+     "0x493340"
+    ]
+   }
+  ]
+ },
+ "TBridesmaids": {
+  "td": "0x57e0d8",
+  "rtti": ".?AVTBridesmaids@@",
+  "vtables": [
+   {
+    "col": "0x565dd0",
+    "vftable": "0x53056c",
+    "methods": [
+     "0x401930",
+     "0x401fa0",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x401490",
+     "0x462000",
+     "0x401750",
+     "0x401510",
+     "0x4016f0",
+     "0x401720",
+     "0x462f30",
+     "0x462f60"
+    ]
+   }
+  ]
+ },
+ "TButton": {
+  "td": "0x57e4f4",
+  "rtti": ".?AVTButton@@",
+  "vtables": [
+   {
+    "col": "0x568268",
+    "vftable": "0x537ffc",
+    "methods": [
+     "0x409c00",
+     "0x46d850",
+     "0x46cca0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x488e10",
+     "0x488d40",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x46d1a0",
+     "0x402dd0",
+     "0x46d580",
+     "0x46d150",
+     "0x46cc30",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0",
+     "0x46d070",
+     "0x46cac0"
+    ]
+   }
+  ]
+ },
+ "TButtonFactory": {
+  "td": "0x5838fc",
+  "rtti": ".?AVTButtonFactory@@",
+  "vtables": [
+   {
+    "col": "0x568b80",
+    "vftable": "0x54c6cc",
+    "methods": [
+     "0x49bac0",
+     "0x49b940"
+    ]
+   }
+  ]
+ },
+ "TCakeLevelDots": {
+  "td": "0x57e60c",
+  "rtti": ".?AVTCakeLevelDots@@",
+  "vtables": [
+   {
+    "col": "0x566830",
+    "vftable": "0x531f1c",
+    "methods": [
+     "0x402d90",
+     "0x410b30",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x410870",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x410670",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TCakeTable": {
+  "td": "0x57e288",
+  "rtti": ".?AVTCakeTable@@",
+  "vtables": [
+   {
+    "col": "0x565fc0",
+    "vftable": "0x530874",
+    "methods": [
+     "0x402660",
+     "0x402b60",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x401490",
+     "0x462000",
+     "0x401750",
+     "0x401510",
+     "0x4016f0",
+     "0x401720",
+     "0x462f30",
+     "0x462f60"
+    ]
+   }
+  ]
+ },
+ "TChoosePlayer": {
+  "td": "0x57e2a8",
+  "rtti": ".?AVTChoosePlayer@@",
+  "vtables": [
+   {
+    "col": "0x56601c",
+    "vftable": "0x53091c",
+    "methods": [
+     "0x403670",
+     "0x402f50",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x4033d0",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x402e70",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TClipY": {
+  "td": "0x587014",
+  "rtti": ".?AVTClipY@@",
+  "vtables": [
+   {
+    "col": "0x56967c",
+    "vftable": "0x557584",
+    "methods": [
+     "0x4e6cf0",
+     "0x4e58c0",
+     "0x4e5850",
+     "0x4e5870",
+     "0x4e58a0"
+    ]
+   }
+  ]
+ },
+ "TClock": {
+  "td": "0x57e3b8",
+  "rtti": ".?AVTClock@@",
+  "vtables": [
+   {
+    "col": "0x5662a8",
+    "vftable": "0x530ba0",
+    "methods": [
+     "0x4049c0"
+    ]
+   }
+  ]
+ },
+ "TColorConstant": {
+  "td": "0x587080",
+  "rtti": ".?AVTColorConstant@@",
+  "vtables": [
+   {
+    "col": "0x5697bc",
+    "vftable": "0x5575e4",
+    "methods": [
+     "0x4e6520",
+     "0x4e5bc0",
+     "0x4e4a20",
+     "0x4e5b80",
+     "0x4e5ba0"
+    ]
+   }
+  ]
+ },
+ "TColorFade": {
+  "td": "0x587108",
+  "rtti": ".?AVTColorFade@@",
+  "vtables": [
+   {
+    "col": "0x56994c",
+    "vftable": "0x557684",
+    "methods": [
+     "0x4e97b0",
+     "0x4e83c0",
+     "0x4e4a20",
+     "0x4e8e30",
+     "0x4e7f60"
+    ]
+   }
+  ]
+ },
+ "TColorRange": {
+  "td": "0x586ecc",
+  "rtti": ".?AVTColorRange@@",
+  "vtables": [
+   {
+    "col": "0x5692ec",
+    "vftable": "0x55748c",
+    "methods": [
+     "0x4e5c50",
+     "0x4e5d50",
+     "0x4e4a20",
+     "0x4e4c00",
+     "0x4e5c80"
+    ]
+   }
+  ]
+ },
+ "TColorSelect": {
+  "td": "0x5870d0",
+  "rtti": ".?AVTColorSelect@@",
+  "vtables": [
+   {
+    "col": "0x5698ac",
+    "vftable": "0x557654",
+    "methods": [
+     "0x4e9750",
+     "0x4e7750",
+     "0x4e4a20",
+     "0x4e8a80",
+     "0x4e75c0"
+    ]
+   }
+  ]
+ },
+ "TCredits": {
+  "td": "0x57e2e0",
+  "rtti": ".?AVTCredits@@",
+  "vtables": [
+   {
+    "col": "0x56609c",
+    "vftable": "0x530a7c",
+    "methods": [
+     "0x4041c0",
+     "0x404110",
+     "0x403b50",
+     "0x46a9f0",
+     "0x4041f0",
+     "0x404200",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TCreditsTask": {
+  "td": "0x57e2f8",
+  "rtti": ".?AVTCreditsTask@@",
+  "vtables": [
+   {
+    "col": "0x5660e8",
+    "vftable": "0x530ae4",
+    "methods": [
+     "0x404070",
+     "0x47ea40",
+     "0x47eb00",
+     "0x4036b0"
+    ]
+   }
+  ]
+ },
+ "TDXContext": {
+  "td": "0x583d18",
+  "rtti": ".?AVTDXContext@@",
+  "vtables": [
+   {
+    "col": "0x569120",
+    "vftable": "0x54f0bc",
+    "methods": [
+     "0x4b8e90"
+    ]
+   }
+  ]
+ },
+ "TDialog": {
+  "td": "0x583998",
+  "rtti": ".?AVTDialog@@",
+  "vtables": [
+   {
+    "col": "0x568d04",
+    "vftable": "0x54cd94",
+    "methods": [
+     "0x4a1010",
+     "0x4a1040",
+     "0x4a0d50",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x4a0f10",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x47ee40",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x47ec80",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TDirtyChildren": {
+  "td": "0x580c94",
+  "rtti": ".?AVTDirtyChildren@@",
+  "vtables": [
+   {
+    "col": "0x56808c",
+    "vftable": "0x537f04",
+    "methods": [
+     "0x46ad70",
+     "0x46bb30"
+    ]
+   }
+  ]
+ },
+ "TDishBin": {
+  "td": "0x57ea90",
+  "rtti": ".?AVTDishBin@@",
+  "vtables": [
+   {
+    "col": "0x566da4",
+    "vftable": "0x533eec",
+    "methods": [
+     "0x430ff0",
+     "0x431030",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x430d70",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00",
+     "0x43d020"
+    ]
+   }
+  ]
+ },
+ "TDiskFileData": {
+  "td": "0x581138",
+  "rtti": ".?AVTDiskFileData@@",
+  "vtables": [
+   {
+    "col": "0x5686f4",
+    "vftable": "0x54b7e0",
+    "methods": [
+     "0x480b20",
+     "0x480890",
+     "0x480980",
+     "0x480a50",
+     "0x4809a0",
+     "0x480a00",
+     "0x480a70",
+     "0x480a90",
+     "0x480ad0",
+     "0x480b00"
+    ]
+   }
+  ]
+ },
+ "TDisplayHandler": {
+  "td": "0x5839b8",
+  "rtti": ".?AVTDisplayHandler@@",
+  "vtables": [
+   {
+    "col": "0x568d54",
+    "vftable": "0x54ced4",
+    "methods": [
+     "0x4a1860",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4a1830",
+     "0x4a1840",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4a1850"
+    ]
+   }
+  ]
+ },
+ "TDx3dDisplayHandler": {
+  "td": "0x583b64",
+  "rtti": ".?AVTDx3dDisplayHandler@@",
+  "vtables": [
+   {
+    "col": "0x568f60",
+    "vftable": "0x54dbec",
+    "methods": [
+     "0x4aa180",
+     "0x4aa470",
+     "0x4a4400",
+     "0x4a9d50",
+     "0x4aa760",
+     "0x4a34c0",
+     "0x4a2750",
+     "0x4a2a50",
+     "0x4a9d90",
+     "0x4a9fe0",
+     "0x4aa1a0",
+     "0x4a19d0",
+     "0x4a1af0",
+     "0x4a19c0",
+     "0x4a1ee0",
+     "0x4a1a10",
+     "0x4a2b40",
+     "0x4a39c0",
+     "0x4a1e10",
+     "0x4a1e90",
+     "0x4a6340",
+     "0x4aa010",
+     "0x4aa080",
+     "0x4a4990",
+     "0x4a6200",
+     "0x4a4b30",
+     "0x4a38a0",
+     "0x4a22b0",
+     "0x4a2bc0",
+     "0x4a2ad0",
+     "0x4a22f0",
+     "0x4a23f0",
+     "0x4a2440",
+     "0x4a2450",
+     "0x4a2680",
+     "0x4a9a80",
+     "0x4a9a40",
+     "0x4a99f0",
+     "0x4a2c00",
+     "0x4a31d0",
+     "0x4a3150",
+     "0x4a30c0",
+     "0x4a30f0",
+     "0x4aa3c0",
+     "0x4a9bd0",
+     "0x4a9c80",
+     "0x4a9d10",
+     "0x4a9aa0",
+     "0x4a9ae0",
+     "0x4a9b20",
+     "0x4a9b80",
+     "0x4a2bf0",
+     "0x4a2b60",
+     "0x4a2b90",
+     "0x4a2ba0",
+     "0x4a38b0",
+     "0x4a3d80",
+     "0x4a2b50",
+     "0x4a6460",
+     "0x4a3e20"
+    ]
+   }
+  ]
+ },
+ "TDxDisplayHandler": {
+  "td": "0x583ae8",
+  "rtti": ".?AVTDxDisplayHandler@@",
+  "vtables": [
+   {
+    "col": "0x568e30",
+    "vftable": "0x54d2ec",
+    "methods": [
+     "0x4a5230",
+     "0x4a2b30",
+     "0x4a4400",
+     "0x4a2b10",
+     "0x4a2b20",
+     "0x4a34c0",
+     "0x4a2750",
+     "0x4a2a50",
+     "0x4a2a80",
+     "0x4a2a90",
+     "0x4a52d0",
+     "0x4a19d0",
+     "0x4a1af0",
+     "0x4a19c0",
+     "0x4a1ee0",
+     "0x4a1a10",
+     "0x4a2b40",
+     "0x4a39c0",
+     "0x4a1e10",
+     "0x4a1e90",
+     "0x4a6340",
+     "0x4a1830",
+     "0x4a1840",
+     "0x4a4990",
+     "0x4a6200",
+     "0x4a4b30",
+     "0x4a38a0",
+     "0x4a22b0",
+     "0x4a2bc0",
+     "0x4a2ad0",
+     "0x4a22f0",
+     "0x4a23f0",
+     "0x4a2440",
+     "0x4a2450",
+     "0x4a2680",
+     "0x4a26d0",
+     "0x4a26e0",
+     "0x4a26f0",
+     "0x4a2c00",
+     "0x4a31d0",
+     "0x4a3150",
+     "0x4a30c0",
+     "0x4a30f0",
+     "0x4a2700",
+     "0x4a2aa0",
+     "0x4a2ab0",
+     "0x4a2ac0",
+     "0x4a2710",
+     "0x4a2720",
+     "0x4a2730",
+     "0x4a2740",
+     "0x4a2bf0",
+     "0x4a2b60",
+     "0x4a2b90",
+     "0x4a2ba0",
+     "0x4a38b0",
+     "0x4a3d80",
+     "0x4a2b50",
+     "0x4a6460",
+     "0x4a3e20"
+    ]
+   }
+  ]
+ },
+ "TDxTextureData": {
+  "td": "0x583b08",
+  "rtti": ".?AVTDxTextureData@@",
+  "vtables": [
+   {
+    "col": "0x568e7c",
+    "vftable": "0x54db20",
+    "methods": [
+     "0x4a6440",
+     "0x4ba7a0",
+     "0x4ba800",
+     "0x4bdd10",
+     "0x4bc150",
+     "0x4bcec0",
+     "0x4bcad0",
+     "0x4bbba0",
+     "0x4ba920",
+     "0x4bb720",
+     "0x4bb890",
+     "0x4bb930",
+     "0x4be860"
+    ]
+   }
+  ]
+ },
+ "TEnterName": {
+  "td": "0x57e360",
+  "rtti": ".?AVTEnterName@@",
+  "vtables": [
+   {
+    "col": "0x5661dc",
+    "vftable": "0x530b04",
+    "methods": [
+     "0x4048f0",
+     "0x404850",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x404520",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x4045f0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TExpire": {
+  "td": "0x58702c",
+  "rtti": ".?AVTExpire@@",
+  "vtables": [
+   {
+    "col": "0x5696cc",
+    "vftable": "0x55759c",
+    "methods": [
+     "0x4e6d20",
+     "0x4e5920",
+     "0x4e5850",
+     "0x4e58e0",
+     "0x4e5910"
+    ]
+   }
+  ]
+ },
+ "TFileData": {
+  "td": "0x581120",
+  "rtti": ".?AVTFileData@@",
+  "vtables": [
+   {
+    "col": "0x5686ac",
+    "vftable": "0x54b7b4",
+    "methods": [
+     "0x4805c0",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TFileMapHandler": {
+  "td": "0x583bd8",
+  "rtti": ".?AVTFileMapHandler@@",
+  "vtables": [
+   {
+    "col": "0x568ffc",
+    "vftable": "0x54e700",
+    "methods": [
+     "0x4b0ce0"
+    ]
+   }
+  ]
+ },
+ "TFlatFileMap": {
+  "td": "0x583bbc",
+  "rtti": ".?AVTFlatFileMap@@",
+  "vtables": [
+   {
+    "col": "0x568fb0",
+    "vftable": "0x54e6b4",
+    "methods": [
+     "0x4b0a80",
+     "0x4b0aa0",
+     "0x4b08e0",
+     "0x4b09f0",
+     "0x4b0980",
+     "0x4b08d0",
+     "0x4b09d0",
+     "0x4b0900",
+     "0x4b09e0",
+     "0x4b09c0"
+    ]
+   }
+  ]
+ },
+ "TFloatConstant": {
+  "td": "0x587060",
+  "rtti": ".?AVTFloatConstant@@",
+  "vtables": [
+   {
+    "col": "0x56976c",
+    "vftable": "0x5575cc",
+    "methods": [
+     "0x4e64f0",
+     "0x4e5ae0",
+     "0x4e4a00",
+     "0x4e5a90",
+     "0x4e5ac0"
+    ]
+   }
+  ]
+ },
+ "TFloatRange": {
+  "td": "0x586f34",
+  "rtti": ".?AVTFloatRange@@",
+  "vtables": [
+   {
+    "col": "0x569414",
+    "vftable": "0x5574d4",
+    "methods": [
+     "0x4e65e0",
+     "0x4e5f20",
+     "0x4e4a00",
+     "0x4e4d50",
+     "0x4e5eb0"
+    ]
+   }
+  ]
+ },
+ "TFloatScale": {
+  "td": "0x5870ec",
+  "rtti": ".?AVTFloatScale@@",
+  "vtables": [
+   {
+    "col": "0x5698fc",
+    "vftable": "0x55766c",
+    "methods": [
+     "0x4e9780",
+     "0x4e7cb0",
+     "0x4e4a00",
+     "0x4e8bd0",
+     "0x4e7a80"
+    ]
+   }
+  ]
+ },
+ "TGameLevel": {
+  "td": "0x57fa58",
+  "rtti": ".?AVTGameLevel@@",
+  "vtables": [
+   {
+    "col": "0x567b88",
+    "vftable": "0x536bbc",
+    "methods": [
+     "0x45d230",
+     "0x44edd0",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x43d920",
+     "0x440b50",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x451e20",
+     "0x402db0",
+     "0x44b360",
+     "0x402dd0",
+     "0x43ef70",
+     "0x44ae30",
+     "0x402e00",
+     "0x44a610",
+     "0x402e20",
+     "0x445f20",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x43d930",
+     "0x46c6a0",
+     "0x458070"
+    ]
+   }
+  ]
+ },
+ "TGetChar": {
+  "td": "0x58130c",
+  "rtti": ".?AVTGetChar@@",
+  "vtables": [
+   {
+    "col": "0x568894",
+    "vftable": "0x54c158",
+    "methods": [
+     "0x490170",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TGetCharFile": {
+  "td": "0x581324",
+  "rtti": ".?AVTGetCharFile@@",
+  "vtables": [
+   {
+    "col": "0x5688dc",
+    "vftable": "0x54c16c",
+    "methods": [
+     "0x490320",
+     "0x4902b0",
+     "0x490290",
+     "0x4902d0",
+     "0x4902f0"
+    ]
+   }
+  ]
+ },
+ "TGetCharString": {
+  "td": "0x581340",
+  "rtti": ".?AVTGetCharString@@",
+  "vtables": [
+   {
+    "col": "0x568928",
+    "vftable": "0x54c184",
+    "methods": [
+     "0x490570",
+     "0x490360",
+     "0x490340",
+     "0x490380"
+    ]
+   }
+  ]
+ },
+ "TGuestBook": {
+  "td": "0x57ecd0",
+  "rtti": ".?AVTGuestBook@@",
+  "vtables": [
+   {
+    "col": "0x566fc4",
+    "vftable": "0x533fec",
+    "methods": [
+     "0x431930",
+     "0x431a90",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "THintBox": {
+  "td": "0x57f414",
+  "rtti": ".?AVTHintBox@@",
+  "vtables": [
+   {
+    "col": "0x5675d0",
+    "vftable": "0x534560",
+    "methods": [
+     "0x4372d0",
+     "0x437c00",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "THiscore": {
+  "td": "0x57e438",
+  "rtti": ".?AVTHiscore@@",
+  "vtables": [
+   {
+    "col": "0x5663dc",
+    "vftable": "0x530d2c",
+    "methods": [
+     "0x407f70",
+     "0x406d50",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x407fa0",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x407b20",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x4062a0"
+    ]
+   }
+  ]
+ },
+ "THiscoreSubmit": {
+  "td": "0x57e480",
+  "rtti": ".?AVTHiscoreSubmit@@",
+  "vtables": [
+   {
+    "col": "0x566478",
+    "vftable": "0x530f64",
+    "methods": [
+     "0x408460",
+     "0x409020",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x409040",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x47ee40",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x408350",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TImage": {
+  "td": "0x57e344",
+  "rtti": ".?AVTImage@@",
+  "vtables": [
+   {
+    "col": "0x5685b0",
+    "vftable": "0x54b6ac",
+    "methods": [
+     "0x404430",
+     "0x47f110",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x47f240",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TImageButton": {
+  "td": "0x57e4d8",
+  "rtti": ".?AVTImageButton@@",
+  "vtables": [
+   {
+    "col": "0x566548",
+    "vftable": "0x5310e4",
+    "methods": [
+     "0x409c00",
+     "0x40a660",
+     "0x46cca0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x488e10",
+     "0x488d40",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x46d1a0",
+     "0x402dd0",
+     "0x4097b0",
+     "0x46d150",
+     "0x46cc30",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0",
+     "0x46d070",
+     "0x46cac0"
+    ]
+   }
+  ]
+ },
+ "TIntAge": {
+  "td": "0x586f04",
+  "rtti": ".?AVTIntAge@@",
+  "vtables": [
+   {
+    "col": "0x569374",
+    "vftable": "0x5574a4",
+    "methods": [
+     "0x4e6580",
+     "0x4e5e20",
+     "0x4e4cb0",
+     "0x4e4cd0",
+     "0x4e4ce0"
+    ]
+   }
+  ]
+ },
+ "TIntConstant": {
+  "td": "0x5870a0",
+  "rtti": ".?AVTIntConstant@@",
+  "vtables": [
+   {
+    "col": "0x56980c",
+    "vftable": "0x5575fc",
+    "methods": [
+     "0x4e6550",
+     "0x4e5dc0",
+     "0x4e4cb0",
+     "0x4e5d70",
+     "0x4e5da0"
+    ]
+   }
+  ]
+ },
+ "TIntRange": {
+  "td": "0x586f1c",
+  "rtti": ".?AVTIntRange@@",
+  "vtables": [
+   {
+    "col": "0x5693c4",
+    "vftable": "0x5574bc",
+    "methods": [
+     "0x4e65b0",
+     "0x4e5e90",
+     "0x4e4cb0",
+     "0x4e4d00",
+     "0x4e5e40"
+    ]
+   }
+  ]
+ },
+ "TItemTable": {
+  "td": "0x57ea50",
+  "rtti": ".?AVTItemTable@@",
+  "vtables": [
+   {
+    "col": "0x56710c",
+    "vftable": "0x5341f4",
+    "methods": [
+     "0x433c50",
+     "0x4346e0",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x432e90",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00",
+     "0x43d020"
+    ]
+   }
+  ]
+ },
+ "TLayeredWindow": {
+  "td": "0x57e50c",
+  "rtti": ".?AVTLayeredWindow@@",
+  "vtables": [
+   {
+    "col": "0x568740",
+    "vftable": "0x54bd54",
+    "methods": [
+     "0x409bd0",
+     "0x488c10",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x488e10",
+     "0x488d40",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TLevelDialog": {
+  "td": "0x57e52c",
+  "rtti": ".?AVTLevelDialog@@",
+  "vtables": [
+   {
+    "col": "0x566610",
+    "vftable": "0x531154",
+    "methods": [
+     "0x402d90",
+     "0x40b020",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x409860",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TLevelDisplay": {
+  "td": "0x57f0bc",
+  "rtti": ".?AVTLevelDisplay@@",
+  "vtables": [
+   {
+    "col": "0x5673fc",
+    "vftable": "0x534474",
+    "methods": [
+     "0x4371c0",
+     "0x437700",
+     "0x462350",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x4316d0",
+     "0x430e10",
+     "0x430f00",
+     "0x4315c0",
+     "0x431640",
+     "0x431680"
+    ]
+   }
+  ]
+ },
+ "TLoadingBox": {
+  "td": "0x57fa3c",
+  "rtti": ".?AVTLoadingBox@@",
+  "vtables": [
+   {
+    "col": "0x567b34",
+    "vftable": "0x536ac4",
+    "methods": [
+     "0x44a080",
+     "0x44a1e0",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "TLuaFunction": {
+  "td": "0x580de8",
+  "rtti": ".?AVTLuaFunction@@",
+  "vtables": [
+   {
+    "col": "0x56836c",
+    "vftable": "0x538534",
+    "methods": [
+     "0x4776b0"
+    ]
+   }
+  ]
+ },
+ "TLuaMessage": {
+  "td": "0x5838bc",
+  "rtti": ".?AVTLuaMessage@@",
+  "vtables": [
+   {
+    "col": "0x568ae8",
+    "vftable": "0x54c6a8",
+    "methods": [
+     "0x49b870"
+    ]
+   }
+  ]
+ },
+ "TLuaMessageWrapper": {
+  "td": "0x5838d8",
+  "rtti": ".?AVTLuaMessageWrapper@@",
+  "vtables": [
+   {
+    "col": "0x568b34",
+    "vftable": "0x54c6b0",
+    "methods": [
+     "0x49a860",
+     "0x49b8c0"
+    ]
+   }
+  ]
+ },
+ "TLuaObjectWrapper": {
+  "td": "0x580dc8",
+  "rtti": ".?AVTLuaObjectWrapper@@",
+  "vtables": [
+   {
+    "col": "0x568324",
+    "vftable": "0x53852c",
+    "methods": [
+     "0x4775f0"
+    ]
+   }
+  ]
+ },
+ "TLuaParticleSystem": {
+  "td": "0x587124",
+  "rtti": ".?AVTLuaParticleSystem@@",
+  "vtables": [
+   {
+    "col": "0x56999c",
+    "vftable": "0x55769c",
+    "methods": [
+     "0x4e9030",
+     "0x4e9050",
+     "0x4e66d0"
+    ]
+   }
+  ]
+ },
+ "TLuaTable": {
+  "td": "0x5812dc",
+  "rtti": ".?AVTLuaTable@@",
+  "vtables": [
+   {
+    "col": "0x568848",
+    "vftable": "0x54beec",
+    "methods": [
+     "0x48d940"
+    ]
+   }
+  ]
+ },
+ "TMainMenu": {
+  "td": "0x57e594",
+  "rtti": ".?AVTMainMenu@@",
+  "vtables": [
+   {
+    "col": "0x5666f8",
+    "vftable": "0x531b6c",
+    "methods": [
+     "0x40f5e0",
+     "0x40e760",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x40e3c0",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x40d370",
+     "0x402e40",
+     "0x46a9b0",
+     "0x40e3b0",
+     "0x40e3a0",
+     "0x40d780"
+    ]
+   }
+  ]
+ },
+ "TMainMenuOverlay": {
+  "td": "0x57e574",
+  "rtti": ".?AVTMainMenuOverlay@@",
+  "vtables": [
+   {
+    "col": "0x5666ac",
+    "vftable": "0x531abc",
+    "methods": [
+     "0x40f530",
+     "0x40e170",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x40df50",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x40d800"
+    ]
+   }
+  ]
+ },
+ "TMemSpooler": {
+  "td": "0x580c24",
+  "rtti": ".?AVTMemSpooler@@",
+  "vtables": [
+   {
+    "col": "0x567f34",
+    "vftable": "0x537d64",
+    "methods": [
+     "0x465740",
+     "0x493520",
+     "0x4934d0",
+     "0x493490",
+     "0x4934a0"
+    ]
+   }
+  ]
+ },
+ "TMessage": {
+  "td": "0x57e4c0",
+  "rtti": ".?AVTMessage@@",
+  "vtables": [
+   {
+    "col": "0x566500",
+    "vftable": "0x5310c8",
+    "methods": [
+     "0x409720",
+     "0x409730"
+    ]
+   }
+  ]
+ },
+ "TMetaMap": {
+  "td": "0x57e5f4",
+  "rtti": ".?AVTMetaMap@@",
+  "vtables": [
+   {
+    "col": "0x5667e4",
+    "vftable": "0x531ddc",
+    "methods": [
+     "0x411a40",
+     "0x410b60",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x410f60",
+     "0x410300",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x40f760",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x40f770",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TModalWindow": {
+  "td": "0x57e4a0",
+  "rtti": ".?AVTModalWindow@@",
+  "vtables": [
+   {
+    "col": "0x568550",
+    "vftable": "0x54b63c",
+    "methods": [
+     "0x408460",
+     "0x47ef40",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x47ebe0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x47ee40",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x47ec80",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TMove": {
+  "td": "0x5870bc",
+  "rtti": ".?AVTMove@@",
+  "vtables": [
+   {
+    "col": "0x56985c",
+    "vftable": "0x557614",
+    "methods": [
+     "0x4e6df0",
+     "0x4e6460",
+     "0x4e5850",
+     "0x4e6410",
+     "0x4e6420"
+    ]
+   }
+  ]
+ },
+ "TMovingParticle": {
+  "td": "0x57efb0",
+  "rtti": ".?AVTMovingParticle@@",
+  "vtables": [
+   {
+    "col": "0x567250",
+    "vftable": "0x5342b8",
+    "methods": [
+     "0x435530",
+     "0x435860",
+     "0x4353f0",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "TMusicCallBack": {
+  "td": "0x57f7c8",
+  "rtti": ".?AVTMusicCallBack@@",
+  "vtables": [
+   {
+    "col": "0x56792c",
+    "vftable": "0x5357cc",
+    "methods": [
+     "0x43d5a0",
+     "0x444f30"
+    ]
+   }
+  ]
+ },
+ "TMusicTable": {
+  "td": "0x57f7ac",
+  "rtti": ".?AVTMusicTable@@",
+  "vtables": [
+   {
+    "col": "0x5678d4",
+    "vftable": "0x53578c",
+    "methods": [
+     "0x43f6e0",
+     "0x43d560",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00",
+     "0x43d020"
+    ]
+   }
+  ]
+ },
+ "TOptions": {
+  "td": "0x57e634",
+  "rtti": ".?AVTOptions@@",
+  "vtables": [
+   {
+    "col": "0x56687c",
+    "vftable": "0x5320e4",
+    "methods": [
+     "0x412cc0",
+     "0x412540",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x412570",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x4129b0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TParticleSpecialEffect": {
+  "td": "0x57e710",
+  "rtti": ".?AVTParticleSpecialEffect@@",
+  "vtables": [
+   {
+    "col": "0x566a44",
+    "vftable": "0x532814",
+    "methods": [
+     "0x41a9a0",
+     "0x41a2a0",
+     "0x41a340",
+     "0x41a420"
+    ]
+   }
+  ]
+ },
+ "TParticleSystem": {
+  "td": "0x587148",
+  "rtti": ".?AVTParticleSystem@@",
+  "vtables": [
+   {
+    "col": "0x569a1c",
+    "vftable": "0x5578e8",
+    "methods": [
+     "0x4ec5a0",
+     "0x4ed027",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TPauseMenu": {
+  "td": "0x57e654",
+  "rtti": ".?AVTPauseMenu@@",
+  "vtables": [
+   {
+    "col": "0x5668c8",
+    "vftable": "0x5321b4",
+    "methods": [
+     "0x413d70",
+     "0x413b80",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x413ad0",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TPfMiniVecDraw": {
+  "td": "0x583b2c",
+  "rtti": ".?AVTPfMiniVecDraw@@",
+  "vtables": [
+   {
+    "col": "0x568ec8",
+    "vftable": "0x54db6c",
+    "methods": [
+     "0x4a74c0"
+    ]
+   }
+  ]
+ },
+ "TProcessValue": {
+  "td": "0x586e5c",
+  "rtti": ".?AVTProcessValue@@",
+  "vtables": [
+   {
+    "col": "0x5691fc",
+    "vftable": "0x55746c",
+    "methods": [
+     "0x4e5840",
+     "0x4e48a0",
+     "0x4ed027",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TRadioButtonSpider": {
+  "td": "0x580d30",
+  "rtti": ".?AVTRadioButtonSpider@@",
+  "vtables": [
+   {
+    "col": "0x56821c",
+    "vftable": "0x537fe4",
+    "methods": [
+     "0x46d050",
+     "0x46d3c0"
+    ]
+   }
+  ]
+ },
+ "TRequestItem": {
+  "td": "0x57ea14",
+  "rtti": ".?AVTRequestItem@@",
+  "vtables": [
+   {
+    "col": "0x5672f0",
+    "vftable": "0x534324",
+    "methods": [
+     "0x436000",
+     "0x436250",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00",
+     "0x435ff0"
+    ]
+   }
+  ]
+ },
+ "TSMenu": {
+  "td": "0x57eee4",
+  "rtti": ".?AVTSMenu@@",
+  "vtables": [
+   {
+    "col": "0x5671b0",
+    "vftable": "0x534268",
+    "methods": [
+     "0x434eb0",
+     "0x435070",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "TScoreBoard": {
+  "td": "0x57f0a0",
+  "rtti": ".?AVTScoreBoard@@",
+  "vtables": [
+   {
+    "col": "0x5673a4",
+    "vftable": "0x53441c",
+    "methods": [
+     "0x437180",
+     "0x4376b0",
+     "0x462350",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x4316d0",
+     "0x430e10",
+     "0x430f00",
+     "0x4315c0",
+     "0x431640",
+     "0x431680"
+    ]
+   }
+  ]
+ },
+ "TScoreMeter": {
+  "td": "0x57f084",
+  "rtti": ".?AVTScoreMeter@@",
+  "vtables": [
+   {
+    "col": "0x567348",
+    "vftable": "0x53438c",
+    "methods": [
+     "0x437200",
+     "0x4374d0",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x401490",
+     "0x462000",
+     "0x401750",
+     "0x401510",
+     "0x4016f0",
+     "0x401720",
+     "0x462f30",
+     "0x462f60"
+    ]
+   }
+  ]
+ },
+ "TScoreTable": {
+  "td": "0x57f42c",
+  "rtti": ".?AVTScoreTable@@",
+  "vtables": [
+   {
+    "col": "0x567624",
+    "vftable": "0x53552c",
+    "methods": [
+     "0x439f40",
+     "0x439fb0",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00",
+     "0x43d020"
+    ]
+   }
+  ]
+ },
+ "TScreen": {
+  "td": "0x583b4c",
+  "rtti": ".?AVTScreen@@",
+  "vtables": [
+   {
+    "col": "0x568f10",
+    "vftable": "0x54db84",
+    "methods": [
+     "0x4a8fc0",
+     "0x4a9020",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x4a9070",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x47ebe0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x47ee40",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x47ec80",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TScript": {
+  "td": "0x580ec8",
+  "rtti": ".?AVTScript@@",
+  "vtables": [
+   {
+    "col": "0x568454",
+    "vftable": "0x538634",
+    "methods": [
+     "0x479660",
+     "0x47ea40",
+     "0x47eb00",
+     "0x4798c0",
+     "0x478c20"
+    ]
+   }
+  ]
+ },
+ "TScriptCode": {
+  "td": "0x580eac",
+  "rtti": ".?AVTScriptCode@@",
+  "vtables": [
+   {
+    "col": "0x568404",
+    "vftable": "0x538600",
+    "methods": [
+     "0x478880",
+     "0x4788b0",
+     "0x465b20",
+     "0x465b30"
+    ]
+   }
+  ]
+ },
+ "TSelectionDialog": {
+  "td": "0x57e6a0",
+  "rtti": ".?AVTSelectionDialog@@",
+  "vtables": [
+   {
+    "col": "0x566964",
+    "vftable": "0x53237c",
+    "methods": [
+     "0x4180d0",
+     "0x416a50",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x416cf0",
+     "0x4163c0",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x415eb0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TSelectionDialogTask": {
+  "td": "0x57e67c",
+  "rtti": ".?AVTSelectionDialogTask@@",
+  "vtables": [
+   {
+    "col": "0x566914",
+    "vftable": "0x532364",
+    "methods": [
+     "0x416040",
+     "0x47ea40",
+     "0x47eb00",
+     "0x417a70"
+    ]
+   }
+  ]
+ },
+ "TSimpleHttp": {
+  "td": "0x583bfc",
+  "rtti": ".?AVTSimpleHttp@@",
+  "vtables": [
+   {
+    "col": "0x569044",
+    "vftable": "0x54e75c",
+    "methods": [
+     "0x4b2f10"
+    ]
+   }
+  ]
+ },
+ "TSimpleIcon": {
+  "td": "0x57f808",
+  "rtti": ".?AVTSimpleIcon@@",
+  "vtables": [
+   {
+    "col": "0x5679ac",
+    "vftable": "0x5357d8",
+    "methods": [
+     "0x43f8a0",
+     "0x43f900",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x43d610",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "TSlider": {
+  "td": "0x57e6d4",
+  "rtti": ".?AVTSlider@@",
+  "vtables": [
+   {
+    "col": "0x5669b0",
+    "vftable": "0x532764",
+    "methods": [
+     "0x419ee0",
+     "0x419b50",
+     "0x419b70",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x4193c0",
+     "0x402dd0",
+     "0x4196c0",
+     "0x419820",
+     "0x419a10",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TSound": {
+  "td": "0x580c5c",
+  "rtti": ".?AVTSound@@",
+  "vtables": [
+   {
+    "col": "0x567ff4",
+    "vftable": "0x537dd0",
+    "methods": [
+     "0x467560",
+     "0x468860",
+     "0x465b20",
+     "0x465b30"
+    ]
+   }
+  ]
+ },
+ "TSoundCallBack": {
+  "td": "0x57f7e8",
+  "rtti": ".?AVTSoundCallBack@@",
+  "vtables": [
+   {
+    "col": "0x567f94",
+    "vftable": "0x537db8",
+    "methods": [
+     "0x468840",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TSoundData": {
+  "td": "0x580c40",
+  "rtti": ".?AVTSoundData@@",
+  "vtables": [
+   {
+    "col": "0x567fa8",
+    "vftable": "0x537dc4",
+    "methods": [
+     "0x4674b0",
+     "0x467130"
+    ]
+   }
+  ]
+ },
+ "TSoundManager": {
+  "td": "0x5812c0",
+  "rtti": ".?AVTSoundManager@@",
+  "vtables": [
+   {
+    "col": "0x568800",
+    "vftable": "0x54bedc",
+    "methods": [
+     "0x48d3d0"
+    ]
+   }
+  ]
+ },
+ "TSoundSpecialEffect": {
+  "td": "0x57e75c",
+  "rtti": ".?AVTSoundSpecialEffect@@",
+  "vtables": [
+   {
+    "col": "0x566adc",
+    "vftable": "0x532874",
+    "methods": [
+     "0x41ae30",
+     "0x41a960",
+     "0x419f20",
+     "0x419f30"
+    ]
+   }
+  ]
+ },
+ "TSoundStream": {
+  "td": "0x581394",
+  "rtti": ".?AVTSoundStream@@",
+  "vtables": [
+   {
+    "col": "0x568a04",
+    "vftable": "0x54c1e8",
+    "methods": [
+     "0x494160"
+    ]
+   }
+  ]
+ },
+ "TSpeaker": {
+  "td": "0x57ee30",
+  "rtti": ".?AVTSpeaker@@",
+  "vtables": [
+   {
+    "col": "0x5670b0",
+    "vftable": "0x5341b4",
+    "methods": [
+     "0x433040",
+     "0x433670",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x401490",
+     "0x462000",
+     "0x401750",
+     "0x401510",
+     "0x4016f0",
+     "0x401720",
+     "0x462f30",
+     "0x462f60"
+    ]
+   }
+  ]
+ },
+ "TSpecialEffect": {
+  "td": "0x57e6f0",
+  "rtti": ".?AVTSpecialEffect@@",
+  "vtables": [
+   {
+    "col": "0x5669fc",
+    "vftable": "0x5327f8",
+    "methods": [
+     "0x419f40",
+     "0x41a000",
+     "0x419f20",
+     "0x419f30"
+    ]
+   }
+  ]
+ },
+ "TSprite": {
+  "td": "0x57e158",
+  "rtti": ".?AVTSprite@@",
+  "vtables": [
+   {
+    "col": "0x567e44",
+    "vftable": "0x537d04",
+    "methods": [
+     "0x401420",
+     "0x464360",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890"
+    ]
+   }
+  ]
+ },
+ "TSpriteSpecialEffect": {
+  "td": "0x57e780",
+  "rtti": ".?AVTSpriteSpecialEffect@@",
+  "vtables": [
+   {
+    "col": "0x566b28",
+    "vftable": "0x532888",
+    "methods": [
+     "0x41af40",
+     "0x41a440",
+     "0x41ab40",
+     "0x419f30"
+    ]
+   }
+  ]
+ },
+ "TStatusWidget": {
+  "td": "0x57f4f8",
+  "rtti": ".?AVTStatusWidget@@",
+  "vtables": [
+   {
+    "col": "0x5676c8",
+    "vftable": "0x5355d8",
+    "methods": [
+     "0x43a9e0",
+     "0x43aeb0",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "TStreamNotify": {
+  "td": "0x580b74",
+  "rtti": ".?AVTStreamNotify@@",
+  "vtables": [
+   {
+    "col": "0x567ea0",
+    "vftable": "0x537d44",
+    "methods": [
+     "0x4652e0",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TStreamSpooler": {
+  "td": "0x580b54",
+  "rtti": ".?AVTStreamSpooler@@",
+  "vtables": [
+   {
+    "col": "0x567e58",
+    "vftable": "0x537d2c",
+    "methods": [
+     "0x4652b0",
+     "0x4ed027",
+     "0x4ed027",
+     "0x465290",
+     "0x4652a0"
+    ]
+   }
+  ]
+ },
+ "TTask": {
+  "td": "0x57e32c",
+  "rtti": ".?AVTTask@@",
+  "vtables": [
+   {
+    "col": "0x568310",
+    "vftable": "0x53851c",
+    "methods": [
+     "0x476e20",
+     "0x476e10",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TText": {
+  "td": "0x580f7c",
+  "rtti": ".?AVTText@@",
+  "vtables": [
+   {
+    "col": "0x5684f0",
+    "vftable": "0x54b55c",
+    "methods": [
+     "0x47e790",
+     "0x47e7c0",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x47e900",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x47e730",
+     "0x403aa0",
+     "0x402db0",
+     "0x47e620",
+     "0x402dd0",
+     "0x47e7e0",
+     "0x47e6c0",
+     "0x47e700",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x47e600",
+     "0x47e400",
+     "0x47e370"
+    ]
+   }
+  ]
+ },
+ "TTextEdit": {
+  "td": "0x581100",
+  "rtti": ".?AVTTextEdit@@",
+  "vtables": [
+   {
+    "col": "0x56865c",
+    "vftable": "0x54b744",
+    "methods": [
+     "0x47fd80",
+     "0x4801b0",
+     "0x480380",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x47f6a0",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x47e730",
+     "0x403aa0",
+     "0x47f710",
+     "0x47e620",
+     "0x402dd0",
+     "0x47e7e0",
+     "0x47e6c0",
+     "0x47e700",
+     "0x402e10",
+     "0x47fef0",
+     "0x47f7a0",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x47e600",
+     "0x47f620",
+     "0x47f600",
+     "0x47f5c0"
+    ]
+   }
+  ]
+ },
+ "TTextEditFactory": {
+  "td": "0x583938",
+  "rtti": ".?AVTTextEditFactory@@",
+  "vtables": [
+   {
+    "col": "0x568c18",
+    "vftable": "0x54c6e4",
+    "methods": [
+     "0x49bb00",
+     "0x49ba50"
+    ]
+   }
+  ]
+ },
+ "TTextFactory": {
+  "td": "0x58391c",
+  "rtti": ".?AVTTextFactory@@",
+  "vtables": [
+   {
+    "col": "0x568bcc",
+    "vftable": "0x54c6d8",
+    "methods": [
+     "0x49bae0",
+     "0x49b9e0"
+    ]
+   }
+  ]
+ },
+ "TTextSpecialEffect": {
+  "td": "0x57e738",
+  "rtti": ".?AVTTextSpecialEffect@@",
+  "vtables": [
+   {
+    "col": "0x566a90",
+    "vftable": "0x532828",
+    "methods": [
+     "0x41aca0",
+     "0x41a710",
+     "0x41b020",
+     "0x419f30"
+    ]
+   }
+  ]
+ },
+ "TTexture": {
+  "td": "0x57e1ac",
+  "rtti": ".?AVTTexture@@",
+  "vtables": [
+   {
+    "col": "0x5687a0",
+    "vftable": "0x54bdf0",
+    "methods": [
+     "0x489440",
+     "0x489700",
+     "0x488f80",
+     "0x488fa0",
+     "0x489470",
+     "0x489550",
+     "0x4895d0",
+     "0x488f10",
+     "0x4897e0",
+     "0x488f60",
+     "0x488f70",
+     "0x4892e0"
+    ]
+   }
+  ]
+ },
+ "TTextureData": {
+  "td": "0x5839d8",
+  "rtti": ".?AVTTextureData@@",
+  "vtables": [
+   {
+    "col": "0x568d9c",
+    "vftable": "0x54cfc8",
+    "methods": [
+     "0x4a19a0",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TUpdateGameLevelTask": {
+  "td": "0x57f824",
+  "rtti": ".?AVTUpdateGameLevelTask@@",
+  "vtables": [
+   {
+    "col": "0x567a00",
+    "vftable": "0x535814",
+    "methods": [
+     "0x43f930",
+     "0x47ea40",
+     "0x47eb00",
+     "0x45d260"
+    ]
+   }
+  ]
+ },
+ "TUpdateHiscoreSubmitWindow": {
+  "td": "0x57e454",
+  "rtti": ".?AVTUpdateHiscoreSubmitWindow@@",
+  "vtables": [
+   {
+    "col": "0x566428",
+    "vftable": "0x530f4c",
+    "methods": [
+     "0x4083a0",
+     "0x47ea40",
+     "0x47eb00",
+     "0x408ed0"
+    ]
+   }
+  ]
+ },
+ "TUpdateHiscoreWindow": {
+  "td": "0x57e414",
+  "rtti": ".?AVTUpdateHiscoreWindow@@",
+  "vtables": [
+   {
+    "col": "0x56638c",
+    "vftable": "0x530d14",
+    "methods": [
+     "0x406cb0",
+     "0x47ea40",
+     "0x47eb00",
+     "0x408310"
+    ]
+   }
+  ]
+ },
+ "TUpdateMainMenuTask": {
+  "td": "0x57e550",
+  "rtti": ".?AVTUpdateMainMenuTask@@",
+  "vtables": [
+   {
+    "col": "0x56665c",
+    "vftable": "0x531a50",
+    "methods": [
+     "0x40dae0",
+     "0x47ea40",
+     "0x47eb00",
+     "0x40e810"
+    ]
+   }
+  ]
+ },
+ "TUpdateMetamapTask": {
+  "td": "0x57e5d0",
+  "rtti": ".?AVTUpdateMetamapTask@@",
+  "vtables": [
+   {
+    "col": "0x566794",
+    "vftable": "0x531d58",
+    "methods": [
+     "0x40fce0",
+     "0x47ea40",
+     "0x47eb00",
+     "0x410b50"
+    ]
+   }
+  ]
+ },
+ "TUpgradeDialog": {
+  "td": "0x57e7ac",
+  "rtti": ".?AVTUpgradeDialog@@",
+  "vtables": [
+   {
+    "col": "0x566b74",
+    "vftable": "0x532f9c",
+    "methods": [
+     "0x422370",
+     "0x421f20",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x421440",
+     "0x421d80",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x420fd0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TVecAdd": {
+  "td": "0x586fe0",
+  "rtti": ".?AVTVecAdd@@",
+  "vtables": [
+   {
+    "col": "0x5695f4",
+    "vftable": "0x55756c",
+    "methods": [
+     "0x4e6330",
+     "0x4e6360",
+     "0x4e49e0",
+     "0x4e54d0",
+     "0x4e5500"
+    ]
+   }
+  ]
+ },
+ "TVecConstant": {
+  "td": "0x587044",
+  "rtti": ".?AVTVecConstant@@",
+  "vtables": [
+   {
+    "col": "0x56971c",
+    "vftable": "0x5575b4",
+    "methods": [
+     "0x4e64c0",
+     "0x4e5a00",
+     "0x4e49e0",
+     "0x4e59b0",
+     "0x4e59e0"
+    ]
+   }
+  ]
+ },
+ "TVecNormalizeVelocity": {
+  "td": "0x586f84",
+  "rtti": ".?AVTVecNormalizeVelocity@@",
+  "vtables": [
+   {
+    "col": "0x569504",
+    "vftable": "0x55751c",
+    "methods": [
+     "0x4e6670",
+     "0x4e6280",
+     "0x4e49e0",
+     "0x4e5050",
+     "0x4e5080"
+    ]
+   }
+  ]
+ },
+ "TVecOscillate": {
+  "td": "0x586fc4",
+  "rtti": ".?AVTVecOscillate@@",
+  "vtables": [
+   {
+    "col": "0x5695a4",
+    "vftable": "0x557554",
+    "methods": [
+     "0x4e62e0",
+     "0x4e6310",
+     "0x4e49e0",
+     "0x4e52d0",
+     "0x4e5360"
+    ]
+   }
+  ]
+ },
+ "TVecRadius": {
+  "td": "0x586f68",
+  "rtti": ".?AVTVecRadius@@",
+  "vtables": [
+   {
+    "col": "0x5694b4",
+    "vftable": "0x557504",
+    "methods": [
+     "0x4e6640",
+     "0x4e61f0",
+     "0x4e49e0",
+     "0x4e4f60",
+     "0x4e60c0"
+    ]
+   }
+  ]
+ },
+ "TVecRange": {
+  "td": "0x586f50",
+  "rtti": ".?AVTVecRange@@",
+  "vtables": [
+   {
+    "col": "0x569464",
+    "vftable": "0x5574ec",
+    "methods": [
+     "0x4e6610",
+     "0x4e60a0",
+     "0x4e49e0",
+     "0x4e4ea0",
+     "0x4e5f40"
+    ]
+   }
+  ]
+ },
+ "TVecRotate": {
+  "td": "0x586fa8",
+  "rtti": ".?AVTVecRotate@@",
+  "vtables": [
+   {
+    "col": "0x569554",
+    "vftable": "0x557534",
+    "methods": [
+     "0x4e66a0",
+     "0x4e62c0",
+     "0x4e49e0",
+     "0x4e5120",
+     "0x4e5190"
+    ]
+   }
+  ]
+ },
+ "TWaitressPathfinding": {
+  "td": "0x57e7d0",
+  "rtti": ".?AVTWaitressPathfinding@@",
+  "vtables": [
+   {
+    "col": "0x566bc0",
+    "vftable": "0x533144",
+    "methods": [
+     "0x428fe0"
+    ]
+   }
+  ]
+ },
+ "TWeddingAnimSprite": {
+  "td": "0x57e114",
+  "rtti": ".?AVTWeddingAnimSprite@@",
+  "vtables": [
+   {
+    "col": "0x567860",
+    "vftable": "0x5356f0",
+    "methods": [
+     "0x401460",
+     "0x43cea0",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x401490",
+     "0x461e70",
+     "0x43cdf0",
+     "0x43ce50",
+     "0x4016f0",
+     "0x401720"
+    ]
+   }
+  ]
+ },
+ "TWeddingChair": {
+  "td": "0x57f518",
+  "rtti": ".?AVTWeddingChair@@",
+  "vtables": [
+   {
+    "col": "0x56771c",
+    "vftable": "0x535640",
+    "methods": [
+     "0x43b6b0",
+     "0x43b710",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "TWeddingGuest": {
+  "td": "0x57e8a0",
+  "rtti": ".?AVTWeddingGuest@@",
+  "vtables": [
+   {
+    "col": "0x566c54",
+    "vftable": "0x5333d4",
+    "methods": [
+     "0x42c430",
+     "0x42c820",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x401490",
+     "0x462000",
+     "0x401750",
+     "0x401510",
+     "0x4016f0",
+     "0x401720",
+     "0x462f30",
+     "0x462f60",
+     "0x429230"
+    ]
+   }
+  ]
+ },
+ "TWeddingObject": {
+  "td": "0x57ea30",
+  "rtti": ".?AVTWeddingObject@@",
+  "vtables": [
+   {
+    "col": "0x5678c0",
+    "vftable": "0x53574c",
+    "methods": [
+     "0x430d40",
+     "0x43d260",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00",
+     "0x43d020"
+    ]
+   }
+  ]
+ },
+ "TWeddingSprite": {
+  "td": "0x57eaa8",
+  "rtti": ".?AVTWeddingSprite@@",
+  "vtables": [
+   {
+    "col": "0x566ec4",
+    "vftable": "0x533f40",
+    "methods": [
+     "0x430c30",
+     "0x4313a0",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00"
+    ]
+   }
+  ]
+ },
+ "TWeddingStateAnim": {
+  "td": "0x57e0f4",
+  "rtti": ".?AVTWeddingStateAnim@@",
+  "vtables": [
+   {
+    "col": "0x567e30",
+    "vftable": "0x537cc4",
+    "methods": [
+     "0x4014d0",
+     "0x4636c0",
+     "0x45dd70",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x401490",
+     "0x462000",
+     "0x401750",
+     "0x401510",
+     "0x4016f0",
+     "0x401720",
+     "0x462f30",
+     "0x462f60"
+    ]
+   }
+  ]
+ },
+ "TWeddingTable": {
+  "td": "0x57f688",
+  "rtti": ".?AVTWeddingTable@@",
+  "vtables": [
+   {
+    "col": "0x567808",
+    "vftable": "0x5356ac",
+    "methods": [
+     "0x43c700",
+     "0x43c910",
+     "0x463b00",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x430cf0",
+     "0x430e10",
+     "0x430f00",
+     "0x43d020"
+    ]
+   }
+  ]
+ },
+ "TWeddingText": {
+  "td": "0x57eb68",
+  "rtti": ".?AVTWeddingText@@",
+  "vtables": [
+   {
+    "col": "0x566ed8",
+    "vftable": "0x533f7c",
+    "methods": [
+     "0x431470",
+     "0x431710",
+     "0x462350",
+     "0x464100",
+     "0x463d50",
+     "0x463a40",
+     "0x464890",
+     "0x431390",
+     "0x461ce0",
+     "0x430c60",
+     "0x430c90",
+     "0x4316d0",
+     "0x430e10",
+     "0x430f00",
+     "0x4315c0",
+     "0x431640",
+     "0x431680"
+    ]
+   }
+  ]
+ },
+ "TWeddingWaitress": {
+  "td": "0x57ea6c",
+  "rtti": ".?AVTWeddingWaitress@@",
+  "vtables": [
+   {
+    "col": "0x566d48",
+    "vftable": "0x533e74",
+    "methods": [
+     "0x42f2b0",
+     "0x42f730",
+     "0x42c940",
+     "0x464100",
+     "0x463d50",
+     "0x45e850",
+     "0x464890",
+     "0x42c8b0",
+     "0x462000",
+     "0x401750",
+     "0x401510",
+     "0x4016f0",
+     "0x401720",
+     "0x42cea0",
+     "0x42ceb0",
+     "0x42f7e0",
+     "0x42f8b0"
+    ]
+   }
+  ]
+ },
+ "TWindow": {
+  "td": "0x57e2c4",
+  "rtti": ".?AVTWindow@@",
+  "vtables": [
+   {
+    "col": "0x568174",
+    "vftable": "0x537f34",
+    "methods": [
+     "0x402d90",
+     "0x46bf10",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TWindowAnim": {
+  "td": "0x580cd4",
+  "rtti": ".?AVTWindowAnim@@",
+  "vtables": [
+   {
+    "col": "0x568124",
+    "vftable": "0x537f1c",
+    "methods": [
+     "0x46aac0",
+     "0x47ea40",
+     "0x47eb00",
+     "0x46aaa0"
+    ]
+   }
+  ]
+ },
+ "TWindowClearFlags": {
+  "td": "0x580d54",
+  "rtti": ".?AVTWindowClearFlags@@",
+  "vtables": [
+   {
+    "col": "0x56827c",
+    "vftable": "0x53806c",
+    "methods": [
+     "0x46dca0",
+     "0x46d870"
+    ]
+   }
+  ]
+ },
+ "TWindowFactory": {
+  "td": "0x58389c",
+  "rtti": ".?AVTWindowFactory@@",
+  "vtables": [
+   {
+    "col": "0x568aa0",
+    "vftable": "0x54c69c",
+    "methods": [
+     "0x49a710",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TWindowManager": {
+  "td": "0x580d74",
+  "rtti": ".?AVTWindowManager@@",
+  "vtables": [
+   {
+    "col": "0x5682c8",
+    "vftable": "0x538094",
+    "methods": [
+     "0x470ea0"
+    ]
+   }
+  ]
+ },
+ "TWindowScript": {
+  "td": "0x583958",
+  "rtti": ".?AVTWindowScript@@",
+  "vtables": [
+   {
+    "col": "0x568c64",
+    "vftable": "0x54c7d4",
+    "methods": [
+     "0x49dd00",
+     "0x47ea40",
+     "0x47eb00",
+     "0x4798c0",
+     "0x49b010"
+    ]
+   }
+  ]
+ },
+ "TWindowSpider": {
+  "td": "0x580c78",
+  "rtti": ".?AVTWindowSpider@@",
+  "vtables": [
+   {
+    "col": "0x568044",
+    "vftable": "0x537ef8",
+    "methods": [
+     "0x46a7b0",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "TWindowStyle": {
+  "td": "0x583cd4",
+  "rtti": ".?AVTWindowStyle@@",
+  "vtables": [
+   {
+    "col": "0x56908c",
+    "vftable": "0x54f0a4",
+    "methods": [
+     "0x4b8320"
+    ]
+   }
+  ]
+ },
+ "TXSellWindow": {
+  "td": "0x583978",
+  "rtti": ".?AVTXSellWindow@@",
+  "vtables": [
+   {
+    "col": "0x568cb8",
+    "vftable": "0x54cd2c",
+    "methods": [
+     "0x4a0bc0",
+     "0x4a0b20",
+     "0x46a9e0",
+     "0x46a9f0",
+     "0x46aa00",
+     "0x46a850",
+     "0x46c5b0",
+     "0x46bf30",
+     "0x402da0",
+     "0x403aa0",
+     "0x402db0",
+     "0x402dc0",
+     "0x402dd0",
+     "0x402de0",
+     "0x402df0",
+     "0x402e00",
+     "0x402e10",
+     "0x402e20",
+     "0x402e30",
+     "0x402e40",
+     "0x46a9b0",
+     "0x402e50",
+     "0x402e60",
+     "0x46c6a0"
+    ]
+   }
+  ]
+ },
+ "TXmlNode": {
+  "td": "0x581360",
+  "rtti": ".?AVTXmlNode@@",
+  "vtables": [
+   {
+    "col": "0x568974",
+    "vftable": "0x54c1c8",
+    "methods": [
+     "0x491a80",
+     "0x491fb0",
+     "0x4900b0",
+     "0x4900c0",
+     "0x491fd0"
+    ]
+   }
+  ]
+ },
+ "TextSpider": {
+  "td": "0x5810e4",
+  "rtti": ".?AVTextSpider@@",
+  "vtables": [
+   {
+    "col": "0x568610",
+    "vftable": "0x54b734",
+    "methods": [
+     "0x47f780",
+     "0x480300"
+    ]
+   }
+  ]
+ },
+ "__non_rtti_object": {
+  "td": "0x587234",
+  "rtti": ".?AV__non_rtti_object@std@@",
+  "vtables": [
+   {
+    "col": "0x569b24",
+    "vftable": "0x5579c4",
+    "methods": [
+     "0x4ee29a",
+     "0x4ee185"
+    ]
+   }
+  ]
+ },
+ "bad_alloc": {
+  "td": "0x57e380",
+  "rtti": ".?AVbad_alloc@std@@",
+  "vtables": [
+   {
+    "col": "0x566228",
+    "vftable": "0x530b94",
+    "methods": [
+     "0x404930",
+     "0x4ee185"
+    ]
+   }
+  ]
+ },
+ "bad_cast": {
+  "td": "0x587258",
+  "rtti": ".?AVbad_cast@std@@",
+  "vtables": [
+   {
+    "col": "0x569a8c",
+    "vftable": "0x5579ac",
+    "methods": [
+     "0x4ee256",
+     "0x4ee185"
+    ]
+   }
+  ]
+ },
+ "bad_exception": {
+  "td": "0x5878cc",
+  "rtti": ".?AVbad_exception@std@@",
+  "vtables": [
+   {
+    "col": "0x569b74",
+    "vftable": "0x558218",
+    "methods": [
+     "0x4f50dd",
+     "0x4ee185"
+    ]
+   }
+  ]
+ },
+ "bad_typeid": {
+  "td": "0x587214",
+  "rtti": ".?AVbad_typeid@std@@",
+  "vtables": [
+   {
+    "col": "0x569ad8",
+    "vftable": "0x5579b8",
+    "methods": [
+     "0x4ee278",
+     "0x4ee185"
+    ]
+   }
+  ]
+ },
+ "bad_weak_ptr": {
+  "td": "0x57e938",
+  "rtti": ".?AVbad_weak_ptr@boost@@",
+  "vtables": [
+   {
+    "col": "0x566cb0",
+    "vftable": "0x533418",
+    "methods": [
+     "0x42c860",
+     "0x42c840"
+    ]
+   }
+  ]
+ },
+ "exception": {
+  "td": "0x57e39c",
+  "rtti": ".?AVexception@std@@",
+  "vtables": [
+   {
+    "col": "0x569a78",
+    "vftable": "0x55798c",
+    "methods": [
+     "0x4ee23a",
+     "0x4ee185"
+    ]
+   }
+  ]
+ },
+ "length_error": {
+  "td": "0x57e3f0",
+  "rtti": ".?AVlength_error@std@@",
+  "vtables": [
+   {
+    "col": "0x56633c",
+    "vftable": "0x530cf4",
+    "methods": [
+     "0x405b60",
+     "0x405430"
+    ]
+   }
+  ]
+ },
+ "logic_error": {
+  "td": "0x57e3d0",
+  "rtti": ".?AVlogic_error@std@@",
+  "vtables": [
+   {
+    "col": "0x5662f0",
+    "vftable": "0x530c6c",
+    "methods": [
+     "0x405440",
+     "0x405430"
+    ]
+   }
+  ]
+ },
+ "out_of_range": {
+  "td": "0x57e5ac",
+  "rtti": ".?AVout_of_range@std@@",
+  "vtables": [
+   {
+    "col": "0x566744",
+    "vftable": "0x531c20",
+    "methods": [
+     "0x40e860",
+     "0x405430"
+    ]
+   }
+  ]
+ },
+ "sp_counted_base": {
+  "td": "0x57e004",
+  "rtti": ".?AVsp_counted_base@detail@boost@@",
+  "vtables": [
+   {
+    "col": "0x565d3c",
+    "vftable": "0x530540",
+    "methods": [
+     "0x401010",
+     "0x4ed027",
+     "0x401000",
+     "0x4ed027"
+    ]
+   }
+  ]
+ },
+ "type_info": {
+  "td": "0x5871e0",
+  "rtti": ".?AVtype_info@@",
+  "vtables": [
+   {
+    "col": "0x569a30",
+    "vftable": "0x557920",
+    "methods": [
+     "0x4ecff0",
+     "0x4ed0b7",
+     "0x4ed056",
+     "0x4ed056"
+    ]
+   }
+  ]
+ }
+}

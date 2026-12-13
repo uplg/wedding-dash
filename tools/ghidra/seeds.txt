@@ -1,0 +1,828 @@
+0x401000 sp_counted_base vslot2
+0x401010 sp_counted_base vslot0
+0x40101a sp_counted_base vftable-ref vt=0x530540
+0x40128c TBridesmaids vftable-ref vt=0x53056c
+0x401420 TSprite vslot0
+0x401430 TAnimatedSprite vslot0
+0x401460 TWeddingAnimSprite vslot0
+0x401490 TBridesmaids vslot7
+0x4014d0 TWeddingStateAnim vslot0
+0x401510 TBridesmaids vslot10
+0x4016f0 TBridesmaids vslot11
+0x401720 TBridesmaids vslot12
+0x401750 TBridesmaids vslot9
+0x401930 TBridesmaids vslot0
+0x401d8a sp_counted_base vftable-ref vt=0x530540
+0x401ddb TBridesmaids vftable-ref vt=0x53056c
+0x401fa0 TBridesmaids vslot1
+0x40259c TCakeTable vftable-ref vt=0x530874
+0x402660 TCakeTable vslot0
+0x40290a sp_counted_base vftable-ref vt=0x530540
+0x40295b TCakeTable vftable-ref vt=0x530874
+0x402b60 TCakeTable vslot1
+0x402d90 TCakeLevelDots vslot0
+0x402da0 TButton vslot8
+0x402db0 TButton vslot10
+0x402dc0 TChoosePlayer vslot11
+0x402dd0 TButton vslot12
+0x402de0 TCakeLevelDots vslot13
+0x402df0 TCakeLevelDots vslot14
+0x402e00 TCakeLevelDots vslot15
+0x402e10 TButton vslot16
+0x402e20 TButton vslot17
+0x402e30 TButton vslot18
+0x402e40 TButton vslot19
+0x402e50 TButton vslot21
+0x402e60 TButton vslot22
+0x402e70 TChoosePlayer vslot9
+0x402f50 TChoosePlayer vslot1
+0x402f55 TChoosePlayer vftable-ref vt=0x53091c
+0x4033d0 TChoosePlayer vslot4
+0x4034a9 TChoosePlayer vftable-ref vt=0x53091c
+0x4034c6 str:SetPlayerChoices @0x5309e4
+0x403670 TChoosePlayer vslot0
+0x4036b0 TCreditsTask vslot3
+0x4038ff TCredits vftable-ref vt=0x530a7c
+0x403aa0 TButton vslot9
+0x403ada TCredits vftable-ref vt=0x530a7c
+0x403b50 TCredits vslot2
+0x404047 TCreditsTask vftable-ref vt=0x530ae4
+0x404070 TCreditsTask vslot0
+0x404110 TCredits vslot1
+0x4041c0 TCredits vslot0
+0x4041f0 TCredits vslot4
+0x404200 TCredits vslot5
+0x4044bb TEnterName vftable-ref vt=0x530b04
+0x404520 TEnterName vslot4
+0x4045f0 TEnterName vslot9
+0x404783 TEnterName vftable-ref vt=0x530b04
+0x404850 TEnterName vslot1
+0x4048f0 TEnterName vslot0
+0x404922 bad_alloc vftable-ref vt=0x530b94
+0x404930 bad_alloc vslot0
+0x404935 bad_alloc vftable-ref vt=0x530b94
+0x4049c0 TClock vslot0
+0x404c0a bad_alloc vftable-ref vt=0x530b94
+0x404c2f bad_alloc vftable-ref vt=0x530b94
+0x405131 TClock vftable-ref vt=0x530ba0
+0x405430 length_error vslot1
+0x405440 logic_error vslot0
+0x405445 logic_error vftable-ref vt=0x530c6c
+0x4054eb str:PauseComicScreenTimer @0x530c74
+0x405ae4 logic_error vftable-ref vt=0x530c6c
+0x405b25 logic_error vftable-ref vt=0x530c6c
+0x405b60 length_error vslot0
+0x405b65 logic_error vftable-ref vt=0x530c6c
+0x405d5d TClock vftable-ref vt=0x530ba0
+0x405e2d TClock vftable-ref vt=0x530ba0
+0x405f7f length_error vftable-ref vt=0x530cf4
+0x405fdc logic_error vftable-ref vt=0x530c6c
+0x40602f length_error vftable-ref vt=0x530cf4
+0x4061ac THiscore vftable-ref vt=0x530d2c
+0x4061f4 TUpdateHiscoreWindow vftable-ref vt=0x530d14
+0x40626a THiscore vftable-ref vt=0x530d2c
+0x4062a0 THiscore vslot23
+0x406599 str:server @0x530e1c
+0x406cb0 TUpdateHiscoreWindow vslot0
+0x406d50 THiscore vslot1
+0x4078ec str:server @0x530e1c
+0x407b20 THiscore vslot9
+0x407f70 THiscore vslot0
+0x407fa0 THiscore vslot4
+0x408310 TUpdateHiscoreWindow vslot3
+0x408350 THiscoreSubmit vslot21
+0x4083a0 TUpdateHiscoreSubmitWindow vslot0
+0x4083eb THiscoreSubmit vftable-ref vt=0x530f64
+0x408460 THiscoreSubmit vslot0
+0x408ed0 TUpdateHiscoreSubmitWindow vslot3
+0x408f42 THiscoreSubmit vftable-ref vt=0x530f64
+0x409020 THiscoreSubmit vslot1
+0x409040 THiscoreSubmit vslot9
+0x4092f0 TUpdateHiscoreSubmitWindow vftable-ref vt=0x530f4c
+0x4096d9 TMessage vftable-ref vt=0x5310c8
+0x409720 TMessage vslot0
+0x409730 TMessage vslot1
+0x4097b0 TImageButton vslot13
+0x409860 TLevelDialog vslot9
+0x409b2a TImageButton vftable-ref vt=0x5310e4
+0x409c00 TButton vslot0
+0x409cad TLevelDialog vftable-ref vt=0x531154
+0x40a60e TImageButton vftable-ref vt=0x5310e4
+0x40a660 TImageButton vslot1
+0x40adcd TLevelDialog vftable-ref vt=0x531154
+0x40b020 TLevelDialog vslot1
+0x40cbb4 str:UpgradeDialog @0x53185c
+0x40cbe5 str:MetaMap @0x531854
+0x40cc16 str:PauseMenu @0x531848
+0x40d370 TMainMenu vslot18
+0x40d780 TMainMenu vslot23
+0x40d800 TMainMenuOverlay vslot23
+0x40dab7 TUpdateMainMenuTask vftable-ref vt=0x531a50
+0x40dae0 TUpdateMainMenuTask vslot0
+0x40df50 TMainMenuOverlay vslot5
+0x40e0fb TMainMenuOverlay vftable-ref vt=0x531abc
+0x40e170 TMainMenuOverlay vslot1
+0x40e34b TMainMenu vftable-ref vt=0x531b6c
+0x40e3a0 TMainMenu vslot22
+0x40e3b0 TMainMenu vslot21
+0x40e3c0 TMainMenu vslot4
+0x40e760 TMainMenu vslot1
+0x40e810 TUpdateMainMenuTask vslot3
+0x40e825 logic_error vftable-ref vt=0x530c6c
+0x40e860 out_of_range vslot0
+0x40e865 logic_error vftable-ref vt=0x530c6c
+0x40e926 out_of_range vftable-ref vt=0x531c20
+0x40eb7f out_of_range vftable-ref vt=0x531c20
+0x40ecdf TMainMenuOverlay vftable-ref vt=0x531abc
+0x40f05e TMainMenu vftable-ref vt=0x531b6c
+0x40f530 TMainMenuOverlay vslot0
+0x40f5e0 TMainMenu vslot0
+0x40f727 TUpdateMetamapTask vftable-ref vt=0x531d58
+0x40f760 TMetaMap vslot11
+0x40f770 TMetaMap vslot18
+0x40fce0 TUpdateMetamapTask vslot0
+0x40fd2c TMetaMap vftable-ref vt=0x531ddc
+0x410300 TMetaMap vslot5
+0x4103a9 TCakeLevelDots vftable-ref vt=0x531f1c
+0x410670 TCakeLevelDots vslot11
+0x410870 TCakeLevelDots vslot5
+0x410b30 TCakeLevelDots vslot1
+0x410b50 TUpdateMetamapTask vslot3
+0x410b60 TMetaMap vslot1
+0x410f60 TMetaMap vslot4
+0x4116e6 TMetaMap vftable-ref vt=0x531ddc
+0x4117f3 str:ToLevel @0x5320c4
+0x4118a9 str:RestartLevel @0x5320a4
+0x411a40 TMetaMap vslot0
+0x411e8a out_of_range vftable-ref vt=0x531c20
+0x412540 TOptions vslot1
+0x412545 TOptions vftable-ref vt=0x5320e4
+0x412570 TOptions vslot4
+0x4129b0 TOptions vslot9
+0x412bb9 TOptions vftable-ref vt=0x5320e4
+0x412cc0 TOptions vslot0
+0x41350f length_error vftable-ref vt=0x530cf4
+0x413ad0 TPauseMenu vslot4
+0x413b80 TPauseMenu vslot1
+0x413b85 TPauseMenu vftable-ref vt=0x5321b4
+0x413c2b TPauseMenu vftable-ref vt=0x5321b4
+0x413d70 TPauseMenu vslot0
+0x414081 bad_alloc vftable-ref vt=0x530b94
+0x4140e1 bad_alloc vftable-ref vt=0x530b94
+0x41421c length_error vftable-ref vt=0x530cf4
+0x41429c length_error vftable-ref vt=0x530cf4
+0x4157df length_error vftable-ref vt=0x530cf4
+0x415eb0 TSelectionDialog vslot14
+0x416040 TSelectionDialogTask vslot0
+0x416045 TSelectionDialogTask vftable-ref vt=0x532364
+0x41609f TSelectionDialog vftable-ref vt=0x53237c
+0x4163c0 TSelectionDialog vslot5
+0x416a50 TSelectionDialog vslot1
+0x416cf0 TSelectionDialog vslot4
+0x417888 TSelectionDialogTask vftable-ref vt=0x532364
+0x417a70 TSelectionDialogTask vslot3
+0x417adf TSelectionDialog vftable-ref vt=0x53237c
+0x4180d0 TSelectionDialog vslot0
+0x4193c0 TSlider vslot11
+0x41946a TSlider vftable-ref vt=0x532764
+0x4196c0 TSlider vslot13
+0x419820 TSlider vslot14
+0x419a10 TSlider vslot15
+0x419aaa TSlider vftable-ref vt=0x532764
+0x419b50 TSlider vslot1
+0x419b70 TSlider vslot2
+0x419ee0 TSlider vslot0
+0x419f12 TSpecialEffect vftable-ref vt=0x5327f8
+0x419f20 TSoundSpecialEffect vslot2
+0x419f30 TSoundSpecialEffect vslot3
+0x419f40 TSpecialEffect vslot0
+0x419f4a TSpecialEffect vftable-ref vt=0x5327f8
+0x419f73 TSpecialEffect vftable-ref vt=0x5327f8
+0x41a000 TSpecialEffect vslot1
+0x41a1ba TParticleSpecialEffect vftable-ref vt=0x532814
+0x41a1de TSpecialEffect vftable-ref vt=0x5327f8
+0x41a2a0 TParticleSpecialEffect vslot1
+0x41a340 TParticleSpecialEffect vslot2
+0x41a420 TParticleSpecialEffect vslot3
+0x41a440 TSpriteSpecialEffect vslot1
+0x41a4da TTextSpecialEffect vftable-ref vt=0x532828
+0x41a55a TTextSpecialEffect vftable-ref vt=0x532828
+0x41a581 TSpecialEffect vftable-ref vt=0x5327f8
+0x41a710 TTextSpecialEffect vslot1
+0x41a84b TSoundSpecialEffect vftable-ref vt=0x532874
+0x41a87e TSpecialEffect vftable-ref vt=0x5327f8
+0x41a960 TSoundSpecialEffect vslot1
+0x41a9a0 TParticleSpecialEffect vslot0
+0x41a9eb TSpriteSpecialEffect vftable-ref vt=0x532888
+0x41aa1e TSpecialEffect vftable-ref vt=0x5327f8
+0x41ab40 TSpriteSpecialEffect vslot2
+0x41aca0 TTextSpecialEffect vslot0
+0x41ae30 TSoundSpecialEffect vslot0
+0x41af40 TSpriteSpecialEffect vslot0
+0x41b020 TTextSpecialEffect vslot2
+0x41b3d5 length_error vftable-ref vt=0x530cf4
+0x41b9e8 TSpriteSpecialEffect vftable-ref vt=0x532888
+0x41cca8 TSoundSpecialEffect vftable-ref vt=0x532874
+0x41cf3a TParticleSpecialEffect vftable-ref vt=0x532814
+0x41d963 str:REQUEST_DESIRE @0x532c58
+0x41d9b8 str:WANT_SIT @0x532c4c
+0x41da21 str:WANT_GIFT @0x532c40
+0x41da48 str:WANT_APPETIZER @0x532c30
+0x41da72 str:WANT_DINNER @0x532c24
+0x41da9c str:WANT_CAKE @0x532c18
+0x41dac6 str:WANT_MUSIC @0x532c0c
+0x41daf0 str:WANT_DRINK @0x532c00
+0x41db1a str:WANT_MATCH @0x532bf4
+0x41db43 str:WANT_RESIT @0x532be8
+0x41dbb0 str:WANT_TISSUE @0x532bdc
+0x41dbda str:WANT_COFFEE @0x532bd0
+0x41dc04 str:WANT_DANCE @0x532bc4
+0x41dc2e str:ITEM_CREATED @0x532bb4
+0x41dc5b str:ITEM_PICKEDUP @0x532ba4
+0x41dce5 str:BONUS_SIT @0x532b98
+0x41dd0f str:BONUS_APPETIZER @0x532b88
+0x41dd39 str:BONUS_DINNER @0x532b78
+0x41dd63 str:BONUS_CAKE @0x532b6c
+0x41dd8d str:BONUS_GIFT @0x532b60
+0x41ddb7 str:BONUS_DANCE @0x532b54
+0x41dde1 str:BONUS_MATCH @0x532b48
+0x41de0b str:BONUS_MUSIC @0x532b3c
+0x41de35 str:BONUS_DRINK @0x532b30
+0x41de5f str:ITEM_DELIVERED @0x532b20
+0x41deaf str:BONUS_APPETIZER @0x532b88
+0x41ded9 str:BONUS_DINNER @0x532b78
+0x41df03 str:BONUS_CAKE @0x532b6c
+0x41df2d str:BONUS_GIFT @0x532b60
+0x41df57 str:BONUS_MUSIC @0x532b3c
+0x41df81 str:BONUS_DRINK @0x532b30
+0x41e043 str:QUINN_EVENT_SOLVED @0x532ae8
+0x41e06d str:QUINN_EVENT_STARTED @0x532ad4
+0x41e0f2 str:QUINN_ON_HER_WAY @0x532ac0
+0x41e501 bad_alloc vftable-ref vt=0x530b94
+0x41f1bf length_error vftable-ref vt=0x530cf4
+0x41f24c length_error vftable-ref vt=0x530cf4
+0x41f8dd str:TutorialSteps @0x532ca4
+0x42022e str:TextBox @0x532f34
+0x42029d str:PlaceArrowEntity @0x532f20
+0x42030c str:PlaceArrow @0x532f14
+0x42037b str:HideTextBox @0x532f08
+0x4203ea str:HideArrows @0x532efc
+0x420459 str:PauseRequests @0x532eec
+0x4204c8 str:UnpauseRequests @0x532edc
+0x420537 str:PauseSeating @0x532ecc
+0x4205a6 str:PauseSeatingAfterDelay @0x532eb4
+0x420615 str:UnpauseSeating @0x532ea4
+0x420684 str:PauseWaitress @0x532e94
+0x4206f3 str:UnpauseWaitress @0x532e84
+0x420762 str:PauseCook @0x532e78
+0x4207d1 str:UnpauseCook @0x532e6c
+0x420840 str:PauseDishBin @0x532e5c
+0x4208af str:UnpauseDishBin @0x532e4c
+0x42091e str:RestrictSeatingToSpecificChairNumber @0x532e24
+0x42098d str:TurnOffRestrictedSeating @0x532e08
+0x4209fc str:RestrictServerPickUpToGiftsOnly @0x532de8
+0x420a6b str:RestrictServerPickUpToAppetizersOnly @0x532dc0
+0x420ada str:RestrictServerPickUpToDinnersOnly @0x532d9c
+0x420b49 str:RestrictServerPickUpToCakeOnly @0x532d7c
+0x420bb8 str:PauseServerPickup @0x532d68
+0x420c27 str:ServerCanPickUpAnything @0x532d50
+0x420c96 str:StartBridesMaids @0x532d3c
+0x420fd0 TUpgradeDialog vslot11
+0x42131e TUpgradeDialog vftable-ref vt=0x532f9c
+0x421440 TUpgradeDialog vslot4
+0x42167c str:UpgradeItem @0x533040
+0x421d80 TUpgradeDialog vslot5
+0x421f20 TUpgradeDialog vslot1
+0x421fef TUpgradeDialog vftable-ref vt=0x532f9c
+0x42207b str:UpgradeIt @0x533120
+0x4220d6 str:SaveUpgrade @0x533114
+0x422370 TUpgradeDialog vslot0
+0x422501 bad_alloc vftable-ref vt=0x530b94
+0x42255d bad_alloc vftable-ref vt=0x530b94
+0x4225c1 bad_alloc vftable-ref vt=0x530b94
+0x422621 bad_alloc vftable-ref vt=0x530b94
+0x4251bc length_error vftable-ref vt=0x530cf4
+0x42523c length_error vftable-ref vt=0x530cf4
+0x4252bc length_error vftable-ref vt=0x530cf4
+0x425346 out_of_range vftable-ref vt=0x531c20
+0x4255fc length_error vftable-ref vt=0x530cf4
+0x4259b5 length_error vftable-ref vt=0x530cf4
+0x428d2e TWaitressPathfinding vftable-ref vt=0x533144
+0x428dcf TWaitressPathfinding vftable-ref vt=0x533144
+0x428fe0 TWaitressPathfinding vslot0
+0x429230 TWeddingGuest vslot15
+0x42a30a sp_counted_base vftable-ref vt=0x530540
+0x42bb2f TWeddingGuest vftable-ref vt=0x5333d4
+0x42c430 TWeddingGuest vslot0
+0x42c49c TWeddingGuest vftable-ref vt=0x5333d4
+0x42c820 TWeddingGuest vslot1
+0x42c840 bad_weak_ptr vslot1
+0x42c860 bad_weak_ptr vslot0
+0x42c8b0 TWeddingWaitress vslot7
+0x42c940 TWeddingWaitress vslot2
+0x42cea0 TWeddingWaitress vslot13
+0x42ceb0 TWeddingWaitress vslot14
+0x42d0ed bad_alloc vftable-ref vt=0x530b94
+0x42d10f bad_weak_ptr vftable-ref vt=0x533418
+0x42d65f bad_weak_ptr vftable-ref vt=0x533418
+0x42d70a sp_counted_base vftable-ref vt=0x530540
+0x42d797 bad_weak_ptr vftable-ref vt=0x533418
+0x42d829 bad_weak_ptr vftable-ref vt=0x533418
+0x42e576 out_of_range vftable-ref vt=0x531c20
+0x42e83f length_error vftable-ref vt=0x530cf4
+0x42e8cc length_error vftable-ref vt=0x530cf4
+0x42ea25 length_error vftable-ref vt=0x530cf4
+0x42f0ef TWeddingWaitress vftable-ref vt=0x533e74
+0x42f2b0 TWeddingWaitress vslot0
+0x42f44b TWeddingWaitress vftable-ref vt=0x533e74
+0x42f730 TWeddingWaitress vslot1
+0x42f7e0 TWeddingWaitress vslot15
+0x42f8b0 TWeddingWaitress vslot16
+0x430bc0 str:WANT_RESIT @0x532be8
+0x430c30 TWeddingSprite vslot0
+0x430c60 TDishBin vslot9
+0x430c90 TDishBin vslot10
+0x430cf0 TDishBin vslot11
+0x430d40 TWeddingObject vslot0
+0x430d70 TDishBin vslot7
+0x430e10 TDishBin vslot12
+0x430f00 TDishBin vslot13
+0x430ff0 TDishBin vslot0
+0x431030 TDishBin vslot1
+0x431035 TDishBin vftable-ref vt=0x533eec
+0x43112a sp_counted_base vftable-ref vt=0x530540
+0x4312c7 TDishBin vftable-ref vt=0x533eec
+0x431342 TWeddingSprite vftable-ref vt=0x533f40
+0x431382 TWeddingSprite vftable-ref vt=0x533f40
+0x431390 TGuestBook vslot7
+0x4313a0 TWeddingSprite vslot1
+0x4313a5 TWeddingSprite vftable-ref vt=0x533f40
+0x431407 TWeddingText vftable-ref vt=0x533f7c
+0x431470 TWeddingText vslot0
+0x4314ca TWeddingText vftable-ref vt=0x533f7c
+0x4314f1 TWeddingSprite vftable-ref vt=0x533f40
+0x4315c0 TLevelDisplay vslot14
+0x431640 TLevelDisplay vslot15
+0x431680 TLevelDisplay vslot16
+0x4316d0 TLevelDisplay vslot11
+0x431710 TWeddingText vslot1
+0x4317fc TGuestBook vftable-ref vt=0x533fec
+0x43190e TWeddingSprite vftable-ref vt=0x533f40
+0x431930 TGuestBook vslot0
+0x431a5a sp_counted_base vftable-ref vt=0x530540
+0x431a7a sp_counted_base vftable-ref vt=0x530540
+0x431a90 TGuestBook vslot1
+0x43244b TGuestBook vftable-ref vt=0x533fec
+0x432e90 TItemTable vslot7
+0x43300a sp_counted_base vftable-ref vt=0x530540
+0x43302a sp_counted_base vftable-ref vt=0x530540
+0x433040 TSpeaker vslot0
+0x43328b TSpeaker vftable-ref vt=0x5341b4
+0x433632 TSpeaker vftable-ref vt=0x5341b4
+0x433670 TSpeaker vslot1
+0x433a71 TItemTable vftable-ref vt=0x5341f4
+0x433c50 TItemTable vslot0
+0x433cbb TItemTable vftable-ref vt=0x5341f4
+0x43463f length_error vftable-ref vt=0x530cf4
+0x4346e0 TItemTable vslot1
+0x434e5a TSMenu vftable-ref vt=0x534268
+0x434e87 TWeddingSprite vftable-ref vt=0x533f40
+0x434eb0 TSMenu vslot0
+0x434f2a sp_counted_base vftable-ref vt=0x530540
+0x434f96 TSMenu vftable-ref vt=0x534268
+0x435070 TSMenu vslot1
+0x4353f0 TMovingParticle vslot2
+0x43545c TMovingParticle vftable-ref vt=0x5342b8
+0x435507 TWeddingSprite vftable-ref vt=0x533f40
+0x435530 TMovingParticle vslot0
+0x4357ba sp_counted_base vftable-ref vt=0x530540
+0x4357e7 TMovingParticle vftable-ref vt=0x5342b8
+0x435860 TMovingParticle vslot1
+0x435f5c TRequestItem vftable-ref vt=0x534324
+0x435ff0 TRequestItem vslot14
+0x436000 TRequestItem vslot0
+0x43608a sp_counted_base vftable-ref vt=0x530540
+0x4360db TRequestItem vftable-ref vt=0x534324
+0x436250 TRequestItem vslot1
+0x436862 TScoreBoard vftable-ref vt=0x53441c
+0x4368aa TScoreBoard vftable-ref vt=0x53441c
+0x437180 TScoreBoard vslot0
+0x4371c0 TLevelDisplay vslot0
+0x437200 TScoreMeter vslot0
+0x43726b THintBox vftable-ref vt=0x534560
+0x4372b3 TWeddingSprite vftable-ref vt=0x533f40
+0x4372d0 THintBox vslot0
+0x4374d0 TScoreMeter vslot1
+0x4374d5 TScoreMeter vftable-ref vt=0x53438c
+0x4376b0 TScoreBoard vslot1
+0x437700 TLevelDisplay vslot1
+0x437705 TLevelDisplay vftable-ref vt=0x534474
+0x437b6a sp_counted_base vftable-ref vt=0x530540
+0x437b8a sp_counted_base vftable-ref vt=0x530540
+0x437baa sp_counted_base vftable-ref vt=0x530540
+0x437bca sp_counted_base vftable-ref vt=0x530540
+0x437bea sp_counted_base vftable-ref vt=0x530540
+0x437c00 THintBox vslot1
+0x439908 THintBox vftable-ref vt=0x534560
+0x439a67 TScoreMeter vftable-ref vt=0x53438c
+0x439b77 TLevelDisplay vftable-ref vt=0x534474
+0x439d1e TScoreTable vftable-ref vt=0x53552c
+0x439f40 TScoreTable vslot0
+0x439fb0 TScoreTable vslot1
+0x43a274 TScoreTable vftable-ref vt=0x53552c
+0x43a8dc TStatusWidget vftable-ref vt=0x5355d8
+0x43a9ba TWeddingSprite vftable-ref vt=0x533f40
+0x43a9e0 TStatusWidget vslot0
+0x43ae9a sp_counted_base vftable-ref vt=0x530540
+0x43aeb0 TStatusWidget vslot1
+0x43b08b TStatusWidget vftable-ref vt=0x5355d8
+0x43b641 bad_alloc vftable-ref vt=0x530b94
+0x43b6b0 TWeddingChair vslot0
+0x43b710 TWeddingChair vslot1
+0x43b715 TWeddingSprite vftable-ref vt=0x533f40
+0x43b9fa sp_counted_base vftable-ref vt=0x530540
+0x43ba1a sp_counted_base vftable-ref vt=0x530540
+0x43c037 TWeddingChair vftable-ref vt=0x535640
+0x43c29c length_error vftable-ref vt=0x530cf4
+0x43c61f TWeddingTable vftable-ref vt=0x5356ac
+0x43c700 TWeddingTable vslot0
+0x43c815 TWeddingTable vftable-ref vt=0x5356ac
+0x43c910 TWeddingTable vslot1
+0x43cda2 TWeddingAnimSprite vftable-ref vt=0x5356f0
+0x43cde2 TWeddingAnimSprite vftable-ref vt=0x5356f0
+0x43cdf0 TWeddingAnimSprite vslot9
+0x43ce50 TWeddingAnimSprite vslot10
+0x43cea0 TWeddingAnimSprite vslot1
+0x43cea5 TWeddingAnimSprite vftable-ref vt=0x5356f0
+0x43cf3c TWeddingObject vftable-ref vt=0x53574c
+0x43cfb4 TWeddingSprite vftable-ref vt=0x533f40
+0x43d020 TDishBin vslot14
+0x43d08a sp_counted_base vftable-ref vt=0x530540
+0x43d0db TWeddingObject vftable-ref vt=0x53574c
+0x43d260 TWeddingObject vslot1
+0x43d540 TMusicTable vftable-ref vt=0x53578c
+0x43d560 TMusicTable vslot1
+0x43d565 TMusicTable vftable-ref vt=0x53578c
+0x43d592 TMusicCallBack vftable-ref vt=0x5357cc
+0x43d5a0 TMusicCallBack vslot0
+0x43d5a5 TMusicCallBack vftable-ref vt=0x5357cc
+0x43d610 TSimpleIcon vslot7
+0x43d687 TUpdateGameLevelTask vftable-ref vt=0x535814
+0x43d920 TGameLevel vslot4
+0x43d930 TGameLevel vslot22
+0x43ef70 TGameLevel vslot13
+0x43f3b1 bad_alloc vftable-ref vt=0x530b94
+0x43f411 bad_alloc vftable-ref vt=0x530b94
+0x43f471 bad_alloc vftable-ref vt=0x530b94
+0x43f6e0 TMusicTable vslot0
+0x43f8a0 TSimpleIcon vslot0
+0x43f900 TSimpleIcon vslot1
+0x43f905 TWeddingSprite vftable-ref vt=0x533f40
+0x43f930 TUpdateGameLevelTask vslot0
+0x440b50 TGameLevel vslot5
+0x440ced str:ITEM_CREATED @0x532bb4
+0x440d6c str:ITEM_CREATED @0x532bb4
+0x440dc9 str:ITEM_CREATED @0x532bb4
+0x4414ea sp_counted_base vftable-ref vt=0x530540
+0x44150a sp_counted_base vftable-ref vt=0x530540
+0x44152a sp_counted_base vftable-ref vt=0x530540
+0x44318d str:QUINN_EVENT_STARTED @0x532ad4
+0x444b2d str:ITEM_CREATED @0x532bb4
+0x444efc str:CLOSE_QUINN_TALK_BUBBLE @0x5368d8
+0x444f30 TMusicCallBack vslot1
+0x445f20 TGameLevel vslot18
+0x4464c8 str:REQUEST_DESIRE @0x532c58
+0x446f74 str:ITEM_DELIVERED @0x532b20
+0x446fda str:ITEM_DELIVERED @0x532b20
+0x447249 str:ITEM_PICKEDUP @0x532ba4
+0x4472ac str:ITEM_PICKEDUP @0x532ba4
+0x447551 str:ITEM_PICKEDUP @0x532ba4
+0x4475b4 str:ITEM_PICKEDUP @0x532ba4
+0x447e6e str:ITEM_DELIVERED @0x532b20
+0x447eb0 str:ITEM_DELIVERED @0x532b20
+0x44805f str:QUINN_EVENT_SOLVED @0x532ae8
+0x448e05 str:SeatingMatchesMade @0x536a9c
+0x449ef7 TLoadingBox vftable-ref vt=0x536ac4
+0x44a080 TLoadingBox vslot0
+0x44a0dc TLoadingBox vftable-ref vt=0x536ac4
+0x44a1ba TWeddingSprite vftable-ref vt=0x533f40
+0x44a1e0 TLoadingBox vslot1
+0x44a2d8 TSimpleIcon vftable-ref vt=0x5357d8
+0x44a610 TGameLevel vslot16
+0x44a83b str:IS_RESEATED_CORRECTLY @0x536b40
+0x44a85a str:IS_RESEATED_INCORRECTLY @0x536b28
+0x44a878 str:IS_RESEATED @0x536b1c
+0x44abaf str:ITEM_DELIVERED @0x532b20
+0x44abf1 str:ITEM_DELIVERED @0x532b20
+0x44ae30 TGameLevel vslot14
+0x44b360 TGameLevel vslot11
+0x44b3d7 str:CLOSE_QUINN_TALK_BUBBLE @0x5368d8
+0x44b63d str:QUINN_EVENT_STARTED @0x532ad4
+0x44b8c3 str:QUINN_EVENT_SOLVED @0x532ae8
+0x44d64f length_error vftable-ref vt=0x530cf4
+0x44d6ef length_error vftable-ref vt=0x530cf4
+0x44d78f length_error vftable-ref vt=0x530cf4
+0x44d82f length_error vftable-ref vt=0x530cf4
+0x44d8cf length_error vftable-ref vt=0x530cf4
+0x44d95c length_error vftable-ref vt=0x530cf4
+0x44d9ef length_error vftable-ref vt=0x530cf4
+0x44da7c length_error vftable-ref vt=0x530cf4
+0x44dafc length_error vftable-ref vt=0x530cf4
+0x44dcaf TGameLevel vftable-ref vt=0x536bbc
+0x44de2f TMusicCallBack vftable-ref vt=0x5357cc
+0x44edd0 TGameLevel vslot1
+0x44ee5c out_of_range vftable-ref vt=0x531c20
+0x451373 str:QUINN_EVENT_SOLVED @0x532ae8
+0x451e20 TGameLevel vslot9
+0x452800 str:QUINN_EVENT_SOLVED @0x532ae8
+0x452ee0 str:ITEM_PICKEDUP @0x532ba4
+0x452f43 str:ITEM_PICKEDUP @0x532ba4
+0x453bb6 str:SeatingMatchesMade @0x536a9c
+0x453eb0 str:SeatingMatchesMade @0x536a9c
+0x454064 str:SeatingMatchesMade @0x536a9c
+0x4540dd str:IS_SEATED_CORRECTLY @0x536f54
+0x4540e4 str:IS_SEATED_INCORRECTLY @0x536f3c
+0x454105 str:IS_SEATED @0x536f30
+0x454684 str:REQUEST_DESIRE @0x532c58
+0x454f43 TGameLevel vftable-ref vt=0x536bbc
+0x45567c TMusicCallBack vftable-ref vt=0x5357cc
+0x4557ca str:PauseAction @0x537064
+0x455884 str:OpenArcadeUpgrade @0x53703c
+0x455901 str:PauseAnims @0x537020
+0x458070 TGameLevel vslot24
+0x4587ba str:REQUEST_DESIRE @0x532c58
+0x4590f9 str:tutorial @0x5379d4
+0x4593f2 str:SeatingMatchesMade @0x536a9c
+0x45c3b3 str:tutorialIntro @0x537104
+0x45d230 TGameLevel vslot0
+0x45d260 TUpdateGameLevelTask vslot3
+0x45d96e TAnimatedSprite vftable-ref vt=0x537aa0
+0x45dd1b TAnimatedSprite vftable-ref vt=0x537aa0
+0x45dd70 TAnimatedSprite vslot2
+0x45e0b0 TAnimatedSprite vslot1
+0x45e5de str:Pause @0x537af0
+0x45e850 TAnimatedSprite vslot5
+0x45ed31 TAnimatedTexture vftable-ref vt=0x537b3c
+0x45eda0 TAsset vslot0
+0x45eef0 TAnimatedTexture vslot5
+0x45ef60 TAnimatedTexture vslot4
+0x45f030 TAnimatedTexture vslot10
+0x45f060 TAnimatedTexture vslot9
+0x45f540 TAnimatedTexture vslot3
+0x45f580 TAnimatedTexture vslot0
+0x45fa20 TAnimatedTexture vslot6
+0x45fada sp_counted_base vftable-ref vt=0x530540
+0x4616ab TAnimatedTexture vftable-ref vt=0x537b3c
+0x461a20 TAnimatedTexture vslot12
+0x461c80 TAnimatedTexture vslot1
+0x461ce0 TDishBin vslot8
+0x461e70 TWeddingAnimSprite vslot8
+0x462000 TBridesmaids vslot8
+0x4620b1 bad_alloc vftable-ref vt=0x530b94
+0x46221a sp_counted_base vftable-ref vt=0x530540
+0x46223a sp_counted_base vftable-ref vt=0x530540
+0x46225a sp_counted_base vftable-ref vt=0x530540
+0x462350 TLevelDisplay vslot2
+0x462f30 TBridesmaids vslot13
+0x462f60 TBridesmaids vslot14
+0x4631bc length_error vftable-ref vt=0x530cf4
+0x4634fc TWeddingStateAnim vftable-ref vt=0x537cc4
+0x463547 TWeddingAnimSprite vftable-ref vt=0x5356f0
+0x463684 TWeddingStateAnim vftable-ref vt=0x537cc4
+0x4636c0 TWeddingStateAnim vslot1
+0x463a40 TDishBin vslot5
+0x463b00 TDishBin vslot2
+0x463d50 TAnimatedSprite vslot4
+0x464100 TAnimatedSprite vslot3
+0x46423c TSprite vftable-ref vt=0x537d04
+0x4642ce TSprite vftable-ref vt=0x537d04
+0x464360 TSprite vslot1
+0x464890 TAnimatedSprite vslot6
+0x465290 TStreamSpooler vslot3
+0x4652a0 TStreamSpooler vslot4
+0x4652b0 TStreamSpooler vslot0
+0x4652ba TStreamSpooler vftable-ref vt=0x537d2c
+0x4652d2 TStreamNotify vftable-ref vt=0x537d44
+0x4652e0 TStreamNotify vslot0
+0x4652ea TStreamNotify vftable-ref vt=0x537d44
+0x465740 TMemSpooler vslot0
+0x46574a TStreamSpooler vftable-ref vt=0x537d2c
+0x465ada sp_counted_base vftable-ref vt=0x530540
+0x465b20 TAsset vslot2
+0x465b30 TAsset vslot3
+0x465b40 TAsset vslot1
+0x4662ef length_error vftable-ref vt=0x530cf4
+0x466385 length_error vftable-ref vt=0x530cf4
+0x466666 out_of_range vftable-ref vt=0x531c20
+0x466f19 TSoundCallBack vftable-ref vt=0x537db8
+0x4670c7 TSoundData vftable-ref vt=0x537dc4
+0x467130 TSoundData vslot1
+0x46741e TSoundData vftable-ref vt=0x537dc4
+0x467493 TStreamNotify vftable-ref vt=0x537d44
+0x4674b0 TSoundData vslot0
+0x467514 TSound vftable-ref vt=0x537dd0
+0x467560 TSound vslot0
+0x467617 TMemSpooler vftable-ref vt=0x537d64
+0x467dd3 TMemSpooler vftable-ref vt=0x537d64
+0x467f09 TMemSpooler vftable-ref vt=0x537d64
+0x46808a TMemSpooler vftable-ref vt=0x537d64
+0x46834d TSoundCallBack vftable-ref vt=0x537db8
+0x46840f TSound vftable-ref vt=0x537dd0
+0x468840 TSoundCallBack vslot0
+0x468860 TSound vslot1
+0x46a7b0 TWindowSpider vslot0
+0x46a7ba TWindowSpider vftable-ref vt=0x537ef8
+0x46a850 TButton vslot5
+0x46a9b0 TButton vslot20
+0x46a9d2 TWindowSpider vftable-ref vt=0x537ef8
+0x46a9e0 TCakeLevelDots vslot2
+0x46a9f0 TButton vslot3
+0x46aa00 TButton vslot4
+0x46aa10 ChildrenDelete vslot1
+0x46aa42 TWindowSpider vftable-ref vt=0x537ef8
+0x46aaa0 TWindowAnim vslot3
+0x46aac0 TWindowAnim vslot0
+0x46aaca TWindowAnim vftable-ref vt=0x537f1c
+0x46ad70 TDirtyChildren vslot0
+0x46ad7a TWindowSpider vftable-ref vt=0x537ef8
+0x46aeb0 ChildrenDelete vslot0
+0x46aeba TWindowSpider vftable-ref vt=0x537ef8
+0x46af82 TWindowAnim vftable-ref vt=0x537f1c
+0x46b87f ChildrenDelete vftable-ref vt=0x537f10
+0x46b9b3 TWindow vftable-ref vt=0x537f34
+0x46ba3e TWindow vftable-ref vt=0x537f34
+0x46bb30 TDirtyChildren vslot1
+0x46bc08 TDirtyChildren vftable-ref vt=0x537f04
+0x46bd5d TDirtyChildren vftable-ref vt=0x537f04
+0x46bdcd TWindowSpider vftable-ref vt=0x537ef8
+0x46be18 TDirtyChildren vftable-ref vt=0x537f04
+0x46bf10 TWindow vslot1
+0x46bf30 TCakeLevelDots vslot7
+0x46c40f length_error vftable-ref vt=0x530cf4
+0x46c4af length_error vftable-ref vt=0x530cf4
+0x46c5b0 TCakeLevelDots vslot6
+0x46c6a0 TButton vslot23
+0x46ca72 Action vftable-ref vt=0x537fb0
+0x46ca80 Action vslot0
+0x46ca8a Action vftable-ref vt=0x537fb0
+0x46cab2 TWindowSpider vftable-ref vt=0x537ef8
+0x46cac0 TButton vslot25
+0x46cc30 TButton vslot15
+0x46cca0 TButton vslot2
+0x46cea0 LuaAction vslot1
+0x46cfca LuaAction vftable-ref vt=0x537fd8
+0x46cfe7 Action vftable-ref vt=0x537fb0
+0x46d030 LuaAction vslot0
+0x46d050 TRadioButtonSpider vslot0
+0x46d05a TWindowSpider vftable-ref vt=0x537ef8
+0x46d070 TButton vslot24
+0x46d150 TButton vslot14
+0x46d1a0 TButton vslot11
+0x46d226 TRadioButtonSpider vftable-ref vt=0x537fe4
+0x46d26e TWindowSpider vftable-ref vt=0x537ef8
+0x46d3c0 TRadioButtonSpider vslot1
+0x46d497 TButton vftable-ref vt=0x537ffc
+0x46d50a TButton vftable-ref vt=0x537ffc
+0x46d580 TButton vslot13
+0x46d850 TButton vslot1
+0x46d870 TWindowClearFlags vslot1
+0x46d8a2 TWindowSpider vftable-ref vt=0x537ef8
+0x46dca0 TWindowClearFlags vslot0
+0x46dcaa TWindowSpider vftable-ref vt=0x537ef8
+0x46e915 TWindowClearFlags vftable-ref vt=0x53806c
+0x46ed56 out_of_range vftable-ref vt=0x531c20
+0x46f025 length_error vftable-ref vt=0x530cf4
+0x46f226 out_of_range vftable-ref vt=0x531c20
+0x46f4ef length_error vftable-ref vt=0x530cf4
+0x46f58f length_error vftable-ref vt=0x530cf4
+0x46fb35 length_error vftable-ref vt=0x530cf4
+0x4707f3 TWindowManager vftable-ref vt=0x538094
+0x470b4f TWindowManager vftable-ref vt=0x538094
+0x470ea0 TWindowManager vslot0
+0x474896 out_of_range vftable-ref vt=0x531c20
+0x474b6a out_of_range vftable-ref vt=0x531c20
+0x474ff5 length_error vftable-ref vt=0x530cf4
+0x476e02 TTask vftable-ref vt=0x53851c
+0x476e10 TTask vslot1
+0x476e20 TTask vslot0
+0x476f5f length_error vftable-ref vt=0x530cf4
+0x4775bb TLuaObjectWrapper vftable-ref vt=0x53852c
+0x4775f0 TLuaObjectWrapper vslot0
+0x4775fa TLuaObjectWrapper vftable-ref vt=0x53852c
+0x47764b TLuaObjectWrapper vftable-ref vt=0x53852c
+0x477675 TLuaFunction vftable-ref vt=0x538534
+0x47768a TLuaObjectWrapper vftable-ref vt=0x53852c
+0x4776b0 TLuaFunction vslot0
+0x4776ba TLuaObjectWrapper vftable-ref vt=0x53852c
+0x478201 bad_alloc vftable-ref vt=0x530b94
+0x47866a sp_counted_base vftable-ref vt=0x530540
+0x4787f4 TScriptCode vftable-ref vt=0x538600
+0x478880 TScriptCode vslot0
+0x4788b0 TScriptCode vslot1
+0x478b5e TScript vftable-ref vt=0x538634
+0x478c20 TScript vslot4
+0x478de6 TLuaObjectWrapper vftable-ref vt=0x53852c
+0x478e17 TLuaFunction vftable-ref vt=0x538534
+0x479660 TScript vslot0
+0x4798c0 TScript vslot3
+0x47995c length_error vftable-ref vt=0x530cf4
+0x479bf7 TScript vftable-ref vt=0x538634
+0x47a321 bad_alloc vftable-ref vt=0x530b94
+0x47a37d bad_alloc vftable-ref vt=0x530b94
+0x47adea sp_counted_base vftable-ref vt=0x530540
+0x47c2bc length_error vftable-ref vt=0x530cf4
+0x47c345 length_error vftable-ref vt=0x530cf4
+0x47c53c length_error vftable-ref vt=0x530cf4
+0x47ea40 TCreditsTask vslot1
+0x47eb00 TCreditsTask vslot2
+0x47ebc2 TWindowSpider vftable-ref vt=0x537ef8
+0x47ee2a TWindowSpider vftable-ref vt=0x537ef8
+0x47ee40 THiscoreSubmit vslot17
+0x47f362 TWindowSpider vftable-ref vt=0x537ef8
+0x47f78a TWindowSpider vftable-ref vt=0x537ef8
+0x47fafa sp_counted_base vftable-ref vt=0x530540
+0x4802df length_error vftable-ref vt=0x530cf4
+0x4804d6 TClock vftable-ref vt=0x530ba0
+0x4804f2 TClock vftable-ref vt=0x530ba0
+0x480fb6 out_of_range vftable-ref vt=0x531c20
+0x481285 length_error vftable-ref vt=0x530cf4
+0x482745 str:serverData @0x54b914
+0x48321a str:serverData @0x54b914
+0x4847d6 out_of_range vftable-ref vt=0x531c20
+0x484aa5 length_error vftable-ref vt=0x530cf4
+0x484ca6 out_of_range vftable-ref vt=0x531c20
+0x484f75 length_error vftable-ref vt=0x530cf4
+0x486701 str:serverData @0x54b914
+0x488a42 TMessage vftable-ref vt=0x5310c8
+0x488c78 TWindowClearFlags vftable-ref vt=0x53806c
+0x488d40 TButton vslot7
+0x488e10 TButton vslot6
+0x488f10 TAnimatedTexture vslot7
+0x488f80 TAnimatedTexture vslot2
+0x4892e0 TAnimatedTexture vslot11
+0x4896ea sp_counted_base vftable-ref vt=0x530540
+0x4897e0 TAnimatedTexture vslot8
+0x48b8ca sp_counted_base vftable-ref vt=0x530540
+0x48bf56 out_of_range vftable-ref vt=0x531c20
+0x48c21f length_error vftable-ref vt=0x530cf4
+0x48c385 length_error vftable-ref vt=0x530cf4
+0x48d66b TLuaObjectWrapper vftable-ref vt=0x53852c
+0x48d6aa TLuaObjectWrapper vftable-ref vt=0x53852c
+0x48d94a TLuaObjectWrapper vftable-ref vt=0x53852c
+0x48fe02 TAsset vftable-ref vt=0x537da4
+0x491bcf length_error vftable-ref vt=0x530cf4
+0x491c6f length_error vftable-ref vt=0x530cf4
+0x4927f5 length_error vftable-ref vt=0x530cf4
+0x4929f6 out_of_range vftable-ref vt=0x531c20
+0x493490 TMemSpooler vslot3
+0x4934a0 TMemSpooler vslot4
+0x4934d0 TMemSpooler vslot2
+0x493520 TMemSpooler vslot1
+0x49a73a TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49a7bd TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49b451 bad_alloc vftable-ref vt=0x530b94
+0x49b87a TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49b8ce TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49bef9 TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49bf23 TLuaFunction vftable-ref vt=0x538534
+0x49bf7f LuaAction vftable-ref vt=0x537fd8
+0x49d006 out_of_range vftable-ref vt=0x531c20
+0x49d2cc length_error vftable-ref vt=0x530cf4
+0x49d425 length_error vftable-ref vt=0x530cf4
+0x49e3f4 TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49e784 TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49e7ae TLuaFunction vftable-ref vt=0x538534
+0x49e7c6 LuaAction vftable-ref vt=0x537fd8
+0x49ec3b TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49f12f TLuaObjectWrapper vftable-ref vt=0x53852c
+0x49f532 TLuaObjectWrapper vftable-ref vt=0x53852c
+0x4a0e8d TLuaObjectWrapper vftable-ref vt=0x53852c
+0x4a0eb7 TLuaFunction vftable-ref vt=0x538534
+0x4a39aa sp_counted_base vftable-ref vt=0x530540
+0x4a4cd6 out_of_range vftable-ref vt=0x531c20
+0x4a519f length_error vftable-ref vt=0x530cf4
+0x4b0a4d bad_alloc vftable-ref vt=0x530b94
+0x4b10cc length_error vftable-ref vt=0x530cf4
+0x4bd5f5 length_error vftable-ref vt=0x530cf4
+0x4bf4da sp_counted_base vftable-ref vt=0x530540
+0x4caefe str:RestrictServerPickUpToGiftsOnly @0x532de8
+0x4e56d1 bad_alloc vftable-ref vt=0x530b94
+0x4e5731 bad_alloc vftable-ref vt=0x530b94
+0x4e5791 bad_alloc vftable-ref vt=0x530b94
+0x4e70af length_error vftable-ref vt=0x530cf4
+0x4e713c length_error vftable-ref vt=0x530cf4
+0x4e71bc length_error vftable-ref vt=0x530cf4
+0x4e723c length_error vftable-ref vt=0x530cf4
+0x4eb091 bad_alloc vftable-ref vt=0x530b94
+0x4eb0f1 bad_alloc vftable-ref vt=0x530b94
+0x4eba6c length_error vftable-ref vt=0x530cf4
+0x4ebaec length_error vftable-ref vt=0x530cf4
+0x4ecf94 length_error vftable-ref vt=0x530cf4
+0x4ecfd3 out_of_range vftable-ref vt=0x531c20
+0x4ed027 Action vslot1
+0x4ed9b0 bad_alloc vftable-ref vt=0x530b94
+0x4eda18 bad_alloc vftable-ref vt=0x530b94
+0x4ee185 bad_alloc vslot1
+0x4efa41 PE entry
+0x4f0e17 str:QUINN_EVENT_SOLVED @0x532ae8
+0x52f780 bad_alloc vftable-ref vt=0x530b94

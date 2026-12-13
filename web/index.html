@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4c1736">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Wedding Dash — WASM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @font-face { font-family: 'Allura'; src: url('fonts/Allura.ttf'); font-display: swap; }
+  @font-face { font-family: 'Comic Neue'; src: url('fonts/ComicNeue.ttf'); font-display: swap; }
+  @font-face { font-family: 'Comic Neue'; font-weight: 700; src: url('fonts/ComicNeue-Bold.ttf'); font-display: swap; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 120% at 50% 0%, #5b2a52 0%, #2a0e2e 55%, #16081c 100%);
+    font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  #wrap {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100dvh;
+  }
+  canvas#game {
+    display: block;
+    touch-action: none;
+    box-shadow: 0 12px 48px rgba(0,0,0,.55);
+    border-radius: 6px;
+    background: #1a0b26;
+  }
+  #rotate-hint {
+    position: fixed; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom));
+    text-align: center; color: #f5d9f0; font-size: 15px; display: none; pointer-events: none;
+    text-shadow: 0 1px 4px rgba(0,0,0,.8);
+  }
+  @media (orientation: portrait) { #rotate-hint { display: block; } }
+  #loading {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #f5d9f0; font-size: 20px; letter-spacing: .04em;
+    text-align: center; padding: 0 24px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="800" height="600"></canvas></div>
+<div id="rotate-hint">↻ Tournez votre appareil — Rotate your device</div>
+<div id="loading">Chargement… / Loading…</div>
+<script type="module">
+  import init from '/pkg/wedding_dash_wasm.js';
+  init().catch((e) => {
+    const el = document.getElementById('loading');
+    if (el) el.textContent = 'Erreur de chargement / Load error: ' + e;
+    console.error(e);
+  });
+</script>
+</body>
+</html>

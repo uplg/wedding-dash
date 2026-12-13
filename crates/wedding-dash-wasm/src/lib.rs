@@ -1,0 +1,447 @@
+//! Wedding Dash — WASM remake entry point.
+//! Canvas 800x600 logical resolution (the original), responsive letterboxed
+//! scaling, pointer input (mouse + touch), localStorage saves.
+
+mod assets;
+mod audio;
+mod data;
+mod game;
+mod screens;
+mod state;
+mod ui;
+
+use std::cell::RefCell;
+use std::rc::Rc;
+use wasm_bindgen::prelude::*;
+use wasm_bindgen_futures::spawn_local;
+use web_sys::{HtmlCanvasElement, HtmlInputElement, PointerEvent, KeyboardEvent};
+
+use state::{App, Lang, Screen, W, H};
+
+struct Shared {
+    app: Rc<RefCell<App>>,
+    raf_closure: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>,
+    last_ts: Rc<RefCell<f64>>,
+}
+
+fn schedule(shared: Rc<Shared>) {
+    let slot = shared.clone();
+    let closure = Closure::wrap(Box::new(move |ts: f64| {
+        let _taken = slot.raf_closure.borrow_mut().take();
+        step(&slot, ts);
+        schedule(slot.clone());
+    }) as Box<dyn FnMut(f64)>);
+    let app = shared.app.borrow();
+    let _ = app.window.request_animation_frame(closure.as_ref().unchecked_ref());
+    *shared.raf_closure.borrow_mut() = Some(closure);
+}
+
+fn schedule_frame(shared: &Rc<Shared>) {
+    schedule(shared.clone());
+}
+
+fn resize(app: &mut App) {
+    let win = &app.window;
+    let iw = win.inner_width().ok().and_then(|v| v.as_f64()).unwrap_or(800.0);
+    let ih = win.inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(600.0);
+    let scale = (iw / W).min(ih / H);
+    app.scale = scale;
+    app.dpr = win.device_pixel_ratio().min(2.0);
+    let css_w = (W * scale).round();
+    let css_h = (H * scale).round();
+    app.canvas.set_width((css_w * app.dpr) as u32);
+    app.canvas.set_height((css_h * app.dpr) as u32);
+    let _ = app.canvas.style().set_property("width", &format!("{css_w}px"));
+    let _ = app.canvas.style().set_property("height", &format!("{css_h}px"));
+}
+
+
+fn with_game<F: FnOnce(&mut App, &mut crate::game::Game)>(app: &mut App, f: F) {
+    if !matches!(app.screen, Screen::Game(_)) {
+        return;
+    }
+    let taken = std::mem::replace(&mut app.screen, Screen::Taken);
+    if let Screen::Game(mut g) = taken {
+        f(app, &mut g);
+        if matches!(app.screen, Screen::Taken) {
+            app.screen = Screen::Game(g);
+        }
+    }
+}
+
+fn step(shared: &Shared, ts: f64) {
+    let mut last = shared.last_ts.borrow_mut();
+    let dt = if *last == 0.0 { 16.0 } else { (ts - *last).clamp(0.0, 50.0) };
+    *last = ts;
+    drop(last);
+    let mut app = shared.app.borrow_mut();
+    app.time_ms += dt;
+    // transform: logical 800x600 -> backing store
+    let bw = app.canvas.width() as f64;
+    let bh = app.canvas.height() as f64;
+    let ctx = app.ctx.clone();
+    ctx.set_transform(bw / W, 0.0, 0.0, bh / H, 0.0, 0.0);
+    ctx.set_global_alpha(1.0);
+    ctx.set_fill_style_str("#1a0b26");
+    ctx.fill_rect(0.0, 0.0, W, H);
+
+    // While the options dialog is open, the underlying screen must not
+    // react to this frame's press/release (buttons under the dialog would
+    // otherwise fire on the same click). Stash them, restore for options.
+    let saved_press = app.press.take();
+    let saved_release = app.release.take();
+    let options_was_open = app.options_open;
+    if options_was_open {
+        // press/release stay cleared during the screen draw below
+    } else {
+        app.press = saved_press;
+        app.release = saved_release;
+    }
+    // dispatch screen (by kind copy, then take Game out to split borrows)
+    #[derive(Clone, Copy, PartialEq)]
+    enum Kind { Splash, MainMenu, ChoosePlayer, EnterName, Comic, Metamap, ArcadeSelect, LevelIntro, Shop, Help, Credits, HighScores, GameOver, Loading, Goodbye, Game, Taken }
+    let kind = match &app.screen {
+        Screen::Splash { .. } => Kind::Splash,
+        Screen::MainMenu => Kind::MainMenu,
+        Screen::ChoosePlayer { .. } => Kind::ChoosePlayer,
+        Screen::EnterName { .. } => Kind::EnterName,
+        Screen::Comic { .. } => Kind::Comic,
+        Screen::Metamap { .. } => Kind::Metamap,
+        Screen::ArcadeSelect { .. } => Kind::ArcadeSelect,
+        Screen::LevelIntro { .. } => Kind::LevelIntro,
+        Screen::Shop { .. } => Kind::Shop,
+        Screen::Help { .. } => Kind::Help,
+        Screen::Credits { .. } => Kind::Credits,
+        Screen::HighScores { .. } => Kind::HighScores,
+        Screen::GameOver => Kind::GameOver,
+        Screen::Loading { .. } => Kind::Loading,
+        Screen::Goodbye => Kind::Goodbye,
+        Screen::Game(_) => Kind::Game,
+        Screen::Taken => Kind::Taken,
+    };
+    match kind {
+        Kind::Splash => screens::draw_splash(&mut app, dt),
+        Kind::MainMenu => screens::draw_main_menu(&mut app),
+        Kind::ChoosePlayer => screens::draw_choose_player(&mut app),
+        Kind::EnterName => screens::draw_enter_name(&mut app),
+        Kind::Comic => screens::draw_comic(&mut app, dt),
+        Kind::Metamap => screens::draw_metamap(&mut app),
+        Kind::ArcadeSelect => screens::draw_arcade_select(&mut app),
+        Kind::LevelIntro => screens::draw_level_intro(&mut app),
+        Kind::Shop => screens::draw_shop_screen(&mut app),
+        Kind::Help => screens::draw_help_screen(&mut app),
+        Kind::Credits => screens::draw_credits(&mut app, dt),
+        Kind::HighScores => screens::draw_highscores_screen(&mut app),
+        Kind::GameOver => screens::draw_game_over(&mut app),
+        Kind::Loading => screens::draw_loading(&mut app),
+        Kind::Goodbye => screens::draw_goodbye(&mut app),
+        Kind::Game => {
+            let taken = std::mem::replace(&mut app.screen, Screen::Taken);
+            if let Screen::Game(mut g) = taken {
+                if !app.options_open {
+                    g.update(&mut app, dt);
+                }
+                g.draw(&mut app);
+                if matches!(app.screen, Screen::Taken) {
+                    app.screen = Screen::Game(g);
+                }
+            }
+        }
+        Kind::Taken => {}
+    }
+    if options_was_open {
+        app.press = saved_press;
+        app.release = saved_release;
+    }
+    if app.options_open {
+        if ui::draw_options(&app.ctx.clone(), &mut app) {
+            app.options_open = false;
+        }
+    }
+    if !screens::is_name_screen(&app) {
+        screens::hide_name_input(&app);
+    }
+    app.audio.tick(&app.assets);
+    app.press = None;
+    app.release = None;
+    if !app.mouse_down {
+        app.down_pos = None;
+    }
+}
+
+#[wasm_bindgen(start)]
+pub fn start() {
+    console_error_panic_hook::set_once();
+    spawn_local(async {
+        let window = web_sys::window().expect("window");
+        let document = window.document().expect("document");
+        let canvas_el = document.get_element_by_id("game").expect("canvas#game");
+        let canvas: HtmlCanvasElement = canvas_el.dyn_into().expect("canvas");
+        let ctx = canvas
+            .get_context("2d")
+            .ok()
+            .flatten()
+            .and_then(|v| v.dyn_into().ok())
+            .expect("2d context");
+
+        // fetch asset index
+        let index_json = assets::fetch_text(&window, "/assets/index.json")
+            .await
+            .unwrap_or_else(|| "{}".to_string());
+        let anims: std::collections::HashMap<String, crate::data::AnimDef> =
+            serde_json::from_str(crate::data::ANIMS_JSON).unwrap_or_default();
+        let mut assets = assets::Assets::new(window.clone(), &index_json, anims);
+        // .mvec font metrics for exact text layout (FUN_004b05d0 records)
+        for name in ["monotype_corsiva", "arial", "comic_book"] {
+            if let Some(arr) = assets::fetch_bytes(&window, &format!("/assets/fonts/{name}.mvec")).await {
+                if let Some(fm) = assets::FontMetrics::parse(&arr.to_vec()) {
+                    assets.fonts.insert(name.to_string(), fm);
+                }
+            }
+        }
+        ui::set_font_metrics(assets.fonts.clone());
+        let levels_data: crate::data::LevelsFile =
+            serde_json::from_str(crate::data::LEVELS_JSON).expect("levels.json");
+        let nav_lang = window.navigator().language().unwrap_or_default();
+        let mut app = App {
+            window: window.clone(),
+            canvas: canvas.clone(),
+            ctx,
+            assets,
+            audio: audio::AudioEngine::new(),
+            data: levels_data,
+            i18n: state::I18n::new(nav_lang.to_lowercase().starts_with("fr")),
+            save: state::SaveData::default(),
+            screen: Screen::Splash { t: 0.0 },
+            scale: 1.0,
+            off_x: 0.0,
+            off_y: 0.0,
+            dpr: 1.0,
+            mouse: (0.0, 0.0),
+            mouse_down: false,
+            hover: (-100.0, -100.0),
+            press: None,
+            down_pos: None,
+            release: None,
+            time_ms: 0.0,
+            rng: 0x9E3779B97F4A7C15 ^ (js_sys::Date::now() as u64),
+            name_input: None,
+            options_open: false,
+            quit_confirm: false,
+            hiscore_page: 0,
+            hiscore_venue: 1,
+            hiscore_arcade: false,
+            xsell_open: false,
+            started: false,
+            credits_text: None,
+        };
+        let save = app.load_save();
+        if let Some(lang) = &save.lang {
+            app.i18n.lang = if lang == "fr" { Lang::Fr } else { Lang::En };
+        }
+        app.save = save;
+        app.apply_audio_settings();
+        resize(&mut app);
+
+        // name input element (hidden unless EnterName screen)
+        let input_el = document.create_element("input").ok();
+        let name_input: Option<HtmlInputElement> = input_el.and_then(|e| e.dyn_into().ok());
+        if let Some(input) = &name_input {
+            let _ = input.style().set_property("position", "fixed");
+            let _ = input.style().set_property("z-index", "10");
+            let _ = input.style().set_property("display", "none");
+            let _ = input.style().set_property("border", "2px solid #8a7a5a");
+            let _ = input.style().set_property("border-radius", "6px");
+            let _ = input.style().set_property("padding", "4px 8px");
+            let _ = input.style().set_property("background", "rgba(255,255,255,0.92)");
+            let _ = document.body().map(|b| b.append_child(input));
+        }
+        app.name_input = name_input;
+        app.started = true;
+
+        let shared = Rc::new(Shared {
+            app: Rc::new(RefCell::new(app)),
+            raf_closure: Rc::new(RefCell::new(None)),
+            last_ts: Rc::new(RefCell::new(0.0)),
+        });
+
+        // credits text preload
+        {
+            let shared2 = shared.clone();
+            let win = shared.app.borrow().window.clone();
+            spawn_local(async move {
+                if let Some(text) = assets::fetch_text(&win, "/assets/credits/credits.txt").await {
+                    shared2.app.borrow_mut().credits_text = Some(text);
+                }
+            });
+        }
+
+        // --- pointer events ---
+        {
+            let s = shared.clone();
+            let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
+                let _ = ev.prevent_default();
+                let mut app = s.app.borrow_mut();
+                app.audio.ensure();
+                let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
+                app.mouse = p;
+                app.hover = p;
+                app.mouse_down = true;
+                app.press = Some(p);
+                app.down_pos = Some(p);
+                if !app.options_open {
+                    with_game(&mut app, |app, g| g.on_press(app, p));
+                }
+            }) as Box<dyn FnMut(PointerEvent)>);
+            let _ = canvas.add_event_listener_with_callback("pointerdown", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+        {
+            let s = shared.clone();
+            let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
+                let mut app = s.app.borrow_mut();
+                let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
+                app.mouse = p;
+                app.hover = p;
+                if app.mouse_down {
+                    with_game(&mut app, |app2, g| g.on_mouse_move(app2, p));
+                }
+            }) as Box<dyn FnMut(PointerEvent)>);
+            let _ = canvas.add_event_listener_with_callback("pointermove", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+        {
+            let s = shared.clone();
+            let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
+                let mut app = s.app.borrow_mut();
+                let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
+                app.mouse = p;
+                app.hover = p;
+                app.mouse_down = false;
+                app.release = Some(p);
+                if !app.options_open {
+                    with_game(&mut app, |app, g| g.on_release(app, p));
+                }
+            }) as Box<dyn FnMut(PointerEvent)>);
+            let _ = canvas.add_event_listener_with_callback("pointerup", closure.as_ref().unchecked_ref());
+            closure.forget();
+            // window-level pointerup mirror: a release outside the canvas
+            // (still inside the page) must still drop/end the press.
+            // Inside releases fire twice; the second on_release is a no-op
+            // (dragged already cleared / same release point re-set).
+            let s2 = shared.clone();
+            let closure2 = Closure::wrap(Box::new(move |ev: PointerEvent| {
+                let mut app = s2.app.borrow_mut();
+                if app.mouse_down {
+                    let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
+                    app.mouse = p;
+                    app.hover = p;
+                    app.mouse_down = false;
+                    app.release = Some(p);
+                    if !app.options_open {
+                        with_game(&mut app, |app, g| g.on_release(app, p));
+                    }
+                }
+            }) as Box<dyn FnMut(PointerEvent)>);
+            let win = web_sys::window().expect("window");
+            let _ = win.add_event_listener_with_callback("pointerup", closure2.as_ref().unchecked_ref());
+            closure2.forget();
+        }
+        {
+            let s = shared.clone();
+            let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
+                // treat interruption as a release so a dragged guest or
+                // captured button never stays stuck down
+                let mut app = s.app.borrow_mut();
+                let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
+                app.mouse = p;
+                app.hover = p;
+                app.mouse_down = false;
+                app.release = Some(p);
+                if !app.options_open {
+                    with_game(&mut app, |app2, g| g.on_release(app2, p));
+                }
+            }) as Box<dyn FnMut(PointerEvent)>);
+            let _ = canvas.add_event_listener_with_callback("pointercancel", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+        // keyboard
+        {
+            let s = shared.clone();
+            let closure = Closure::wrap(Box::new(move |ev: KeyboardEvent| {
+                let mut app = s.app.borrow_mut();
+                if screens::is_name_screen(&app) {
+                    return;
+                }
+                // slot18 debug keys (FUN_00445f20) when cheatmode is on
+                if app.save.cheatmode {
+                    if let Some(ch) = ev.key().chars().next() {
+                        let lc = ch.to_ascii_lowercase();
+                        if matches!(lc, '1' | '2' | 'w' | 'l' | 'm' | 'j' | 'k' | 'q' | 'c' | 'd' | 'a' | 's' | 'n' | 'e' | '7') {
+                            with_game(&mut app, |app2, g| g.debug_key(app2, lc));
+                            return;
+                        }
+                    }
+                }
+                match ev.code().as_str() {
+                    "Space" => {
+                        ev.prevent_default();
+                        with_game(&mut app, |app, g| g.switch_server(app));
+                    }
+                    "Escape" | "KeyP" => {
+                        if app.options_open {
+                            app.options_open = false;
+                        } else {
+                            with_game(&mut app, |app2, g| {
+                                if matches!(app2.screen, Screen::Game(_)) {
+                                    g.toggle_pause(app2);
+                                }
+                            });
+                        }
+                    }
+                    "KeyM" => {
+                        app.save.muted = !app.save.muted;
+                        app.audio.muted = app.save.muted;
+                        app.audio.sync_gains();
+                        app.store_save();
+                    }
+                    _ => {}
+                }
+            }) as Box<dyn FnMut(KeyboardEvent)>);
+            let _ = window.add_event_listener_with_callback("keydown", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+        // resize
+        {
+            let s = shared.clone();
+            let closure = Closure::wrap(Box::new(move || {
+                let mut app = s.app.borrow_mut();
+                resize(&mut app);
+            }) as Box<dyn FnMut()>);
+            let _ = window.add_event_listener_with_callback("resize", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+        // name input Enter
+        if let Some(input) = shared.app.borrow().name_input.clone() {
+            let s = shared.clone();
+            let closure = Closure::wrap(Box::new(move |ev: KeyboardEvent| {
+                if ev.key() == "Enter" {
+                    let mut app = s.app.borrow_mut();
+                    if screens::is_name_screen(&app) {
+                        if let Some(inp) = app.name_input.clone() {
+                            let v = inp.value();
+                            screens::submit_name(&mut app, &v);
+                        }
+                    }
+                }
+            }) as Box<dyn FnMut(KeyboardEvent)>);
+            let _ = input.add_event_listener_with_callback("keydown", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+
+        if let Some(loading) = document.get_element_by_id("loading") {
+            let _ = loading.set_attribute("style", "display:none");
+        }
+        schedule_frame(&shared);
+    });
+}
