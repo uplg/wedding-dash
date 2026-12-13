@@ -1300,7 +1300,7 @@ impl Game {
             note_bubble_open: true,
             note_bubble_timer: 0.0,
             note_text: app.t(&format!("noteText{}.{}", venue, level.unwrap_or(1))),
-            hint_enabled: true,
+            hint_enabled: def.settings.f("blaster", 0.0) > 0.5,
             hint_timer: 0.0,
             hint_flash: 0.0,
             last_guest_fx: false,
@@ -5569,10 +5569,11 @@ impl Game {
                 draw_image_rect(ctx, app, &chair_img, cx, cy, 35.0, 30.0);
             }
         }
-        // tables + marks (mark child: anchor8 at (w/2, h/2-10), FUN_0043cc00)
+        // tables + marks (mark child: anchor8 at (w/2, h/2-10), FUN_0043cc00;
+        // the mark is a child added after the table sprite, drawn ON TOP)
         for t in &self.tables {
-            draw_image_rect(ctx, app, &t.def.mark_image, t.def.x + t.w / 2.0 - 16.0, t.def.y + t.h / 2.0 - 26.0, 32.0, 32.0);
             draw_image_rect(ctx, app, &t.def.table_image, t.def.x, t.def.y, t.w, t.h);
+            draw_image_rect(ctx, app, &t.def.mark_image, t.def.x + t.w / 2.0 - 16.0, t.def.y + t.h / 2.0 - 26.0, 32.0, 32.0);
         }
         // seated guests drawn AFTER tables (guests are game-root children
         // added at creation, after the tables from the ctor): anchor
@@ -5902,7 +5903,13 @@ impl Game {
                 };
                 draw_image_rect(ctx, app, balloon, bx, by, 42.0, 42.0);
                 if let Some(icon) = &g.match_icon {
-                    draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
+                    if app.assets.anim(icon).is_some() {
+                        draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
+                    } else if let Some(img) = app.assets.image(icon) {
+                        // static table-mark logos (item_mark*.png) are not anims
+                        let (iw, ih) = (img.width() as f64, img.height() as f64);
+                        draw_image_rect(ctx, app, icon, bx + 21.0 - iw / 2.0, by + 21.0 - ih / 2.0, iw, ih);
+                    }
                 } else if let Some(mt) = Some(g.match_type) {
                     if (0..=9).contains(&mt) {
                         if let Some(icon) = app.data.basic.char_img.get(mt as usize).and_then(|v| v.first()) {
