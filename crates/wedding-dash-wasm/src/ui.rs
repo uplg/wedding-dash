@@ -271,15 +271,19 @@ pub fn draw_button_disabled(
     draw_button_image(ctx, app, kind, BtnState::Normal, x, y, w, h);
     ctx.set_fill_style_str("rgba(24,16,16,0.5)");
     ctx.fill_rect(x, y, w, h);
+    let vbonus = match kind {
+        BtnKind::PurpleLong | BtnKind::PurpleSmall => 24.0 * 0.10,
+        _ => 0.0,
+    };
     let tw = mvec_width(FONT_SCRIPT, 24.0, label).unwrap_or(0.0);
     if tw > 0.0 {
-        draw_mvec_word(ctx, FONT_SCRIPT, 24.0, &format!("24px {}", FONT_SCRIPT), label, x + (w - tw) / 2.0, y + h / 2.0 + 24.0 * 0.35, "#6a5a52");
+        draw_mvec_word(ctx, FONT_SCRIPT, 24.0, &format!("24px {}", FONT_SCRIPT), label, x + (w - tw) / 2.0, y + h / 2.0 + 24.0 * 0.35 + vbonus, "#6a5a52");
     } else {
         ctx.set_font(&format!("24px {}", FONT_SCRIPT));
         ctx.set_text_align("center");
         ctx.set_text_baseline("middle");
         ctx.set_fill_style_str("#6a5a52");
-        let _ = ctx.fill_text(label, x + w / 2.0, y + h / 2.0);
+        let _ = ctx.fill_text(label, x + w / 2.0, y + h / 2.0 + vbonus);
         ctx.set_text_align("left");
         ctx.set_text_baseline("alphabetic");
     }
@@ -317,14 +321,20 @@ pub fn button(
         fs = (fs * (w - 14.0) / tw).clamp(9.0, font_size);
     }
     let dy = if pressed { 1.0 } else { 0.0 };
+    // purple art buttons: label sits high at the generic baseline,
+    // shift it down slightly (special case vs gold)
+    let vbonus = match kind {
+        BtnKind::PurpleLong | BtnKind::PurpleSmall => fs * 0.10,
+        _ => 0.0,
+    };
     let tw2 = mvec_width(font_family, fs, label).unwrap_or(tw * fs / font_size);
     let font_css = format!("{}px {}", fs, font_family);
-    if !draw_mvec_word(ctx, font_family, fs, &font_css, label, x + (w - tw2) / 2.0, y + h / 2.0 + dy + fs * 0.35, text_color) {
+    if !draw_mvec_word(ctx, font_family, fs, &font_css, label, x + (w - tw2) / 2.0, y + h / 2.0 + dy + fs * 0.35 + vbonus, text_color) {
         ctx.set_font(&font_css);
         ctx.set_text_align("center");
         ctx.set_text_baseline("middle");
         ctx.set_fill_style_str(text_color);
-        let _ = ctx.fill_text(label, x + w / 2.0, y + h / 2.0 + dy + 1.0);
+        let _ = ctx.fill_text(label, x + w / 2.0, y + h / 2.0 + dy + 1.0 + vbonus);
         ctx.set_text_align("left");
         ctx.set_text_baseline("alphabetic");
     }
@@ -973,7 +983,21 @@ pub fn draw_centered_text(
     ctx.set_text_align("center");
     ctx.set_text_baseline("alphabetic");
     ctx.set_fill_style_str(color);
-    let _ = ctx.fill_text(text, cx, y_baseline);
+    // center by ink box when available: fallback webfont bearings
+    // differ from the .mvec faces (advance-centering looks off-center)
+    let shift = match ctx.measure_text(text) {
+        Ok(m) => {
+            let abl = m.actual_bounding_box_left();
+            let arr = m.actual_bounding_box_right();
+            if abl.is_finite() && arr.is_finite() && (abl + arr) > 0.0 {
+                (arr - abl) / 2.0
+            } else {
+                0.0
+            }
+        }
+        Err(_) => 0.0,
+    };
+    let _ = ctx.fill_text(text, cx - shift, y_baseline);
     ctx.set_text_align("left");
 }
 
@@ -1167,6 +1191,20 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
         };
         app.apply_lang(next);
     }
+    // Sauvegarder / Restaurer l'état (save transfer between devices)
+    if script_button(ctx, app, (200.0, 490.0, 190.0, 44.0), &app.t("savestate"), BtnKind::GoldLong) {
+        let code = app.export_save_code();
+        let _ = app.window.prompt_with_message_and_default(&app.t("savestate_code"), &code);
+    }
+    if script_button(ctx, app, (410.0, 490.0, 190.0, 44.0), &app.t("restorestate"), BtnKind::GoldLong) {
+        if let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "") {
+            if app.import_save_code(&code) {
+                let loc = app.window.location();
+                let _ = loc.set_search("");
+                let _ = loc.reload();
+            }
+        }
+    }
     close
 }
 
@@ -1195,8 +1233,9 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
     draw_image_rect(ctx, app, "backgrounds/helppage.jpg", 0.0, 0.0, W, H);
     let pg = *page;
     // helpmenu1 recording: title Monotype36 black at y8; headers
-    // Monotype20 black; body Arial14 black
-    draw_centered_text(ctx, &app.t("ui.dialog.help.title"), 400.0, 30.0, &format!("36px {}", FONT_SCRIPT), "#000000");
+    // Monotype20 black; body Arial14 black. Plaque in helppage.jpg
+    // spans y0..59 (center ~29.5): baseline 38 centers the ink in it.
+    draw_centered_text(ctx, &app.t("ui.dialog.help.title"), 400.0, 38.0, &format!("36px {}", FONT_SCRIPT), "#000000");
     let txt = |ctx: &CanvasRenderingContext2d, app: &App, key: &str, x: f64, y: f64, w: f64| {
         if key.contains("header") {
             rich_text(ctx, &app.t(key), x, y + 12.0, w, FONT_SCRIPT, 20.0, "#000000", false);
@@ -1236,7 +1275,15 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
             bmp(ctx, app, "images/helpscreen/help_2_image03.png", 635.0, 160.0);
             txt(ctx, app, "help_serving_text_3", 505.0, 140.0, 130.0);
             txt(ctx, app, "help_serving_text_4", 505.0, 285.0, 120.0);
-            draw_centered_text(ctx, &app.t("help_serving_text_5"), 400.0, 468.0, &format!("15px {}", FONT_COMIC), "#1a1a1a");
+            // recording: Arial17 black, box (0,450) w100000 flags10;
+            // rich tags (<b>) must not render literally
+            let cap = app
+                .t("help_serving_text_5")
+                .replace("<b>", "")
+                .replace("</b>", "")
+                .replace("<i>", "")
+                .replace("</i>", "");
+            draw_centered_text(ctx, &cap, 400.0, 461.0, &format!("17px {}", FONT_ARIAL), "#000000");
         }
         2 => {
             bmp(ctx, app, "images/helpscreen/headerbg.png", 125.0, 90.0);
@@ -1288,7 +1335,11 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
             }
         }
     }
-    draw_centered_text(ctx, &app.t(&format!("help_paginate_{}", pg + 1)), 400.0, 469.0, &format!("20px {}", FONT_SCRIPT), "#000000");
+    // paginate recording: box (400,457) w100000 h100000 flags18
+    // (center+middle) -> clamped to the window (400..800, 457..600),
+    // center (600, 528.5): the text sits right beside the next arrow
+    // (470,497) 84x66, not between the arrows
+    draw_centered_text(ctx, &app.t(&format!("help_paginate_{}", pg + 1)), 600.0, 533.0, &format!("20px {}", FONT_SCRIPT), "#000000");
     let arrow = |ctx: &CanvasRenderingContext2d, app: &App, x: f64, kind: &str| -> bool {
         let (up, down, over) = if kind == "l" {
             ("buttons/arrowleft_up.png", "buttons/arrowleft_down.png", "buttons/arrowleft_over.png")

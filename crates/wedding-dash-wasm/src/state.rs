@@ -269,12 +269,111 @@ impl App {
         self.save.players.iter_mut().find(|p| p.name == name)
     }
 
-    pub fn load_save(&self) -> SaveData {
+    /// Test mode (?test=1 in the URL): an isolated save
+    /// slot so a tester can unlock everything without touching the
+    /// real progression. Seeded once (all levels done at expert score,
+    /// all upgrades, cheat keys on), then persisted separately.
+    pub fn test_mode(&self) -> bool {
+        self.window
+            .location()
+            .search()
+            .map(|s| s.contains("test=1"))
+            .unwrap_or(false)
+    }
+    fn save_key(&self) -> &'static str {
+        if self.test_mode() {
+            "wedding-dash-test-v1"
+        } else {
+            "wedding-dash-wasm-v1"
+        }
+    }
+    fn test_seed(&self) -> SaveData {
+        let mut completed: std::collections::BTreeMap<String, std::collections::BTreeMap<String, i64>> =
+            Default::default();
+        let mut lifetime: i64 = 0;
+        for l in &self.data.levels {
+            if let Some(level) = l.level {
+                let high = l.settings.f("highScore", 0.0) as i64;
+                lifetime += high;
+                completed
+                    .entry(l.venue.to_string())
+                    .or_default()
+                    .insert(level.to_string(), high);
+            }
+        }
+        let player = Player {
+            name: "Test".to_string(),
+            completed,
+            lifetime_earned: lifetime,
+            spent: 0,
+            upgrades: (1..=32).collect(),
+            seen_intro_comic: true,
+            rules_seen: Vec::new(),
+        };
+        SaveData {
+            current_player: Some("Test".to_string()),
+            players: vec![player],
+            cheatmode: true,
+            ..Default::default()
+        }
+    }
+    /// Export the current save as a portable code (base64url of the
+    /// SaveData JSON) — copy it to another device/browser and use
+    /// "Restaurer l'état" (or ?save=<code> in the URL) to restore.
+    pub fn export_save_code(&self) -> String {
+        let json = serde_json::to_string(&self.save).unwrap_or_default();
+        b64url_encode(json.as_bytes())
+    }
+    /// Import a save code into the REAL save slot; returns true on success.
+    pub fn import_save_code(&self, code: &str) -> bool {
+        let Some(bytes) = b64url_decode(code.trim()) else { return false };
+        let Ok(text) = String::from_utf8(bytes) else { return false };
+        let Ok(data) = serde_json::from_str::<SaveData>(&text) else { return false };
+        if data.players.is_empty() {
+            return false;
+        }
         if let Some(storage) = self.window.local_storage().ok().flatten() {
-            if let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1") {
+            if let Ok(s) = serde_json::to_string(&data) {
+                let _ = storage.set_item("wedding-dash-wasm-v1", &s);
+                return true;
+            }
+        }
+        false
+    }
+    pub fn load_save(&self) -> SaveData {
+        // ?save=<code> import (transfer from another device): decode
+        // into the real slot, strip the parameter, continue with it.
+        if let Ok(search) = self.window.location().search() {
+            for part in search.trim_start_matches('?').split('&') {
+                if let Some(code) = part.strip_prefix("save=") {
+                    if self.import_save_code(code) {
+                        let clean = if self.test_mode() { "?test=1" } else { "" };
+                        let loc = self.window.location();
+                        let _ = loc.set_search(clean);
+                        if let Some(storage) = self.window.local_storage().ok().flatten() {
+                            if let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1") {
+                                if let Ok(d) = serde_json::from_str::<SaveData>(&s) {
+                                    return d;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let key = self.save_key();
+        if let Some(storage) = self.window.local_storage().ok().flatten() {
+            if let Ok(Some(s)) = storage.get_item(key) {
                 if let Ok(d) = serde_json::from_str::<SaveData>(&s) {
                     return d;
                 }
+            }
+            if key == "wedding-dash-test-v1" {
+                let seeded = self.test_seed();
+                if let Ok(s) = serde_json::to_string(&seeded) {
+                    let _ = storage.set_item(key, &s);
+                }
+                return seeded;
             }
         }
         SaveData::default()
@@ -282,7 +381,7 @@ impl App {
     pub fn store_save(&self) {
         if let Some(storage) = self.window.local_storage().ok().flatten() {
             if let Ok(s) = serde_json::to_string(&self.save) {
-                let _ = storage.set_item("wedding-dash-wasm-v1", &s);
+                let _ = storage.set_item(self.save_key(), &s);
             }
         }
     }
@@ -303,4 +402,59 @@ impl App {
     pub fn music(&self, path: &str) {
         self.audio.queue_music(&self.assets, path);
     }
+}
+
+const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+/// base64url encode (no padding)
+pub fn b64url_encode(data: &[u8]) -> String {
+    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
+    for chunk in data.chunks(3) {
+        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
+        out.push(B64[(n >> 18) as usize & 63] as char);
+        out.push(B64[(n >> 12) as usize & 63] as char);
+        if chunk.len() > 1 {
+            out.push(B64[(n >> 6) as usize & 63] as char);
+        }
+        if chunk.len() > 2 {
+            out.push(B64[n as usize & 63] as char);
+        }
+    }
+    out
+}
+
+/// base64url decode (padding optional)
+pub fn b64url_decode(s: &str) -> Option<Vec<u8>> {
+    let mut vals: Vec<u8> = Vec::with_capacity(s.len());
+    for c in s.bytes() {
+        let v = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'-' => 62,
+            b'+' => 62,
+            b'_' => 63,
+            b'/' => 63,
+            b'=' => break,
+            b'\n' | b'\r' | b' ' => continue,
+            _ => return None,
+        };
+        vals.push(v);
+    }
+    let mut out = Vec::with_capacity(vals.len() * 3 / 4);
+    for chunk in vals.chunks(4) {
+        let mut n: u32 = 0;
+        for (i, &v) in chunk.iter().enumerate() {
+            n |= (v as u32) << (18 - 6 * i);
+        }
+        out.push((n >> 16) as u8);
+        if chunk.len() > 2 {
+            out.push((n >> 8) as u8);
+        }
+        if chunk.len() > 3 {
+            out.push(n as u8);
+        }
+    }
+    Some(out)
 }
