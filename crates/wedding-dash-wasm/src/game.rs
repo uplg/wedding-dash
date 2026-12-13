@@ -4891,9 +4891,12 @@ impl Game {
         // no-ops) instead of falling through to the generic serving
         // table click, which grabs the first available (appetizer).
         for (course, (cx, cy)) in slots.iter().rev() {
-            let rx = SERVING.0 + cx - 25.0;
-            let ry = SERVING.1 + cy - 40.0;
-            if pos.0 >= rx && pos.0 < rx + 50.0 && pos.1 >= ry && pos.1 < ry + 40.0 {
+            // expanded by 6px for touch: a near-miss on a plate must
+            // target that plate, never fall through to the generic
+            // serving-table pickup (which grabs an appetizer instead)
+            let rx = SERVING.0 + cx - 25.0 - 6.0;
+            let ry = SERVING.1 + cy - 40.0 - 6.0;
+            if pos.0 >= rx && pos.0 < rx + 62.0 && pos.1 >= ry && pos.1 < ry + 52.0 {
                 return Some((*course, (*cx, *cy)));
             }
         }
