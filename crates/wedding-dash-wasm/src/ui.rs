@@ -193,22 +193,40 @@ pub fn draw_anim_ex(
     let frame_idx = (anim.seq[step] - 1).clamp(0, anim.frames.len() as i64 - 1) as usize;
     let fr = &anim.frames[frame_idx];
     let sheet = anim.sheet.clone().unwrap();
+    // Some frame rects exceed the actual sheet bounds (e.g. headicon
+    // frames are a few px larger than their PNGs). Chrome clips the
+    // source rect, but Safari draws NOTHING for an out-of-bounds
+    // source — clamp the rect to the real image, scaling the dest
+    // (and the reg anchor) by the same factor.
+    let (mut sw, mut sh) = (fr.w as f64, fr.h as f64);
+    let mut clamp_s = 1.0f64;
+    if let Some(img) = app.assets.image(&sheet) {
+        let iw = img.width() as f64;
+        let ih = img.height() as f64;
+        let avail_w = (iw - fr.x as f64).max(0.0);
+        let avail_h = (ih - fr.y as f64).max(0.0);
+        if fr.w > 0 && fr.h > 0 {
+            clamp_s = (avail_w / fr.w as f64).min(avail_h / fr.h as f64).min(1.0).max(0.0);
+            sw *= clamp_s;
+            sh *= clamp_s;
+        }
+    }
     if flip {
         ctx.save();
         ctx.translate(x, y).ok()?;
         ctx.scale(-1.0, 1.0).ok()?;
         draw_image_src(
             ctx, app, &sheet,
-            fr.x as f64, fr.y as f64, fr.w as f64, fr.h as f64,
-            -(fr.w - fr.regx) as f64, -(fr.regy) as f64, fr.w as f64, fr.h as f64,
+            fr.x as f64, fr.y as f64, sw, sh,
+            -(fr.w - fr.regx) as f64 * clamp_s, -(fr.regy) as f64 * clamp_s, sw, sh,
         );
         ctx.restore();
         Some((fr.w as f64, fr.h as f64))
     } else {
         draw_image_src(
             ctx, app, &sheet,
-            fr.x as f64, fr.y as f64, fr.w as f64, fr.h as f64,
-            x - fr.regx as f64, y - fr.regy as f64, fr.w as f64, fr.h as f64,
+            fr.x as f64, fr.y as f64, sw, sh,
+            x - fr.regx as f64 * clamp_s, y - fr.regy as f64 * clamp_s, sw, sh,
         );
         Some((fr.w as f64, fr.h as f64))
     }

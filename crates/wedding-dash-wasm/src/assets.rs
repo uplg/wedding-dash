@@ -385,9 +385,17 @@ impl Assets {
         let file = self.resolve(logical)?;
         {
             let mut req = self.requested.borrow_mut();
-            if !req.insert(file.clone()) {
-                return Some(file);
+            if req.contains(&file) {
+                // Retry a load that already failed (stored None):
+                // without this a transient fetch failure makes the
+                // asset permanently invisible (empty bubbles etc.).
+                let failed = matches!(self.images.borrow().get(&file), Some(None));
+                if !failed {
+                    return Some(file);
+                }
+                self.images.borrow_mut().remove(&file);
             }
+            req.insert(file.clone());
         }
         let window = self.window.clone();
         let images = self.images.clone();
