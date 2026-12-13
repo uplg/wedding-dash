@@ -3769,28 +3769,38 @@ impl Game {
         // FUN_0044a8d0 (waitress gift delivery; the bridezilla reset
         // FUN_00439bb0 at its tail is gated on Quinn (FUN_0042cec0==1),
         // handled in on_task_arrive_quinn — never reset for a waitress)
-        // + FUN_0042c890(w,420,190) idle-home after delivery
-        if !self.servers[si].take(CarryKind::Gift) {
+        // + FUN_0042c890(w,420,190) idle-home after delivery.
+        // The original loops over BOTH hand slots in one arrival: two
+        // carried gifts are deposited together (score popups offset
+        // -30/+30 when both slots hold gifts), no second click needed.
+        let n_gifts = self.servers[si].carrying.iter().filter(|c| **c == Some(CarryKind::Gift)).count();
+        if n_gifts == 0 {
             self.servers[si].queue.clear();
             return;
         }
         self.servers[si].idle_home = (420.0, 190.0);
-        let (count, amount) = self.chain_amount(ITEM_GIFT, self.score_fields.gift);
-        self.add_score("gift", amount, 340.0, 150.0, app);
-        if count >= 2 {
-            self.combo_mood_boost();
-            let txt = app.t_args("giftCombo", &[&count.to_string()]);
-            self.floaters.push(Floater {
-                x: 340.0,
-                y: 132.0,
-                text: txt,
-                born: self.time_ms,
-                color: "#a0206a".into(),
-            });
+        for idx in 0..n_gifts {
+            if !self.servers[si].take(CarryKind::Gift) {
+                break;
+            }
+            let gx = if n_gifts == 2 { if idx == 0 { 310.0 } else { 370.0 } } else { 340.0 };
+            let (count, amount) = self.chain_amount(ITEM_GIFT, self.score_fields.gift);
+            self.add_score("gift", amount, gx, 150.0, app);
+            if count >= 2 {
+                self.combo_mood_boost();
+                let txt = app.t_args("giftCombo", &[&count.to_string()]);
+                self.floaters.push(Floater {
+                    x: gx,
+                    y: 132.0,
+                    text: txt,
+                    born: self.time_ms,
+                    color: "#a0206a".into(),
+                });
+            }
+            app.sfx("audio/sfx/deliver_gift.ogg");
+            self.tut_emit(app, "ITEM_DELIVERED", ITEM_GIFT);
+            self.gift_giver.pop_front();
         }
-        app.sfx("audio/sfx/deliver_gift.ogg");
-        self.tut_emit(app, "ITEM_DELIVERED", ITEM_GIFT);
-        self.gift_giver.pop_front();
     }
 
     fn music_to_dj(&mut self, app: &mut App, si: usize) {
@@ -5586,11 +5596,13 @@ impl Game {
                 draw_image_rect(ctx, app, &chair_img, cx, cy, 35.0, 30.0);
             }
         }
-        // tables + marks (mark child: anchor8 at (w/2, h/2-10), FUN_0043cc00;
-        // the mark is a child added after the table sprite, drawn ON TOP)
+        // tables + marks (mark child of the table sprite, drawn ON TOP;
+        // measured on the original 4.10 capture: the 24x24 mark sits at
+        // table rel (floor(w/2)-12, floor(h/2)+3) — centered in the
+        // garland oval, NOT at the bitmap center)
         for t in &self.tables {
             draw_image_rect(ctx, app, &t.def.table_image, t.def.x, t.def.y, t.w, t.h);
-            draw_image_rect(ctx, app, &t.def.mark_image, t.def.x + t.w / 2.0 - 16.0, t.def.y + t.h / 2.0 - 26.0, 32.0, 32.0);
+            draw_image_rect(ctx, app, &t.def.mark_image, t.def.x + (t.w / 2.0).floor() - 12.0, t.def.y + (t.h / 2.0).floor() + 3.0, 24.0, 24.0);
         }
         // seated guests drawn AFTER tables (guests are game-root children
         // added at creation, after the tables from the ctor): anchor
@@ -5888,19 +5900,43 @@ impl Game {
                 };
                 if let Some(icon) = icon_opt {
                     if g.phase == PHASE_ACTIVE {
-                        let frac = if g.patience_max > 0.0 { (g.patience / g.patience_max).clamp(0.0, 1.0) } else { 1.0 };
-                        let reseat = matches!(g.desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
-                        let balloon = if frac < 1.0 / 3.0 {
-                            if reseat { "images/guestbubble_alert_reseat.png" } else { "images/guestbubble_alert0003.png" }
-                        } else if frac < 2.0 / 3.0 {
-                            if reseat { "images/guestbubble_warning_reseat.png" } else { "images/guestbubble_warning.png" }
-                        } else if reseat {
-                            "images/guestbubble_normal_reseat.png"
+                        // The bubble is only shown once its icon can
+                        // actually be drawn (never an empty white bubble),
+                        // and the icon is centered inside the balloon
+                        // (scaled to fit: tissue/coffee icons are bigger
+                        // than the 42x42 balloon at natural size).
+                        let icon_anim = app.assets.anim(&icon).is_some();
+                        let icon_img = if icon_anim { None } else { app.assets.image(&icon) };
+                        let icon_ready = if icon_anim {
+                            app.assets.anim(&icon).and_then(|a| a.sheet.as_deref().map(|s| app.assets.image(s).is_some())).unwrap_or(false)
                         } else {
-                            "images/guestbubble_normal.png"
+                            icon_img.is_some()
                         };
-                        draw_image(ctx, app, balloon, gx - regx - 10.0, gy - regy - 45.0);
-                        draw_image(ctx, app, &icon, bx, by);
+                        if !icon_ready {
+                            app.assets.request(&icon);
+                        } else {
+                            let frac = if g.patience_max > 0.0 { (g.patience / g.patience_max).clamp(0.0, 1.0) } else { 1.0 };
+                            let reseat = matches!(g.desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
+                            let balloon = if frac < 1.0 / 3.0 {
+                                if reseat { "images/guestbubble_alert_reseat.png" } else { "images/guestbubble_alert0003.png" }
+                            } else if frac < 2.0 / 3.0 {
+                                if reseat { "images/guestbubble_warning_reseat.png" } else { "images/guestbubble_warning.png" }
+                            } else if reseat {
+                                "images/guestbubble_normal_reseat.png"
+                            } else {
+                                "images/guestbubble_normal.png"
+                            };
+                            let (ball_x, ball_y) = (gx - regx - 10.0, gy - regy - 45.0);
+                            draw_image(ctx, app, balloon, ball_x, ball_y);
+                            let (bcx, bcy) = (ball_x + 21.0, ball_y + 21.0);
+                            if icon_anim {
+                                draw_anim(ctx, app, &icon, bcx, bcy, app.time_ms + g.anim_off, false);
+                            } else if let Some(img) = icon_img {
+                                let (iw, ih) = (img.width() as f64, img.height() as f64);
+                                let scale = (36.0 / iw).min(36.0 / ih).min(1.0);
+                                draw_image_rect(ctx, app, &icon, bcx - iw * scale / 2.0, bcy - ih * scale / 2.0, iw * scale, ih * scale);
+                            }
+                        }
                     }
                 }
             } else if g.spawned {
@@ -5918,22 +5954,44 @@ impl Game {
                 } else {
                     "images/guestbubble_normal.png"
                 };
-                draw_image_rect(ctx, app, balloon, bx, by, 42.0, 42.0);
+                // Only show the balloon once its icon can be drawn
+                // (never an empty white bubble); icons are centered.
+                let draw_balloon = |ctx: &CanvasRenderingContext2d, app: &App| {
+                    draw_image_rect(ctx, app, balloon, bx, by, 42.0, 42.0);
+                };
                 if let Some(icon) = &g.match_icon {
-                    if app.assets.anim(icon).is_some() {
-                        draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
+                    if let Some(anim) = app.assets.anim(icon) {
+                        let sheet_ready = anim.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false);
+                        if sheet_ready {
+                            draw_balloon(ctx, app);
+                            draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
+                        } else if let Some(s) = anim.sheet.as_deref() {
+                            app.assets.request(s);
+                        }
                     } else if let Some(img) = app.assets.image(icon) {
                         // static table-mark logos (item_mark*.png) are not anims
+                        draw_balloon(ctx, app);
                         let (iw, ih) = (img.width() as f64, img.height() as f64);
                         draw_image_rect(ctx, app, icon, bx + 21.0 - iw / 2.0, by + 21.0 - ih / 2.0, iw, ih);
+                    } else {
+                        app.assets.request(icon);
                     }
                 } else if let Some(mt) = Some(g.match_type) {
                     if (0..=9).contains(&mt) {
                         if let Some(icon) = app.data.basic.char_img.get(mt as usize).and_then(|v| v.first()) {
-                            draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
+                            if let Some(anim) = app.assets.anim(icon) {
+                                let sheet_ready = anim.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false);
+                                if sheet_ready {
+                                    draw_balloon(ctx, app);
+                                    draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
+                                }
+                            }
                         }
+                    } else if app.assets.image("images/heart.png").is_some() {
+                        draw_balloon(ctx, app);
+                        draw_image_rect(ctx, app, "images/heart.png", bx + 21.0 - 15.0, by + 21.0 - 15.0, 30.0, 30.0);
                     } else {
-                        draw_image_rect(ctx, app, "images/heart.png", bx - 12.0, by - 12.0, 28.0, 26.0);
+                        app.assets.request("images/heart.png");
                     }
                 }
             }
@@ -5954,14 +6012,25 @@ impl Game {
             let age = now - born;
             let rise = (age / 1400.0).min(1.0) * 36.0;
             let alpha = if age < 900.0 { 1.0 } else { (1.0 - (age - 900.0) / 500.0).clamp(0.0, 1.0) };
-            ctx.set_global_alpha(alpha);
             // FX sprite = bubble image at the guest frame TL; icon child
-            // centered inside it (FUN_00435560/435880 child sprites)
+            // centered inside it (FUN_00435560/435880 child sprites).
+            // Never show the head without its icon (no empty bubble).
+            let icon_anim = app.assets.anim(&icon);
+            let icon_ready_anim = icon_anim.map(|a| a.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false)).unwrap_or(false);
+            let icon_img = if icon_anim.is_some() { None } else { app.assets.image(&icon) };
+            if !icon_ready_anim && icon_img.is_none() {
+                if !icon.is_empty() {
+                    app.assets.request(&icon);
+                }
+                ctx.set_global_alpha(1.0);
+                continue;
+            }
+            ctx.set_global_alpha(alpha);
             draw_image_rect(ctx, app, &head, fx, fy - rise, 42.0, 42.0);
             let (icx, icy) = (fx + 21.0, fy + 21.0 - rise);
-            if app.assets.anim(&icon).is_some() {
+            if icon_ready_anim {
                 let _ = draw_anim(ctx, app, &icon, icx, icy, now, false);
-            } else if let Some(img) = app.assets.image(&icon) {
+            } else if let Some(img) = icon_img {
                 let (iw, ih) = (img.width() as f64, img.height() as f64);
                 draw_image_rect(ctx, app, &icon, icx - iw / 2.0, icy - ih / 2.0, iw, ih);
             }
