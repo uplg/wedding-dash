@@ -200,6 +200,11 @@ pub fn start() {
             }
         }
         ui::set_font_metrics(assets.fonts.clone());
+        // eager asset loading like the original: without this, lazily
+        // requested anim sheets make walking characters pop out of
+        // existence until their sheet arrives
+        assets.preload_sheets();
+        assets.preload_all_images();
         let levels_data: crate::data::LevelsFile =
             serde_json::from_str(crate::data::LEVELS_JSON).expect("levels.json");
         let nav_lang = window.navigator().language().unwrap_or_default();

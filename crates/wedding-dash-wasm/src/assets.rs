@@ -408,6 +408,30 @@ impl Assets {
         self.images.borrow().get(&file).cloned().flatten()
     }
 
+    /// Kick off loading every animation sheet, so characters never
+    /// pop in/out invisible while walking (original loads eagerly).
+    pub fn preload_sheets(&self) {
+        let mut paths: Vec<String> = Vec::new();
+        for a in self.anims.values() {
+            if let Some(s) = &a.sheet {
+                paths.push(s.clone());
+            }
+        }
+        for p in paths {
+            self.request(&p);
+        }
+    }
+
+    /// Kick off loading every indexed image (png/jpg).
+    pub fn preload_all_images(&self) {
+        let keys: Vec<String> = self.index.keys().cloned().collect();
+        for k in keys {
+            if k.ends_with(".png") || k.ends_with(".jpg") || k.ends_with(".jpeg") {
+                self.request(&k);
+            }
+        }
+    }
+
     pub fn image_ready(&self, logical: &str) -> bool {
         match self.resolve(logical) {
             Some(f) => self.images.borrow().get(&f).cloned().flatten().is_some(),
