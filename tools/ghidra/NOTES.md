@@ -848,8 +848,9 @@ FUN_00443160(game,dt) in main tick = chef + item tables update?; FUN_004026a0 sp
   Monotype40 black y7, gamemode Monotype30; entername Monotype30
   black y180; credits title black; menu invited #4c1736, welcome/
   copyright black with recording baselines; hiscore back (400,553).
-- Metamap plaque: Lua Bitmap x/y is CENTER anchor — levelinfo_bg
-  225x150 centered at (445,465) (was top-left).
+- Metamap plaque: levelinfo_bg TL at (445,465) 225x150 (texts at
+  (509,522)/(509,542) sit inside it; a center-anchor reading puts
+  the second line below the card — reverted after user screenshot).
 - game_over dialog implemented from recording (dialog frame,
   Monotype24 black centered text, OK (400,375) -> album venue5);
   previously skipped straight to metamap after comic3.

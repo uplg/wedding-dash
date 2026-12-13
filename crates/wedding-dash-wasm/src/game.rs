@@ -446,14 +446,16 @@ impl TableState {
         let cx = self.def.x + 22.0 + idx as f64 * self.spacing();
         (cx, self.def.y - 25.0)
     }
-    /// Seated guest anchor (FUN_00457cb0 drop disasm): X = chair bounds
-    /// center ((x2-x1)/2 + x1, chair 35 wide -> +17); Y = chairBottom +
+    /// Seated guest anchor (FUN_00457cb0 disasm): X = chair bounds
+    /// center ((x2-x1)/2 + x1, chair 35 wide -> +17); Y = boundsY2 +
     /// chairH/2 + 9. Chair bounds are world (FUN_0043b4d0): chair sprite
-    /// anchor BL at rel (22+i*sp, 4) => bottom = def.y+4, h=30 =>
-    /// Y = def.y+4 + 15 + 9 = def.y+28.
+    /// anchor BL at rel (22+i*sp, 4) => bounds (cx, def.y-25, +35, +30),
+    /// Y = (def.y+5) + 15 + 9 = def.y+29.
     pub fn guest_anchor(&self, idx: usize) -> (f64, f64) {
+        // FUN_00457cb0 disasm: pos = (boundsCenterX, boundsY2 + chairH/2 + 9)
+        // bounds y2 = def.y+5, h=30 -> y = def.y+29
         let (cx, _cy) = self.chair_pos(idx);
-        (cx + 17.0, self.def.y + 28.0)
+        (cx + 17.0, self.def.y + 29.0)
     }
     pub fn neighbors(&self, idx: usize) -> Vec<usize> {
         let n = self.def.num_chairs.max(0) as usize;
@@ -823,6 +825,7 @@ pub struct DesireFx {
     pub icon: String,
     pub cross: bool,
     pub born: f64,
+    pub guest: usize,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ParticleKind {
@@ -2564,7 +2567,7 @@ impl Game {
         let gframe = self.char_anim(app, g);
         let (_, _, grx, gry) = crate::ui::anim_frame_size(app, &gframe);
         let (gx, gy) = (g.pos.0 - grx, g.pos.1 - gry);
-        self.desire_fx.push(DesireFx { x: gx, y: gy, head, icon, cross, born: self.time_ms });
+        self.desire_fx.push(DesireFx { x: gx, y: gy, head, icon, cross, born: self.time_ms, guest: gi });
     }
 
     /// FUN_00450580 dispatcher.
@@ -4810,6 +4813,20 @@ impl Game {
             self.close_note_bubble(app);
             return;
         }
+        // tutorial textbox (THintBox 300x200 at its step position):
+        // clicking it dismisses it ("click to continue" steps)
+        if let Some(t) = &self.tut {
+            if let Some((tx, ty, _, _, _)) = t.textbox {
+                let dx = tx.clamp(0.0, 500.0);
+                let dy = ty.clamp(0.0, 400.0);
+                if Self::in_rect(pos, dx, dy, 300.0, 200.0) {
+                    if let Some(t2) = &mut self.tut {
+                        t2.textbox = None;
+                    }
+                    return;
+                }
+            }
+        }
         // hint icon (after 60s idle)
         if self.hint_enabled && self.hint_timer > 59999.0 && Self::in_rect(pos, 117.0, 424.0, 46.0, 92.0) {
             self.show_hint(app);
@@ -5746,9 +5763,15 @@ impl Game {
         } else {
             (0.0, 0.0)
         };
-        // FUN_004387e0 (all-guests-dancing celebration / debug 'd'):
-        // bride/groom sprites hidden, bg_genericdance at (490,520)
-        if self.state == STATE_CELEBRATE || t < self.debug_dance_until {
+        // FUN_004387e0 (all-guests-dancing finale / debug 'd'): bride/
+        // groom sprites hidden, bg_genericdance at (490,520). Fired from
+        // FUN_00446490's tail when the LAST guest is sent to dance —
+        // not at celebrate-state entry (last cake delivery), while the
+        // last guest is still eating.
+        let all_dancing = !self.arcade
+            && !self.guests.is_empty()
+            && self.guests.iter().all(|g| g.phase == PHASE_DONE);
+        if all_dancing || t < self.debug_dance_until {
             draw_anim(ctx, app, "images/character/Brides and Grooms/bg_genericdance", 490.0, 520.0, t, false);
             return;
         }
@@ -5772,6 +5795,11 @@ impl Game {
                 continue;
             }
             if self.dragged == Some(gi) {
+                continue;
+            }
+            // while the activation FX bubble floats up, the persistent
+            // bubble is not drawn (single bubble, as in the original)
+            if self.desire_fx.iter().any(|f| f.guest == gi && self.time_ms - f.born < 1400.0) {
                 continue;
             }
             let (gx, gy) = g.pos;
@@ -5808,12 +5836,16 @@ impl Game {
                 (bx, by)
             };
             if g.table.is_some() {
-                // seated: current desire icon (original bubble sprite +1bc)
+                // seated: stage bubble bg (FUN_00429680 guestbubble_* by
+                // patience stage, same as queue) at frameTL+(-10,-45)
+                // (FUN_00429ec0); desire icon = item_* sprite at the
+                // FUN_0042a7d0 position (bx,by), rel bg = (+4,+8)+type
+                // offsets, natural size (32x23 items center in 42x42)
                 let icon_opt: Option<String> = match g.desire {
                     DESIRE_GIFT => Some("images/food/item_gift.png".into()),
-                    DESIRE_APPETIZER => Some(g.food_images[0].clone()),
-                    DESIRE_DINNER => Some(g.food_images[3].clone()),
-                    DESIRE_CAKE => Some(g.food_images[6].clone()),
+                    DESIRE_APPETIZER => Some(g.food_images[2].clone()),
+                    DESIRE_DINNER => Some(g.food_images[5].clone()),
+                    DESIRE_CAKE => Some(g.food_images[8].clone()),
                     DESIRE_MUSIC => Some("images/food/item_list.png".into()),
                     DESIRE_DRINK => Some("images/food/wineglass_icon.png".into()),
                     DESIRE_RESEAT => Some("images/guestbubble_alert_reseat.png".into()),
@@ -5824,10 +5856,18 @@ impl Game {
                 };
                 if let Some(icon) = icon_opt {
                     if g.phase == PHASE_ACTIVE {
-                        // bg balloon at frameTL+(-10,-45) (FUN_00429ec0);
-                        // desire icon sprite at the FUN_0042a7d0 position
-                        // (bx,by), rel bg = (+4,+8)+type offsets, natural size
-                        draw_image(ctx, app, "images/Guest_ThoughtBalloon.png", gx - regx - 10.0, gy - regy - 45.0);
+                        let frac = if g.patience_max > 0.0 { (g.patience / g.patience_max).clamp(0.0, 1.0) } else { 1.0 };
+                        let reseat = matches!(g.desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
+                        let balloon = if frac < 1.0 / 3.0 {
+                            if reseat { "images/guestbubble_alert_reseat.png" } else { "images/guestbubble_alert0003.png" }
+                        } else if frac < 2.0 / 3.0 {
+                            if reseat { "images/guestbubble_warning_reseat.png" } else { "images/guestbubble_warning.png" }
+                        } else if reseat {
+                            "images/guestbubble_normal_reseat.png"
+                        } else {
+                            "images/guestbubble_normal.png"
+                        };
+                        draw_image(ctx, app, balloon, gx - regx - 10.0, gy - regy - 45.0);
                         draw_image(ctx, app, &icon, bx, by);
                     }
                 }
@@ -6064,16 +6104,19 @@ impl Game {
         draw_dialog_frame(ctx, app, "dialog");
         // pausemenu recording: Monotype48 black at y150 (baseline ~180)
         draw_centered_text(ctx, &app.t("ui.dialog.pause.title"), 400.0, 180.0, &format!("48px {}", FONT_SCRIPT), "#000000");
-        if script_button(ctx, app, (280.0, 210.0, 150.0, 44.0), &app.t("ui.dialog.pause.resume.label"), BtnKind::GoldLong) {
+        // pausemenu recording: buttons at (280,210)/(410,210)/(280,288)/
+        // (410,288)/(280,365)/(410,365) with StandardButtonGraphics
+        // natural size 100x44 (150-wide rects overlapped by 20px)
+        if script_button(ctx, app, (280.0, 210.0, 100.0, 44.0), &app.t("ui.dialog.pause.resume.label"), BtnKind::GoldLong) {
             self.toggle_pause(app);
         }
-        if script_button(ctx, app, (410.0, 210.0, 150.0, 44.0), &app.t("ui.dialog.options.label"), BtnKind::GoldLong) {
+        if script_button(ctx, app, (410.0, 210.0, 100.0, 44.0), &app.t("ui.dialog.options.label"), BtnKind::GoldLong) {
             app.options_open = true;
         }
-        if script_button(ctx, app, (280.0, 288.0, 150.0, 44.0), &app.t("ui.dialog.help.title"), BtnKind::GoldLong) {
+        if script_button(ctx, app, (280.0, 288.0, 100.0, 44.0), &app.t("ui.dialog.help.title"), BtnKind::GoldLong) {
             self.overlay = Some(Overlay::Help { page: 0 });
         }
-        if script_button(ctx, app, (410.0, 288.0, 150.0, 44.0), &app.t("ui.dialog.restartlevel.title"), BtnKind::GoldLong) {
+        if script_button(ctx, app, (410.0, 288.0, 100.0, 44.0), &app.t("ui.dialog.restartlevel.title"), BtnKind::GoldLong) {
             // slot9 restartlevel: pop and reload game script -> LevelIntro
             // (career) / reload arcade level (arcade)
             let (v, l) = (self.venue, self.level.unwrap_or(1));
@@ -6084,7 +6127,7 @@ impl Game {
             }
             return;
         }
-        if script_button(ctx, app, (280.0, 365.0, 150.0, 44.0), &app.t("common.metamap.label"), BtnKind::GoldLong) {
+        if script_button(ctx, app, (280.0, 365.0, 100.0, 44.0), &app.t("common.metamap.label"), BtnKind::GoldLong) {
             app.sfx("audio/sfx/meta_map_click.ogg");
             let venue = self.venue;
             if self.arcade {
@@ -6096,7 +6139,7 @@ impl Game {
             }
             return;
         }
-        if script_button(ctx, app, (410.0, 365.0, 150.0, 44.0), &app.t("common.quit.label"), BtnKind::GoldLong) {
+        if script_button(ctx, app, (410.0, 365.0, 100.0, 44.0), &app.t("common.quit.label"), BtnKind::GoldLong) {
             if self.arcade {
                 self.arcade_record(app);
                 app.screen = Screen::ArcadeSelect { selected: self.venue };

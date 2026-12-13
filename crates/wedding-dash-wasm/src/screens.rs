@@ -122,8 +122,11 @@ pub fn draw_main_menu(app: &mut App) {
 /// Yes (255,315), No (430,315), generic 100x44 buttons).
 fn draw_yesno_quit(app: &mut App, ctx: &CanvasRenderingContext2d) {
     draw_dialog_frame(ctx, app, "dialog");
-    draw_centered_text(ctx, &app.t("ui.dialog.quit.title"), 400.0, 205.0, &format!("28px {}", FONT_SCRIPT), BURGUNDY);
-    rich_text(ctx, &app.t("ui.dialog.quit.confirm"), 170.0, 245.0, 460.0, FONT_COMIC, 19.0, "#1a1a1a", false);
+    // yesno recording: title (12,175) Monotype30 black flags18,
+    // body (12,240) Monotype24 black flags18 — centered in the
+    // clamped window box (centers x=406, y=200/265)
+    draw_centered_text(ctx, &app.t("ui.dialog.quit.title"), 406.0, 209.0, &format!("30px {}", FONT_SCRIPT), "#000000");
+    draw_centered_text(ctx, &app.t("ui.dialog.quit.confirm"), 406.0, 272.0, &format!("24px {}", FONT_SCRIPT), "#000000");
     if script_button(ctx, app, (255.0, 315.0, 100.0, 44.0), &app.t("yes"), BtnKind::GoldLong) {
         app.quit_confirm = false;
         app.screen = Screen::Goodbye;
@@ -561,21 +564,26 @@ pub fn draw_metamap(app: &mut App) {
     // Level-info plaque (original album.lua: levelinfo_bg at (445,465) scale
     // 0.75, "current_level" Text at (509,522) and "best_score" Text at
     // (509,542), 18px Monotype Corsiva, Play button at (616,532)).
-    // Lua Bitmap x/y is the CENTER anchor (album recording scale 0.75
-    // of 300x200): top-left = (445-112.5, 465-75)
-    draw_image_rect(&ctx, app, "backgrounds/levelinfo_bg.png", 332.5, 390.0, 225.0, 150.0);
-    let lvl_txt = format!("{} {}.{}", app.t("current_level").trim_end(), venue, selected);
-    draw_text_left(&ctx, FONT_SCRIPT, 18.0, "#4c1736", 509.0, 533.0, &lvl_txt);
+    // album recording: level_info_background at (445,465) scale 0.75 of
+    // 300x200, texts at (509,522)/(509,542) INSIDE it -> top-left anchor
+    // (center-anchor would put the second text line below the card)
+    draw_image_rect(&ctx, app, "backgrounds/levelinfo_bg.png", 445.0, 465.0, 225.0, 150.0);
+    // album texts flags=9 = kHAlignLeft+kVAlignTop: TL at (509,522)/
+    // (509,542), Monotype18 BlackColor, inside the TL plaque
+    // album update formats (FUN_00468fd0): "%s: %d %s: %d" =
+    // "{current_level}: {level} {current_venue}: {venue}", best "%s: %d"
+    let lvl_txt = format!("{}: {} {}: {}", app.t("current_level"), selected, app.t("current_venue"), venue);
+    draw_text_left(&ctx, FONT_SCRIPT, 18.0, "#000000", 509.0, 533.0, &lvl_txt);
     if let Some(best) = app.player().and_then(|p| p.best(venue, selected)) {
-        let best_txt = format!("{} ${}", app.t("best_score").trim_end(), best);
-        draw_text_left(&ctx, FONT_SCRIPT, 18.0, "#4c1736", 509.0, 553.0, &best_txt);
+        let best_txt = format!("{}: {}", app.t("best_score"), best);
+        draw_text_left(&ctx, FONT_SCRIPT, 18.0, "#000000", 509.0, 553.0, &best_txt);
     }
     let unlocked = app
         .player()
         .map(|p| p.level_unlocked(venue, selected))
         .unwrap_or(selected == 1);
     if unlocked
-        && button(&ctx, app, (616.0, 532.0, 158.0, 51.0), &app.t("common.play.label"), BtnKind::PurpleLong, 32.0, FONT_SCRIPT, "#4c1736")
+        && button(&ctx, app, (616.0, 532.0, 158.0, 51.0), &app.t("common.play.label"), BtnKind::PurpleLong, 36.0, FONT_SCRIPT, "#4c1736")
     {
         app.screen = Screen::LevelIntro { venue, level: selected, planning: false, choices: [None; 3], revealed: false, tip: venue == 1 && selected == 1 };
         return;
@@ -965,10 +973,11 @@ pub fn draw_loading(app: &mut App) {
     let ctx = app.ctx.clone();
     draw_image_rect(&ctx, app, "images/MetaMap/metamap_bg.jpg", 0.0, 0.0, 800.0, 600.0);
     draw_image_rect(&ctx, app, "backgrounds/longdialog.png", 0.0, 0.0, 800.0, 600.0);
-    // Quinn anim sprite setPos(400.0, 350.0) (float consts @0x5354ac/b0),
-    // frame 91x223 reg (42,219): draw_anim takes the reg point
-    let (_, _, qrx, qry) = crate::ui::anim_frame_size(app, "images/loading/loadscreen_quinn");
-    draw_anim(&ctx, app, "images/loading/loadscreen_quinn", 400.0 + qrx, 350.0 + qry, app.time_ms, false);
+    // Quinn anim sprite setPos(400.0, 350.0, -1) (float consts
+    // @0x5354ac/b0): anim-sprite pos IS the frame registration point
+    // (ctor FUN_0043cd60 +0x90=0), so draw_anim takes (400,350) directly
+    // (frame TL = 400-42, 350-219 = (358,131), upper-middle of frame)
+    draw_anim(&ctx, app, "images/loading/loadscreen_quinn", 400.0, 350.0, app.time_ms, false);
     // "loading" text sprite box (305,415) 200x50 align5 Monotype36
     // (float consts @0x53549c/a0 = 305.0/415.0)
     rich_text_box(&ctx, &app.t("loading"), 305.0, 415.0, 200.0, 50.0, FONT_SCRIPT, 36.0, "#1a1a1a", true, true);
