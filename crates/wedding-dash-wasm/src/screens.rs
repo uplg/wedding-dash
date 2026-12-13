@@ -868,11 +868,8 @@ pub fn draw_level_intro(app: &mut App) {
         Lang::Fr => ["Entrée", "Plat", "Gâteau", "Fleurs", "Lune de miel", "Couleur"],
         Lang::En => ["Appetizer", "Meal", "Cake", "Flowers", "Honeymoon", "Color"],
     };
-    // planning_end_note card (TSelectionDialog +0x17d, centered
-    // (400,300) 304x288): shown once choices are revealed
-    if revealed {
-        draw_image_rect(&ctx, app, "images/Wedding Panning/planning_end_note.png", 248.0, 156.0, 304.0, 288.0);
-    }
+    // (planning_end_note card is created centered by the original but
+    // never shown at reveal — the reveal panel is at the bottom)
     // Option buttons (Lua): x = 127 + ci*200, y = 111 + oi*134 (160x104 cells)
     let col_cx = [207.0, 407.0, 607.0];
     for (ci, cat) in sel.categories.iter().enumerate() {
@@ -883,7 +880,16 @@ pub fn draw_level_intro(app: &mut App) {
             let x = cx - 80.0;
             let chosen = choices[ci] == Some(oi);
             let hovered = app.release.map(|p| in_rect(p, x, oy, 160.0, 104.0)).unwrap_or(false);
-            if chosen || hovered {
+            if revealed {
+                // original reveal: chosen option framed green (correct)
+                // or red (wrong), inset stroke (captured diff bands)
+                if chosen {
+                    ctx.set_stroke_style_str(if opt.correct { "#2a9b01" } else { "#c01818" });
+                    ctx.set_line_width(8.0);
+                    ctx.stroke_rect(x + 8.0, oy + 8.0, 160.0 - 16.0, 104.0 - 16.0);
+                    ctx.set_line_width(1.0);
+                }
+            } else if chosen || hovered {
                 ctx.set_stroke_style_str(if chosen { "#c01818" } else { "#e8b64a" });
                 ctx.set_line_width(if chosen { 4.0 } else { 2.5 });
                 ctx.stroke_rect(x, oy, 160.0, 104.0);
@@ -893,9 +899,6 @@ pub fn draw_level_intro(app: &mut App) {
             // option name under the icon (original strings key per option)
             let opt_name = app.t(&opt.key);
             rich_text(&ctx, &opt_name, x + 6.0, oy + 84.0, 148.0, FONT_COMIC, 12.5, "#3a2a12", true);
-            if revealed && opt.correct {
-                draw_image_rect(&ctx, app, "images/Wedding Panning/points_heart.png", x + 122.0, oy + 6.0, 32.0, 32.0);
-            }
             if !revealed && app.release.map(|p| in_rect(p, x, oy, 160.0, 104.0)).unwrap_or(false) {
                 choices[ci] = Some(oi);
                 if opt.correct {
@@ -955,9 +958,11 @@ pub fn draw_level_intro(app: &mut App) {
         } else {
             "planning_result_bad"
         };
-        rich_text(&ctx, &app.t(result_key), 40.0, 512.0, 360.0, FONT_COMIC, 14.0, BURGUNDY, true);
+        // original reveal panel at (282,504)-(631,580): result text at
+        // left inside it (glyphs x324..460, y527..551), points below center
+        rich_text(&ctx, &app.t(result_key), 315.0, 538.0, 185.0, FONT_COMIC, 14.0, BURGUNDY, false);
         let msg = crate::screens::strip_tags(&app.t_args("gotPlanningPoints", &[&(100 * correct).to_string()]));
-        draw_centered_text(&ctx, &msg, 220.0, 582.0, &format!("700 19px {}", FONT_COMIC), BURGUNDY);
+        draw_centered_text(&ctx, &msg, 456.0, 572.0, &format!("700 19px {}", FONT_COMIC), BURGUNDY);
     }
     if let Screen::LevelIntro { planning: p, choices: ch, revealed: r, tip: t, .. } = &mut app.screen {
         *p = planning;

@@ -4655,7 +4655,10 @@ impl Game {
         self.active_server.min(self.servers.len().saturating_sub(1))
     }
 
-    fn guest_at_point(&self, pos: (f64, f64)) -> Option<usize> {
+    fn guest_at_point(&self, app: &App, pos: (f64, f64)) -> Option<usize> {
+        // sprite-accurate hit (original slot11 hit = current frame bounds):
+        // the old generous 88x124 box hijacked clicks meant for the
+        // couple table / stations behind seated guests
         let mut best: Option<(usize, f64)> = None;
         for g in &self.guests {
             if !g.visible && g.phase != PHASE_BETWEEN {
@@ -4667,10 +4670,16 @@ impl Game {
             if g.phase == PHASE_DONE {
                 continue;
             }
-            let (w, h) = (88.0, 124.0);
-            let dx = pos.0 - g.pos.0;
-            let dy = pos.1 - g.pos.1;
-            if dx.abs() <= w / 2.0 && dy >= -h && dy <= 14.0 {
+            let anim = self.char_anim(app, g);
+            if anim.is_empty() {
+                continue;
+            }
+            let (w, h, regx, regy) = Self::frame_dims_at(app, &anim, app.time_ms, 0.0);
+            let x1 = g.pos.0 - regx;
+            let y1 = g.pos.1 - regy;
+            if pos.0 >= x1 && pos.0 <= x1 + w && pos.1 >= y1 && pos.1 <= y1 + h {
+                let dx = pos.0 - (x1 + w / 2.0);
+                let dy = pos.1 - (y1 + h / 2.0);
                 let d = dx * dx + dy * dy;
                 if best.map(|(_, bd)| d < bd).unwrap_or(true) {
                     best = Some((g.id, d));
@@ -4779,11 +4788,19 @@ impl Game {
     }
 
     fn plate_at(&self, pos: (f64, f64)) -> Option<(usize, (f64, f64))> {
+        // slot rects overlap by 10px; the original hit-tests sprites
+        // topmost-first (last created = cake slots on top), so check
+        // in reverse creation order or boundary clicks pick the
+        // previous course's plate
+        let slots = Self::slot_centers(self.chef_table_tier);
         let mut per_course = [0i32; 3];
-        for (course, (cx, cy)) in Self::slot_centers(self.chef_table_tier) {
-            let slot = per_course[*course];
+        let mut slot_idx = vec![0i32; slots.len()];
+        for (i, (course, _)) in slots.iter().enumerate() {
+            slot_idx[i] = per_course[*course];
             per_course[*course] += 1;
-            if slot >= self.chef_ready[*course] {
+        }
+        for (i, (course, (cx, cy))) in slots.iter().enumerate().rev() {
+            if slot_idx[i] >= self.chef_ready[*course] {
                 continue;
             }
             let rx = SERVING.0 + cx - 25.0;
@@ -4837,7 +4854,7 @@ impl Game {
             return;
         }
         // guests
-        if let Some(gi) = self.guest_at_point(pos) {
+        if let Some(gi) = self.guest_at_point(app, pos) {
             if self.guest_click(app, gi) {
                 self.hint_timer = 0.0;
                 return;
@@ -5172,7 +5189,7 @@ impl Game {
             }
         } else {
             self.hovered_chair = None;
-            let hover = self.guest_at_point(pos).filter(|&gi| {
+            let hover = self.guest_at_point(app, pos).filter(|&gi| {
                 let g = &self.guests[gi];
                 g.anim_seated_range() || g.desire == DESIRE_SIT
             });
