@@ -98,6 +98,32 @@ pub fn draw_main_menu(app: &mut App) {
         // quit -> DisplayDialog yesno.lua (ui.dialog.quit.title/confirm)
         app.quit_confirm = true;
     }
+    // port additions (kept out of the original Options layout):
+    // language toggle + save transfer between devices
+    let other_lang = match app.i18n.lang {
+        crate::state::Lang::En => "Français",
+        crate::state::Lang::Fr => "English",
+    };
+    if button(&ctx, app, (70.0, 469.0, 130.0, 44.0), other_lang, BtnKind::GoldLong, 20.0, FONT_SCRIPT, BURGUNDY) {
+        let next = match app.i18n.lang {
+            crate::state::Lang::En => crate::state::Lang::Fr,
+            crate::state::Lang::Fr => crate::state::Lang::En,
+        };
+        app.apply_lang(next);
+    }
+    if button(&ctx, app, (212.0, 469.0, 190.0, 44.0), &app.t("savestate"), BtnKind::GoldLong, 20.0, FONT_SCRIPT, BURGUNDY) {
+        let code = app.export_save_code();
+        let _ = app.window.prompt_with_message_and_default(&app.t("savestate_code"), &code);
+    }
+    if button(&ctx, app, (414.0, 469.0, 190.0, 44.0), &app.t("restorestate"), BtnKind::GoldLong, 20.0, FONT_SCRIPT, BURGUNDY) {
+        if let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "") {
+            if app.import_save_code(&code) {
+                let loc = app.window.location();
+                let _ = loc.set_search("");
+                let _ = loc.reload();
+            }
+        }
+    }
     if let Some(p) = app.player() {
         let welcome = app.t_args("ui.dialog.highscores.global.welcome.label", &[&p.name.clone()]);
         draw_text_left(&ctx, FONT_SCRIPT, 20.0, "#000000", 505.0, 527.0, &welcome);

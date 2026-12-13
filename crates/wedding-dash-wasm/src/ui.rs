@@ -272,7 +272,7 @@ pub fn draw_button_disabled(
     ctx.set_fill_style_str("rgba(24,16,16,0.5)");
     ctx.fill_rect(x, y, w, h);
     let vbonus = match kind {
-        BtnKind::PurpleLong | BtnKind::PurpleSmall => 24.0 * 0.06,
+        BtnKind::PurpleLong | BtnKind::PurpleSmall => 24.0 * 0.0,
         _ => 0.0,
     };
     let tw = mvec_width(FONT_SCRIPT, 24.0, label).unwrap_or(0.0);
@@ -322,10 +322,10 @@ pub fn button(
     }
     let dy = if pressed { 1.0 } else { 0.0 };
     // purple art buttons: original captures (main menu + hiscore view)
-    // put the label ink ~0..+3px below pill center at the generic
-    // baseline; a small +0.06*size matches the original rendering
+    // put the label ink essentially at pill center with the generic
+    // baseline (delta 0..+3px) — no special offset
     let vbonus = match kind {
-        BtnKind::PurpleLong | BtnKind::PurpleSmall => fs * 0.06,
+        BtnKind::PurpleLong | BtnKind::PurpleSmall => fs * 0.0,
         _ => 0.0,
     };
     let tw2 = mvec_width(font_family, fs, label).unwrap_or(tw * fs / font_size);
@@ -1180,32 +1180,8 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
         app.options_open = false;
         app.screen = Screen::Credits { scroll: 0.0 };
     }
-    // language toggle (port addition: original picks strings by locale)
-    let other = match app.i18n.lang {
-        crate::state::Lang::En => "Français",
-        crate::state::Lang::Fr => "English",
-    };
-    if script_button(ctx, app, (335.0, 430.0, 130.0, 44.0), other, BtnKind::GoldLong) {
-        let next = match app.i18n.lang {
-            crate::state::Lang::En => crate::state::Lang::Fr,
-            crate::state::Lang::Fr => crate::state::Lang::En,
-        };
-        app.apply_lang(next);
-    }
-    // Sauvegarder / Restaurer l'état (save transfer between devices)
-    if script_button(ctx, app, (200.0, 490.0, 190.0, 44.0), &app.t("savestate"), BtnKind::GoldLong) {
-        let code = app.export_save_code();
-        let _ = app.window.prompt_with_message_and_default(&app.t("savestate_code"), &code);
-    }
-    if script_button(ctx, app, (410.0, 490.0, 190.0, 44.0), &app.t("restorestate"), BtnKind::GoldLong) {
-        if let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "") {
-            if app.import_save_code(&code) {
-                let loc = app.window.location();
-                let _ = loc.set_search("");
-                let _ = loc.reload();
-            }
-        }
-    }
+    // port additions (language toggle, save/restore) live in the main
+    // menu instead: the original options layout ends at the OK/Credits row
     close
 }
 
