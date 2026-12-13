@@ -238,6 +238,7 @@ pub fn start() {
             hiscore_arcade: false,
             xsell_open: false,
             started: false,
+            planning_reveal_at: -1.0,
             credits_text: None,
         };
         let save = app.load_save();

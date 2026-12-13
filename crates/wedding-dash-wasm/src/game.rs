@@ -773,6 +773,7 @@ pub struct Game {
     pub particles: Vec<Particle>,
     pub desire_fx: Vec<DesireFx>,
     pub floaters: Vec<Floater>,
+    pub checkmarks: Vec<(f64, f64, f64)>, // (x, y, born) FUN_0043cfd0 FX
     pub started: bool,
     // GuestBook (game +0xaa0, FUN_00431ab0/FUN_00432010): icons + "Welcome!"
     // text are visible from level start; the first delivery calls
@@ -1335,6 +1336,7 @@ impl Game {
             particles: Vec::new(),
             desire_fx: Vec::new(),
             floaters: Vec::new(),
+            checkmarks: Vec::new(),
             started: false,
             gb_icons_visible: true,
             gb_welcome_visible: true,
@@ -1399,6 +1401,12 @@ impl Game {
 
     /// FUN_004143a0 = FUN_00437810 (scoreboard) + FUN_0043abb0 (happiness).
     pub fn add_score(&mut self, category: &str, points: i64, x: f64, y: f64, app: &mut App) {
+        self.add_score_labeled(category, points, x, y, app, None);
+    }
+
+    /// Score floater with category label line ("Entrée" over "+20"),
+    /// per FUN_00443560 effect 2 (label string + points).
+    pub fn add_score_labeled(&mut self, category: &str, points: i64, x: f64, y: f64, app: &mut App, label: Option<&str>) {
         if points == 0 {
             return;
         }
@@ -1408,7 +1416,11 @@ impl Game {
         // value lerps toward it in FUN_00436d50 (called from mood tick)
         self.happiness_target = (self.happiness_target + points as f64).clamp(0.0, self.happiness_max);
         let col = if points >= 0 { "#0a6a0a" } else { "#a02020" };
-        let label = if points >= 0 { format!("+{}", points) } else { format!("{}", points) };
+        let pts = if points >= 0 { format!("+{}", points) } else { format!("{}", points) };
+        let label = match label {
+            Some(key) => format!("{}\n{}", crate::screens::strip_tags(&app.t(key)).trim(), pts),
+            None => pts,
+        };
         self.floaters.push(Floater {
             x,
             y,
@@ -2864,6 +2876,33 @@ impl Game {
 }
 
 impl Game {
+    /// FUN_0043cfd0(dest, count±1): the destination sprite's red
+    /// checkmark anim plays whenever a task is enqueued to / completes
+    /// at it. Spawn the checkmark FX at the destination's bottom-right.
+    fn spawn_checkmark(&mut self, dest: &TaskDest) {
+        let (x, y) = match dest {
+            TaskDest::Guest(gi) => {
+                let p = self.guests[*gi].pos;
+                (p.0 + 20.0, p.1 + 2.0)
+            }
+            TaskDest::Station(kind) => match kind {
+                StationKind::ChefTable => (800.0, 230.0),
+                StationKind::DrinkTable => (92.0, 528.0),
+                StationKind::ChampagneTable => (94.0, 507.0),
+                StationKind::WineTable => (800.0, 340.0),
+                StationKind::CoupleTable => (443.0, 181.0),
+                StationKind::MusicTable => (815.0, 604.0),
+                StationKind::DishBin => (788.0, 435.0),
+            },
+            TaskDest::Plate(_, (cx, cy)) => (SERVING.0 + cx + 25.0, SERVING.1 + cy),
+            TaskDest::Alert(uid) => {
+                let p = self.alerts.iter().find(|a| a.uid == *uid).map(|a| a.pos).unwrap_or((400.0, 300.0));
+                (p.0 + 90.0, p.1 + 90.0)
+            }
+        };
+        self.checkmarks.push((x, y, self.time_ms));
+    }
+
     // --- server task enqueue (FUN_00430820 guest / FUN_00430950 station) ---
     pub fn enqueue_guest_task(&mut self, si: usize, gi: usize) -> bool {
         // FUN_00430820: guards mirror the original (type/pause/dedup/maxqueue)
@@ -2885,6 +2924,7 @@ impl Game {
             return false;
         }
         self.servers[si].queue.push_back(TaskDest::Guest(gi));
+        self.spawn_checkmark(&TaskDest::Guest(gi));
         true
     }
     pub fn enqueue_guest_task_quinn(&mut self, gi: usize) -> bool {
@@ -2904,6 +2944,7 @@ impl Game {
             return false;
         }
         self.quinn.queue.push_back(TaskDest::Guest(gi));
+        self.spawn_checkmark(&TaskDest::Guest(gi));
         true
     }
     pub fn enqueue_station_task(&mut self, si: usize, dest: TaskDest) -> bool {
@@ -2935,6 +2976,7 @@ impl Game {
             return false;
         }
         self.servers[si].queue.push_back(dest);
+        self.spawn_checkmark(&dest);
         true
     }
     pub fn enqueue_alert_task_quinn(&mut self, uid: i32) -> bool {
@@ -2946,6 +2988,7 @@ impl Game {
             return false;
         }
         self.quinn.queue.push_back(TaskDest::Alert(uid));
+        self.spawn_checkmark(&TaskDest::Alert(uid));
         true
     }
     /// FUN_0044b360 alert click: FUN_00430950(*(game+0xb70)=Quinn, item).
@@ -2973,6 +3016,7 @@ impl Game {
             return false;
         }
         self.quinn.queue.push_back(dest);
+        self.spawn_checkmark(&dest);
         true
     }
     /// FUN_0042d5c0: Quinn plays happy anim 19 once (goal celebrations,
@@ -3525,6 +3569,7 @@ impl Game {
     }
 
     fn on_task_arrive_quinn(&mut self, app: &mut App, dest: TaskDest) {
+        self.spawn_checkmark(&dest);
         match dest {
             TaskDest::Guest(gi) => self.quinn_deliver_guest(app, gi),
             TaskDest::Alert(uid) => self.fix_alert(app, uid, None),
@@ -3544,6 +3589,7 @@ impl Game {
     }
 
     fn on_task_arrive(&mut self, app: &mut App, si: usize, dest: TaskDest) {
+        self.spawn_checkmark(&dest);
         match dest {
             TaskDest::Guest(gi) => {
                 self.deliver_to_guest(app, si, gi);
@@ -3645,10 +3691,10 @@ impl Game {
                 // drink: chain count still advances (breaks other chains)
                 // but amount never multiplies (FUN_00446a40 itemType==7)
                 let _ = self.chain_amount(it, base);
-                self.add_score(category, base, gx, gy, app);
+                self.add_score_labeled(category, base, gx, gy, app, Some(score_key));
             } else {
                 let (count, amount) = self.chain_amount(it, base);
-                self.add_score(category, amount, gx, gy, app);
+                self.add_score_labeled(category, amount, gx, gy, app, Some(score_key));
                 if count >= 2 {
                     self.combo_mood_boost();
                     let txt = app.t_args(combo_key, &[&count.to_string()]);
@@ -3813,7 +3859,7 @@ impl Game {
             }
             let gx = if n_gifts == 2 { if idx == 0 { 310.0 } else { 370.0 } } else { 340.0 };
             let (count, amount) = self.chain_amount(ITEM_GIFT, self.score_fields.gift);
-            self.add_score("gift", amount, gx, 150.0, app);
+            self.add_score_labeled("gift", amount, gx, 150.0, app, Some("scoreGift"));
             if count >= 2 {
                 self.combo_mood_boost();
                 let txt = app.t_args("giftCombo", &[&count.to_string()]);
@@ -3838,7 +3884,7 @@ impl Game {
             return;
         }
         let amt = self.score_fields.music;
-        self.add_score("song", amt, 745.0, 490.0, app);
+        self.add_score_labeled("song", amt, 745.0, 490.0, app, Some("scoreRequest"));
         app.sfx("audio/sfx/special_request.ogg");
         self.particles_burst(ParticleKind::Note, 745.0, 500.0, 4, app);
         self.tut_emit(app, "ITEM_DELIVERED", ITEM_MUSIC);
@@ -3905,7 +3951,7 @@ impl Game {
         self.guests[gi].anim = 6;
         self.guest_patience_bonus(gi);
         let nd = self.guest_advance_desire(gi);
-        self.add_score("disaster", 200, gx, gy, app);
+        self.add_score_labeled("disaster", 200, gx, gy, app, Some("scoreFix"));
         self.guests[gi].flag268 = true;
         self.desire_activated(app, nd, gi);
     }
@@ -3919,7 +3965,7 @@ impl Game {
                 // FUN_00448090 + FUN_00401c90
                 self.alerts.remove(idx);
 
-                self.add_score("disaster", 200, pos.0, pos.1 - 30.0, app);
+                self.add_score_labeled("disaster", 200, pos.0, pos.1 - 30.0, app, Some("scoreFix"));
                 app.sfx("audio/sfx/bonus_points.ogg");
                 self.tut_emit(app, "QUINN_EVENT_SOLVED", 3);
             }
@@ -3927,7 +3973,7 @@ impl Game {
                 // FUN_00447fa0
                 self.alerts.remove(idx);
 
-                self.add_score("disaster", 200, pos.0, pos.1 - 30.0, app);
+                self.add_score_labeled("disaster", 200, pos.0, pos.1 - 30.0, app, Some("scoreFix"));
                 app.sfx("audio/sfx/bonus_points.ogg");
                 self.tut_emit(app, "QUINN_EVENT_SOLVED", 2);
             }
@@ -3938,7 +3984,7 @@ impl Game {
                 for a in self.alerts.iter_mut() {
                     a.active = a.active;
                 }
-                self.add_score("disaster", 200, pos.0, pos.1 - 30.0, app);
+                self.add_score_labeled("disaster", 200, pos.0, pos.1 - 30.0, app, Some("scoreFix"));
                 app.sfx("audio/sfx/bonus_points.ogg");
                 self.tut_emit(app, "QUINN_EVENT_SOLVED", 4);
                 // dancers resume dance anim (3)
@@ -3952,7 +3998,7 @@ impl Game {
                 // FUN_00415560: +200 scoreFix at alert pos, remove
                 self.alerts.remove(idx);
 
-                self.add_score("disaster", 200, pos.0, pos.1 - 30.0, app);
+                self.add_score_labeled("disaster", 200, pos.0, pos.1 - 30.0, app, Some("scoreFix"));
                 app.sfx("audio/sfx/bonus_points.ogg");
             }
             _ => {
@@ -3968,7 +4014,7 @@ impl Game {
         let base = self.score_fields.seating;
         let (gx, gy) = (self.guests[gi].pos.0, self.guests[gi].pos.1 - 84.0);
         if self.seating_chain < 2 {
-            self.add_score("seating", base, gx, gy, app);
+            self.add_score_labeled("seating", base, gx, gy, app, Some("scoreSeating"));
         } else {
             self.seating_combo(app, base, gi);
         }
@@ -4068,7 +4114,7 @@ impl Game {
             } else {
                 self.seating_chain += 1;
                 if self.seating_chain < 2 {
-                    self.add_score("seating", self.score_fields.seating, gx, gy, app);
+                    self.add_score_labeled("seating", self.score_fields.seating, gx, gy, app, Some("scoreSeating"));
                 } else {
                     self.seating_combo(app, self.score_fields.seating, gi);
                 }
@@ -4194,7 +4240,7 @@ impl Game {
                 let amt = self.score_fields.seating * eval as i64;
                 self.seating_chain += eval;
                 if self.seating_chain == 1 {
-                    self.add_score("seating", amt, gx, gy, app);
+                    self.add_score_labeled("seating", amt, gx, gy, app, Some("scoreSeating"));
                 } else if self.seating_chain > 1 {
                     self.seating_combo(app, amt, n);
                 }
@@ -4234,7 +4280,7 @@ impl Game {
             self.guest_pop(gi);
             if correct {
                 let (gx, gy) = (self.guests[gi].pos.0, self.guests[gi].pos.1 - 84.0);
-                self.add_score("reseat", self.score_fields.reseat, gx, gy, app);
+                self.add_score_labeled("reseat", self.score_fields.reseat, gx, gy, app, Some("scoreReseat"));
                 self.guest_patience_bonus(gi);
                 self.tut_emit(app, "IS_RESEATED_CORRECTLY", 0);
             } else {
@@ -4265,7 +4311,7 @@ impl Game {
                 ),
                 _ => (400.0, 200.0),
             };
-            self.add_score("match", 200, bx, by - 84.0, app);
+            self.add_score_labeled("match", 200, bx, by - 84.0, app, Some("scoreMatch"));
             self.particles_burst(ParticleKind::Heart, bx, by - 70.0, 10, app);
             for m in [self.bride, self.groom].into_iter().flatten() {
                 self.guest_patience_bonus(m);
@@ -5478,11 +5524,10 @@ impl Game {
             Some(Overlay::Pause) => self.draw_pause(app, &ctx),
             Some(Overlay::Shop { from_pause }) => {
                 let venue = self.venue;
-                if let Some(id) = draw_shop(&ctx, app, venue, true) {
-                    buy_upgrade(app, id);
-                }
+                // One click buys and closes the shop (original flow)
+                let bought = draw_shop(&ctx, app, venue, true).map(|id| buy_upgrade(app, id)).unwrap_or(false);
                 // upgrade1.lua chooseok button at (800,600) BR anchor
-                if script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
+                if bought || script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
                     self.overlay = if from_pause { Some(Overlay::Pause) } else { None };
                 }
             }
@@ -5921,11 +5966,8 @@ impl Game {
             if self.dragged == Some(gi) {
                 continue;
             }
-            // while the activation FX bubble floats up, the persistent
-            // bubble is not drawn (single bubble, as in the original)
-            if self.desire_fx.iter().any(|f| f.guest == gi && self.time_ms - f.born < 1400.0) {
-                continue;
-            }
+            // Desire bubbles are STATIC in the original (no rising FX):
+            // the persistent bubble simply appears at activation.
             let (gx, gy) = g.pos;
             // FUN_0042a7d0 bubble position: frame bounds + type/state offsets
             let anim_name = self.char_anim(app, g);
@@ -6094,45 +6136,12 @@ impl Game {
     }
 
     fn draw_particles_floaters(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
-        // desire-activation FX sprites (FUN_00443560): float up ~36px over
-        // 1.4s, fading out in the last third
+        // Desire bubbles are STATIC in the original (verified): no
+        // rising/fading FX above heads — the persistent bubble in
+        // draw_balloons is the whole effect. FX records are retained
+        // only as activation timestamps and never drawn.
         let now = self.time_ms;
         self.desire_fx.retain(|f| now - f.born < 1400.0);
-        let fx_list: Vec<(f64, f64, String, String, bool, f64)> = self
-            .desire_fx
-            .iter()
-            .map(|f| (f.x, f.y, f.head.clone(), f.icon.clone(), f.cross, f.born))
-            .collect();
-        for (fx, fy, head, icon, cross, born) in fx_list {
-            let age = now - born;
-            let rise = (age / 1400.0).min(1.0) * 36.0;
-            let alpha = if age < 900.0 { 1.0 } else { (1.0 - (age - 900.0) / 500.0).clamp(0.0, 1.0) };
-            // FX sprite = bubble image at the guest frame TL; icon child
-            // centered inside it (FUN_00435560/435880 child sprites).
-            // Never show the head without its icon (no empty bubble).
-            let icon_anim = app.assets.anim(&icon);
-            let icon_ready_anim = icon_anim.map(|a| a.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false)).unwrap_or(false);
-            let icon_img = if icon_anim.is_some() { None } else { app.assets.image(&icon) };
-            if !icon_ready_anim && icon_img.is_none() {
-                if !icon.is_empty() {
-                    app.assets.request(&icon);
-                }
-                ctx.set_global_alpha(1.0);
-                continue;
-            }
-            ctx.set_global_alpha(alpha);
-            draw_image_rect(ctx, app, &head, fx, fy - rise, 42.0, 42.0);
-            let (icx, icy) = (fx + 21.0, fy + 21.0 - rise);
-            if icon_ready_anim {
-                let _ = draw_anim(ctx, app, &icon, icx, icy, now, false);
-            } else if let Some(img) = icon_img {
-                let (iw, ih) = (img.width() as f64, img.height() as f64);
-                draw_image_rect(ctx, app, &icon, icx - iw / 2.0, icy - ih / 2.0, iw, ih);
-            }
-            if cross {
-                draw_image_rect(ctx, app, "images/cross.png", icx - 18.0, icy - 18.0, 36.0, 36.0);
-            }
-        }
         ctx.set_global_alpha(1.0);
         for p in &self.particles {
             let alpha = (p.life / p.max_life).clamp(0.0, 1.0);
@@ -6175,10 +6184,21 @@ impl Game {
             }
             ctx.set_global_alpha(1.0);
         }
+        // red checkmark anims (FUN_0043cfd0): play once at the
+        // destination's bottom-right corner on select / put-down
+        self.checkmarks.retain(|&(_, _, born)| now - born < 400.0);
+        let checks: Vec<(f64, f64, f64)> = self.checkmarks.clone();
+        for (cx_, cy_, born) in checks {
+            let age = now - born;
+            let _ = draw_anim_ex(ctx, app, "images/checkmark", cx_, cy_, age, false, 60.0);
+        }
         for f in &self.floaters {
             let age = (self.time_ms - f.born) / 1300.0;
             ctx.set_global_alpha((1.0 - age).clamp(0.0, 1.0));
-            draw_centered_text(ctx, &f.text, f.x, f.y, &format!("700 17px {}", FONT_COMIC), &f.color);
+            // score floaters may be two-line ("Entrée\n+20")
+            for (li, line) in f.text.split('\n').enumerate() {
+                draw_centered_text(ctx, line, f.x, f.y + li as f64 * 19.0, &format!("700 17px {}", FONT_COMIC), &f.color);
+            }
             ctx.set_global_alpha(1.0);
         }
     }

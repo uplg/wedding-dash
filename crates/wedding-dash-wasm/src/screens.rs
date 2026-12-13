@@ -868,8 +868,8 @@ pub fn draw_level_intro(app: &mut App) {
         Lang::Fr => ["Entrée", "Plat", "Gâteau", "Fleurs", "Lune de miel", "Couleur"],
         Lang::En => ["Appetizer", "Meal", "Cake", "Flowers", "Honeymoon", "Color"],
     };
-    // (planning_end_note card is created centered by the original but
-    // never shown at reveal — the reveal panel is at the bottom)
+    // (planning_end_note center card appears during the reveal
+    // animation below, then fades; no persistent panel remains)
     // Option buttons (Lua): x = 127 + ci*200, y = 111 + oi*134 (160x104 cells)
     let col_cx = [207.0, 407.0, 607.0];
     for (ci, cat) in sel.categories.iter().enumerate() {
@@ -881,12 +881,14 @@ pub fn draw_level_intro(app: &mut App) {
             let chosen = choices[ci] == Some(oi);
             let hovered = app.release.map(|p| in_rect(p, x, oy, 160.0, 104.0)).unwrap_or(false);
             if revealed {
-                // original reveal: chosen option framed green (correct)
-                // or red (wrong), inset stroke (captured diff bands)
+                // original reveal: glowing ring around the chosen
+                // option's oval icon (blue if correct, red if wrong)
                 if chosen {
-                    ctx.set_stroke_style_str(if opt.correct { "#2a9b01" } else { "#c01818" });
-                    ctx.set_line_width(8.0);
-                    ctx.stroke_rect(x + 8.0, oy + 8.0, 160.0 - 16.0, 104.0 - 16.0);
+                    ctx.set_stroke_style_str(if opt.correct { "#38b6e8" } else { "#c01818" });
+                    ctx.set_line_width(5.0);
+                    ctx.begin_path();
+                    let _ = ctx.ellipse(cx, oy + 37.0, 58.0, 36.0, 0.0, 0.0, std::f64::consts::TAU);
+                    ctx.stroke();
                     ctx.set_line_width(1.0);
                 }
             } else if chosen || hovered {
@@ -929,7 +931,8 @@ pub fn draw_level_intro(app: &mut App) {
             "buttons/telephone_btn_idle.png"
         };
         draw_image_rect(&ctx, app, img, tx, ty, tw, th);
-        let lbl = if revealed { app.t("common.play.label") } else { app.t("telephonebutton") };
+        let reveal_animating = revealed && app.planning_reveal_at >= 0.0 && app.time_ms - app.planning_reveal_at < 1900.0;
+        let lbl = if revealed && !reveal_animating { app.t("common.play.label") } else { app.t("telephonebutton") };
         draw_centered_text(&ctx, &lbl, tx + tw / 2.0, ty + th / 2.0 + 8.0, &format!("24px {}", FONT_SCRIPT), "#1a1a1a");
         let clicked = hover && app.release.map(|p| in_rect(p, tx, ty, tw, th)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, tx, ty, tw, th)).unwrap_or(false);
@@ -937,19 +940,23 @@ pub fn draw_level_intro(app: &mut App) {
             if !revealed {
                 if all_chosen {
                     revealed = true;
+                    app.planning_reveal_at = app.time_ms;
                     if correct > 0 {
                         app.sfx("audio/sfx/planning_win.ogg");
                     }
                 }
-            } else {
+            } else if !reveal_animating {
                 start_level_choices(app, venue, level, correct, choices);
                 return;
             }
         }
     }
     if revealed {
-        // result message (perfect / okay / bad) + points, via rich_text so
-        // the original <br> markup renders instead of showing raw tags
+        // Reveal animation (original): a center square card shows the
+        // result briefly, and each correct card's bonus flies straight
+        // into the champagne glass at top-right. Afterwards only the
+        // rings + Commander button remain (no persistent panel).
+        let age = if app.planning_reveal_at >= 0.0 { app.time_ms - app.planning_reveal_at } else { 1e9 };
         let total = sel.categories.len();
         let result_key = if correct >= total {
             "planning_result_perfect"
@@ -958,11 +965,44 @@ pub fn draw_level_intro(app: &mut App) {
         } else {
             "planning_result_bad"
         };
-        // original reveal panel at (282,504)-(631,580): result text at
-        // left inside it (glyphs x324..460, y527..551), points below center
-        rich_text(&ctx, &app.t(result_key), 315.0, 538.0, 185.0, FONT_COMIC, 14.0, BURGUNDY, false);
-        let msg = crate::screens::strip_tags(&app.t_args("gotPlanningPoints", &[&(100 * correct).to_string()]));
-        draw_centered_text(&ctx, &msg, 456.0, 572.0, &format!("700 19px {}", FONT_COMIC), BURGUNDY);
+        if age < 1900.0 {
+            // champagne glass target, top-right
+            draw_image_rect(&ctx, app, "images/food/champagneglass.png", 748.0, 14.0, 20.0, 50.0);
+        }
+        if age < 1150.0 {
+            // center square card: scales in, holds, fades out
+            let scale = if age < 220.0 { 0.82 + 0.18 * (age / 220.0) } else { 1.0 };
+            let alpha = if age > 850.0 { ((1150.0 - age) / 300.0).clamp(0.0, 1.0) } else { 1.0 };
+            let (cw, ch) = (304.0 * scale, 288.0 * scale);
+            ctx.set_global_alpha(alpha);
+            draw_image_rect(&ctx, app, "images/Wedding Panning/planning_end_note.png", 400.0 - cw / 2.0, 300.0 - ch / 2.0, cw, ch);
+            rich_text(&ctx, &app.t(result_key), 400.0 - 100.0, 268.0, 200.0, FONT_COMIC, 12.5, BURGUNDY, true);
+            let msg = crate::screens::strip_tags(&app.t_args("gotPlanningPoints", &[&(100 * correct).to_string()]));
+            draw_centered_text(&ctx, &msg, 400.0, 332.0, &format!("700 16px {}", FONT_COMIC), BURGUNDY);
+            ctx.set_global_alpha(1.0);
+        }
+        // bonuses fly from each correct card into the glass
+        let mut flight = 0usize;
+        for (ci, cat) in sel.categories.iter().enumerate() {
+            let Some(oi) = choices[ci] else { continue };
+            let Some(opt) = cat.options.get(oi) else { continue };
+            if !opt.correct {
+                continue;
+            }
+            let start = 350.0 + flight as f64 * 280.0;
+            flight += 1;
+            let ft = (age - start) / 750.0;
+            if !(0.0..=1.0).contains(&ft) {
+                continue;
+            }
+            let oy = 111.0 + oi as f64 * 134.0;
+            let (sx, sy) = (col_cx[ci.min(2)], oy + 52.0);
+            let e = ft * ft;
+            let (bx, by) = (sx + (758.0 - sx) * e, sy + (40.0 - sy) * e);
+            ctx.set_global_alpha(1.0 - ft * 0.35);
+            draw_centered_text(&ctx, "+100", bx, by, &format!("700 {}px {}", (22.0 - ft * 8.0) as i64, FONT_COMIC), BURGUNDY);
+            ctx.set_global_alpha(1.0);
+        }
     }
     if let Screen::LevelIntro { planning: p, choices: ch, revealed: r, tip: t, .. } = &mut app.screen {
         *p = planning;
@@ -1027,10 +1067,9 @@ pub fn draw_shop_screen(app: &mut App) {
     let ctx = app.ctx.clone();
     ctx.set_fill_style_str("#2a1a3a");
     ctx.fill_rect(0.0, 0.0, 800.0, 600.0);
-    if let Some(id) = draw_shop(&ctx, app, venue, false) {
-        buy_upgrade(app, id);
-    }
-    if script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
+    // One click buys and closes the shop (original upgrade1.lua flow)
+    let bought = draw_shop(&ctx, app, venue, false).map(|id| buy_upgrade(app, id)).unwrap_or(false);
+    if bought || script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
         match after {
             ShopAfter::ToLevel(v, l) => {
                 if l >= 10 {

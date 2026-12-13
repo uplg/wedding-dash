@@ -226,6 +226,8 @@ pub struct App {
     pub xsell_open: bool,
     pub started: bool,
     pub credits_text: Option<String>,
+    /// time (app.time_ms) the planning reveal animation started, -1 idle
+    pub planning_reveal_at: f64,
 }
 
 impl App {
