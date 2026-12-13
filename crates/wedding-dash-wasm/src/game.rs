@@ -853,8 +853,25 @@ pub fn table_dims_from_anim(app: &App, image: &str, num_chairs: i64) -> (f64, f6
             }
         }
     }
+    // Tables are plain PNGs (no anim entry): use the loaded image's
+    // natural size, else the sprite-variant widths (all 87 tall:
+    // base 205, _2 135, _6 283, _8 378). Falling back to 205 for
+    // every variant stretched _2 tables over their neighbours.
+    if let Some(img) = app.assets.image(image) {
+        return (img.width() as f64, img.height() as f64);
+    }
     let _ = num_chairs;
-    (205.0, 87.0)
+    let base = image.to_lowercase();
+    let base = base.strip_suffix(".png").unwrap_or(&base);
+    if base.ends_with("_2") {
+        (135.0, 87.0)
+    } else if base.ends_with("_6") {
+        (283.0, 87.0)
+    } else if base.ends_with("_8") {
+        (378.0, 87.0)
+    } else {
+        (205.0, 87.0)
+    }
 }
 
 impl Game {
