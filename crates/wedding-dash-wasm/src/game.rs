@@ -5959,12 +5959,14 @@ impl Game {
                 let draw_balloon = |ctx: &CanvasRenderingContext2d, app: &App| {
                     draw_image_rect(ctx, app, balloon, bx, by, 42.0, 42.0);
                 };
+                let mut icon_drawn = false;
                 if let Some(icon) = &g.match_icon {
                     if let Some(anim) = app.assets.anim(icon) {
                         let sheet_ready = anim.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false);
                         if sheet_ready {
                             draw_balloon(ctx, app);
                             draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
+                            icon_drawn = true;
                         } else if let Some(s) = anim.sheet.as_deref() {
                             app.assets.request(s);
                         }
@@ -5973,6 +5975,7 @@ impl Game {
                         draw_balloon(ctx, app);
                         let (iw, ih) = (img.width() as f64, img.height() as f64);
                         draw_image_rect(ctx, app, icon, bx + 21.0 - iw / 2.0, by + 21.0 - ih / 2.0, iw, ih);
+                        icon_drawn = true;
                     } else {
                         app.assets.request(icon);
                     }
@@ -5990,8 +5993,20 @@ impl Game {
                     } else if app.assets.image("images/heart.png").is_some() {
                         draw_balloon(ctx, app);
                         draw_image_rect(ctx, app, "images/heart.png", bx + 21.0 - 15.0, by + 21.0 - 15.0, 30.0, 30.0);
+                        icon_drawn = true;
                     } else {
                         app.assets.request("images/heart.png");
+                    }
+                }
+                // Anti-companion guests (stored matchType 20..99) carry
+                // the forbidden symbol over their face icon for as long
+                // as the bubble shows (the spawn FX shows it too, but it
+                // must persist — FUN_00443560 cases 5/0xd cross child).
+                if icon_drawn && (20..100).contains(&g.match_type) {
+                    if app.assets.image("images/cross.png").is_some() {
+                        draw_image_rect(ctx, app, "images/cross.png", bx + 21.0 - 18.0, by + 21.0 - 18.0, 36.0, 36.0);
+                    } else {
+                        app.assets.request("images/cross.png");
                     }
                 }
             }
