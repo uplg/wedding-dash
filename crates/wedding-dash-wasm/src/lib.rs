@@ -185,7 +185,7 @@ pub fn start() {
             .expect("2d context");
 
         // fetch asset index
-        let index_json = assets::fetch_text(&window, "/assets/index.json")
+        let index_json = assets::fetch_text(&window, "assets/index.json")
             .await
             .unwrap_or_else(|| "{}".to_string());
         let anims: std::collections::HashMap<String, crate::data::AnimDef> =
@@ -193,7 +193,7 @@ pub fn start() {
         let mut assets = assets::Assets::new(window.clone(), &index_json, anims);
         // .mvec font metrics for exact text layout (FUN_004b05d0 records)
         for name in ["monotype_corsiva", "arial", "comic_book"] {
-            if let Some(arr) = assets::fetch_bytes(&window, &format!("/assets/fonts/{name}.mvec")).await {
+            if let Some(arr) = assets::fetch_bytes(&window, &format!("assets/fonts/{name}.mvec")).await {
                 if let Some(fm) = assets::FontMetrics::parse(&arr.to_vec()) {
                     assets.fonts.insert(name.to_string(), fm);
                 }
@@ -270,7 +270,7 @@ pub fn start() {
             let shared2 = shared.clone();
             let win = shared.app.borrow().window.clone();
             spawn_local(async move {
-                if let Some(text) = assets::fetch_text(&win, "/assets/credits/credits.txt").await {
+                if let Some(text) = assets::fetch_text(&win, "assets/credits/credits.txt").await {
                     shared2.app.borrow_mut().credits_text = Some(text);
                 }
             });

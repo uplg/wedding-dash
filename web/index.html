@@ -54,7 +54,7 @@
 <div id="rotate-hint">↻ Tournez votre appareil — Rotate your device</div>
 <div id="loading">Chargement… / Loading…</div>
 <script type="module">
-  import init from '/pkg/wedding_dash_wasm.js';
+  import init from './pkg/wedding_dash_wasm.js';
   init().catch((e) => {
     const el = document.getElementById('loading');
     if (el) el.textContent = 'Erreur de chargement / Load error: ' + e;

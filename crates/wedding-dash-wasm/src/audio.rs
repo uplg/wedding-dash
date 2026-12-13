@@ -99,7 +99,7 @@ impl AudioEngine {
         }
         let buffers = self.buffers.clone();
         let window = web_sys::window().unwrap();
-        let url = format!("/assets/{file}");
+        let url = format!("assets/{file}");
         let key = file.clone();
         spawn_local(async move {
             let bytes = crate::assets::fetch_bytes(&window, &url).await;

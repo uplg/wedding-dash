@@ -391,7 +391,7 @@ impl Assets {
         }
         let window = self.window.clone();
         let images = self.images.clone();
-        let url = format!("/assets/{file}");
+        let url = format!("assets/{file}");
         spawn_local(async move {
             let bmp = load_image_bitmap(&window, &url).await;
             images.borrow_mut().insert(file_key(&url), bmp);
@@ -417,7 +417,10 @@ impl Assets {
 }
 
 fn file_key(url: &str) -> String {
-    url.trim_start_matches("/assets/").trim_start_matches('/').to_string()
+    url.trim_start_matches("/assets/")
+        .trim_start_matches("assets/")
+        .trim_start_matches('/')
+        .to_string()
 }
 
 pub async fn load_image_bitmap(window: &Window, url: &str) -> Option<ImageBitmap> {
