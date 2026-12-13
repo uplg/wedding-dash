@@ -272,7 +272,7 @@ pub fn draw_button_disabled(
     ctx.set_fill_style_str("rgba(24,16,16,0.5)");
     ctx.fill_rect(x, y, w, h);
     let vbonus = match kind {
-        BtnKind::PurpleLong | BtnKind::PurpleSmall => 24.0 * 0.10,
+        BtnKind::PurpleLong | BtnKind::PurpleSmall => 24.0 * -0.23,
         _ => 0.0,
     };
     let tw = mvec_width(FONT_SCRIPT, 24.0, label).unwrap_or(0.0);
@@ -321,10 +321,11 @@ pub fn button(
         fs = (fs * (w - 14.0) / tw).clamp(9.0, font_size);
     }
     let dy = if pressed { 1.0 } else { 0.0 };
-    // purple art buttons: label sits high at the generic baseline,
-    // shift it down slightly (special case vs gold)
+    // purple art buttons: measured on the rendered pill, the label
+    // ink sits ~0.23*size below the pill center at the generic
+    // baseline; shift up by that (special case vs gold)
     let vbonus = match kind {
-        BtnKind::PurpleLong | BtnKind::PurpleSmall => fs * 0.10,
+        BtnKind::PurpleLong | BtnKind::PurpleSmall => fs * -0.23,
         _ => 0.0,
     };
     let tw2 = mvec_width(font_family, fs, label).unwrap_or(tw * fs / font_size);
