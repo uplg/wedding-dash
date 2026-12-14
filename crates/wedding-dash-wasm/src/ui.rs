@@ -1036,13 +1036,19 @@ pub fn draw_shop(ctx: &CanvasRenderingContext2d, app: &mut App, venue: u32, in_g
     let title = app.t("selectupgrade");
     // upgrade1 recording: Monotype30 black at y120 (baseline ~139)
     draw_centered_text(ctx, &title, 400.0, 139.0, &format!("30px {}", FONT_SCRIPT), "#000000");
-    let priority: Vec<i64> = app
-        .data
-        .upgrades
-        .priority_career
-        .get(&venue.to_string())
-        .cloned()
-        .unwrap_or_default();
+    // FUN_00421440: career uses UpgradePriorityVenue%d, arcade uses
+    // ArcadeUpgradePriorityVenue%d; the in-game overlay only opens from
+    // the arcade HUD button (FUN_00440310), so in_game means arcade here.
+    let priority: Vec<i64> = if in_game {
+        app.data.upgrades.priority_arcade.clone().unwrap_or_default()
+    } else {
+        app.data
+            .upgrades
+            .priority_career
+            .get(&venue.to_string())
+            .cloned()
+            .unwrap_or_default()
+    };
     let owned: Vec<i64> = app.player().map(|p| p.upgrades.clone()).unwrap_or_default();
     let items = app.data.upgrades.items.clone();
     let mut bought: Option<i64> = None;
@@ -1081,16 +1087,9 @@ pub fn draw_shop(ctx: &CanvasRenderingContext2d, app: &mut App, venue: u32, in_g
             bought = Some(*id);
         }
     }
-    if shown == 0 {
-        draw_centered_text(
-            ctx,
-            &app.t("upgrade_available"),
-            400.0,
-            300.0,
-            &format!("24px {}", FONT_SCRIPT),
-            BURGUNDY,
-        );
-    }
+    // No center text when the list is exhausted: upgrade1.lua has only
+    // the title + 3 buttons (hidden when offered id < 1, FUN_00421440)
+    // + OK, so an exhausted shop is just the empty dialog.
     let _ = in_game;
     bought
 }

@@ -789,6 +789,9 @@ pub struct Particle {
     pub kind: ParticleKind,
     pub size: f64,
     pub color: &'static str,
+    pub grav: f64,
+    pub rot: f64,
+    pub vr: f64,
 }
 
 /// Desire-activation FX sprite (FUN_00443560): guest head icon + desire
@@ -1428,6 +1431,62 @@ impl Game {
                 kind,
                 size,
                 color,
+                grav: if kind == ParticleKind::Confetti { 60.0 } else { 0.0 },
+                rot: 0.0,
+                vr: 0.0,
+            });
+        }
+    }
+
+    /// fx_quinn_boost_meter (pfx_confetti_blaster): 100 confetti fountain
+    /// from the boostmeter muzzle (FUN_00448b40 emitter at sprite pos +
+    /// width = (185,470)); PPS 200 x 500ms, vx -500..500, vy -1000..-450,
+    /// gravity 1000, scale 0.5..1.0, spin.
+    pub fn confetti_blaster_burst(&mut self, app: &mut App) {
+        for _ in 0..100 {
+            let life = 1500.0 + app.next_f64() * 600.0;
+            self.particles.push(Particle {
+                x: 183.0 + (app.next_f64() * 16.0 - 8.0),
+                y: 472.0 + (app.next_f64() * 10.0 - 5.0),
+                vx: app.next_f64() * 1000.0 - 500.0,
+                vy: -(450.0 + app.next_f64() * 550.0),
+                life,
+                max_life: life,
+                kind: ParticleKind::Confetti,
+                size: 0.5 + app.next_f64() * 0.5,
+                color: "#ffffff",
+                grav: 1000.0,
+                rot: app.next_f64() * std::f64::consts::TAU,
+                vr: (app.next_f64() * 2.0 - 1.0) * 3.0,
+            });
+        }
+    }
+
+    /// fx_guest_is_happier (pfx_sparkle_medium): sparkle2 twinkles around
+    /// the guest head (FUN_00448b40: sprite top-center at y-10), +/-40px,
+    /// gentle drift, fade + shrink over ~2s.
+    pub fn guest_happier_burst(&mut self, app: &mut App, gi: usize) {
+        let (cx, top) = {
+            let g = &self.guests[gi];
+            let name = self.char_anim(app, g);
+            let (w, _h, regx, regy) = crate::ui::anim_frame_size(app, &name);
+            (g.pos.0 - regx + w / 2.0, g.pos.1 - regy - 10.0)
+        };
+        for _ in 0..12 {
+            let life = 1400.0 + app.next_f64() * 600.0;
+            self.particles.push(Particle {
+                x: cx + (app.next_f64() * 80.0 - 40.0),
+                y: top + (app.next_f64() * 12.0 - 6.0),
+                vx: app.next_f64() * 30.0 - 15.0,
+                vy: app.next_f64() * 40.0 - 35.0,
+                life,
+                max_life: life,
+                kind: ParticleKind::Sparkle,
+                size: 0.5 + app.next_f64() * 0.5,
+                color: "#ffd94a",
+                grav: 140.0,
+                rot: 0.0,
+                vr: 0.0,
             });
         }
     }
@@ -2678,9 +2737,8 @@ impl Game {
             p.life -= dt_ms;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
-            if p.kind == ParticleKind::Confetti {
-                p.vy += 60.0 * dt;
-            }
+            p.vy += p.grav * dt;
+            p.rot += p.vr * dt;
         }
         self.particles.retain(|p| p.life > 0.0);
         for f in &mut self.floaters {
@@ -3799,13 +3857,9 @@ impl Game {
         // FUN_00448280: patience reset + fx_guest_is_happier for guests
         // outside the seated anim range whose desire is not dance (0xb)
         for gi in 0..self.guests.len() {
-            let (reset, gx, gy) = {
-                let g = &self.guests[gi];
-                (!g.anim_seated_range() && g.desire != DESIRE_DANCE, g.pos.0, g.pos.1 - 60.0)
-            };
-            if reset {
+            if !self.guests[gi].anim_seated_range() && self.guests[gi].desire != DESIRE_DANCE {
                 self.patience_boost(gi);
-                self.particles_burst(ParticleKind::Sparkle, gx, gy, 4, app);
+                self.guest_happier_burst(app, gi);
             }
         }
     }
@@ -4899,13 +4953,12 @@ impl Game {
         if self.quinn_selected {
             self.quinn_happy();
         }
-                self.hint_flash = 0.0;
-        self.particles_burst(ParticleKind::Sparkle, 185.0, 470.0, 8, app);
+        self.hint_flash = 0.0;
+        self.confetti_blaster_burst(app);
         for gi in 0..self.guests.len() {
             if self.guests[gi].anim_seated_range() {
-                let (gx, gy) = (self.guests[gi].pos.0, self.guests[gi].pos.1 - 60.0);
                 self.patience_boost(gi);
-                self.particles_burst(ParticleKind::Sparkle, gx, gy, 4, app);
+                self.guest_happier_burst(app, gi);
             }
         }
     }
@@ -6056,8 +6109,20 @@ impl Game {
                     draw_image_rect(ctx, app, "fx/bee.png", p.x - 8.0, p.y - 8.0, 16.0, 16.0);
                 }
                 ParticleKind::Confetti => {
-                    ctx.set_fill_style_str(p.color);
-                    ctx.fill_rect(p.x, p.y, 5.0, 3.0);
+                    // confetti texture (pfx_confetti_*), rotated; size<=1.5
+                    // is the Lua InitScale range of the blaster burst
+                    let side = if p.size <= 1.5 { 44.0 * p.size } else { 26.0 };
+                    ctx.save();
+                    let _ = ctx.translate(p.x, p.y);
+                    let _ = ctx.rotate(p.rot);
+                    draw_image_rect(ctx, app, "fx/confetti.png", -side / 2.0, -side / 2.0, side, side);
+                    ctx.restore();
+                }
+                ParticleKind::Sparkle if p.size <= 1.5 => {
+                    // fx_guest_is_happier (pfx_sparkle_medium): sparkle2
+                    // texture, scale 0.5..1.0 shrinking/fading over life
+                    let side = 34.0 * p.size * (0.35 + 0.65 * alpha);
+                    draw_image_rect(ctx, app, "fx/sparkle2.png", p.x - side / 2.0, p.y - side / 2.0, side, side);
                 }
                 ParticleKind::Sparkle | ParticleKind::Star => {
                     ctx.set_fill_style_str(p.color);
