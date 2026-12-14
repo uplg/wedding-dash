@@ -496,6 +496,16 @@ pub fn draw_metamap(app: &mut App) {
     let ctx = app.ctx.clone();
     draw_image_rect(&ctx, app, "images/MetaMap/metamap_bg.jpg", 0.0, 0.0, 800.0, 600.0);
 
+    // Colored cake-tier overlays (FUN_00410b80): tier v (2..5) side
+    // image appears once the previous venue's level 10 is unlocked.
+    for v in 2..=5u32 {
+        let show = app.player().map(|p| p.level_unlocked(v - 1, 10)).unwrap_or(false);
+        if show {
+            let img = format!("images/MetaMap/metamap_venue{}.png", v);
+            draw_image_rect(&ctx, app, &img, 0.0, 0.0, 800.0, 600.0);
+        }
+    }
+
     // Level markers on the cake tiers, at the exact positions computed by
     // the original album.lua (levelMarker{v}_{n} globals, dumped by
     // executing the script). Venue 5 markers are only 15px apart, so
@@ -570,7 +580,6 @@ pub fn draw_metamap(app: &mut App) {
             if venue == v && selected == level {
                 draw_image_rect(&ctx, app, "images/MetaMap/level_selected.png", mx - 13.5, my - 13.5, 27.0, 27.0);
             }
-            draw_centered_text(&ctx, &level.to_string(), mx, my + 4.0, &format!("700 11px {}", FONT_COMIC), if unlocked { "#3a1430" } else { "#8a7a68" });
             let _ = unlocked;
         }
     }
