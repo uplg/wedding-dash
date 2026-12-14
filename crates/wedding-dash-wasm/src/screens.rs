@@ -9,13 +9,6 @@ use crate::game::Game;
 use crate::state::{App, ComicAfter, EnterAfter, HelpBack, Lang, Screen, ShopAfter};
 use crate::ui::*;
 
-pub fn hard<'a>(app: &App, en: &'a str, fr: &'a str) -> &'a str {
-    match app.i18n.lang {
-        Lang::En => en,
-        Lang::Fr => fr,
-    }
-}
-
 pub fn venue_name(app: &App, venue: u32) -> &'static str {
     match (venue, app.i18n.lang) {
         (1, Lang::Fr) => "Le Jardin",
@@ -421,7 +414,7 @@ pub fn draw_comic(app: &mut App, dt_ms: f64) {
     // comic1.lua: full-screen sketch + static captions; right-arrow button
     // (x=kMax-60, y=550) and comic-screen timer advance to comic1b.
     // comic1b/2/3: Done button (680,550).
-    let (mut page, mut caption, mut caption_t, after) = match &app.screen {
+    let (mut page, caption, mut caption_t, after) = match &app.screen {
         Screen::Comic { page, caption, caption_t, after } => (*page, *caption, *caption_t, *after),
         _ => return,
     };
@@ -493,14 +486,7 @@ pub fn draw_comic(app: &mut App, dt_ms: f64) {
 
 /// Cake-tier meta-map, following the original album.lua layout:
 /// 5 tiers (venues), 10 level markers per tier along the cake.
-const TIERS: [(f64, f64, f64, f64); 5] = [
-    // (x, y, xspacing, yspacing) per venue 1..5 (album.lua constants)
-    (75.0, 448.0, 38.0, 5.0),
-    (97.0, 320.0, 31.0, 4.0),
-    (130.0, 223.0, 33.0, 2.0),
-    (150.0, 142.0, 22.0, 0.0),
-    (200.0, 46.0, 15.0, 2.5),
-];
+
 
 pub fn draw_metamap(app: &mut App) {
     let (mut venue, mut selected) = match &app.screen {

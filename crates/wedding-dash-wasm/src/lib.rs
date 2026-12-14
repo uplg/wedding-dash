@@ -80,7 +80,7 @@ fn step(shared: &Shared, ts: f64) {
     let bw = app.canvas.width() as f64;
     let bh = app.canvas.height() as f64;
     let ctx = app.ctx.clone();
-    ctx.set_transform(bw / W, 0.0, 0.0, bh / H, 0.0, 0.0);
+    let _ = ctx.set_transform(bw / W, 0.0, 0.0, bh / H, 0.0, 0.0);
     ctx.set_global_alpha(1.0);
     ctx.set_fill_style_str("#1a0b26");
     ctx.fill_rect(0.0, 0.0, W, H);
@@ -219,8 +219,6 @@ pub fn start() {
             save: state::SaveData::default(),
             screen: Screen::Splash { t: 0.0 },
             scale: 1.0,
-            off_x: 0.0,
-            off_y: 0.0,
             dpr: 1.0,
             mouse: (0.0, 0.0),
             mouse_down: false,
@@ -236,7 +234,6 @@ pub fn start() {
             hiscore_page: 0,
             hiscore_venue: 1,
             hiscore_arcade: false,
-            xsell_open: false,
             started: false,
             planning_reveal_at: -1.0,
             credits_text: None,

@@ -153,7 +153,7 @@ impl AudioEngine {
     pub fn stop_music(&self) {
         *self.desired_music.borrow_mut() = String::new();
         if let Some(prev) = self.music_source.borrow_mut().take() {
-            let _ = prev.stop();
+            let _ = prev.disconnect();
         }
         *self.playing_music.borrow_mut() = String::new();
     }
@@ -178,7 +178,7 @@ impl AudioEngine {
             }
         };
         if let Some(prev) = self.music_source.borrow_mut().take() {
-            let _ = prev.stop();
+            let _ = prev.disconnect();
         }
         if let (Ok(src), Some(gain)) =
             (ctx.create_buffer_source(), self.music_gain.borrow().clone())

@@ -107,9 +107,7 @@ impl Player {
             self.level_done(venue, level - 1)
         }
     }
-    pub fn has_upgrade(&self, id: i64) -> bool {
-        self.upgrades.contains(&id)
-    }
+
     pub fn upgrade_tier(&self, ids: &[i64]) -> i64 {
         ids.iter().filter(|id| self.upgrades.contains(id)).count() as i64
     }
@@ -178,6 +176,7 @@ pub enum EnterAfter {
 }
 
 #[derive(Clone, Copy)]
+#[allow(dead_code)]
 pub enum ShopAfter {
     ToLevel(u32, u32),
     ToMetamap(u32),
@@ -185,6 +184,7 @@ pub enum ShopAfter {
 }
 
 #[derive(Clone, Copy)]
+#[allow(dead_code)]
 pub enum HelpBack {
     MainMenu,
     Metamap(u32),
@@ -203,8 +203,6 @@ pub struct App {
     pub screen: Screen,
     /// css-px per logical px, and letterbox offset in css px
     pub scale: f64,
-    pub off_x: f64,
-    pub off_y: f64,
     pub dpr: f64,
     pub mouse: (f64, f64),
     pub mouse_down: bool,
@@ -223,7 +221,6 @@ pub struct App {
     pub hiscore_page: usize,
     pub hiscore_venue: u32,
     pub hiscore_arcade: bool,
-    pub xsell_open: bool,
     pub started: bool,
     pub credits_text: Option<String>,
     /// time (app.time_ms) the planning reveal animation started, -1 idle

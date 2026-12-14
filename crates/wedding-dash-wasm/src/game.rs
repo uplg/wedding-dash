@@ -42,8 +42,6 @@ pub const DESIRE_MATCH: i32 = 16;
 pub const PHASE_BETWEEN: i32 = -3;
 pub const PHASE_ACTIVE: i32 = -2;
 pub const PHASE_DONE: i32 = 11;
-pub const PHASE_RESEAT_SPECIAL: i32 = 17;
-pub const PHASE_MATCH_SPECIAL: i32 = 18;
 
 // Item types (TRequestItem +0xbc)
 pub const ITEM_APPETIZER: i32 = 1;
@@ -84,7 +82,6 @@ pub const COUPLE_BRIDE_POS: (f64, f64) = (327.0, 110.0);
 pub const COUPLE_GROOM_POS: (f64, f64) = (363.0, 110.0);
 /// Serving table (+0xa6c): setPos(800-width,30,-1), width 282.
 pub const SERVING: (f64, f64) = (518.0, 30.0);
-pub const SERVING_FRONT: (f64, f64) = (659.0, 230.0);
 /// Chef sprite (+0xb1c): setPos(705,125,-1).
 pub const CHEF_POS: (f64, f64) = (705.0, 125.0);
 /// Cake display table (TCakeTable +0xb64) sprite top-left. The cake
@@ -127,7 +124,6 @@ pub fn queue_slot_pos(slot: usize) -> (f64, f64) {
     let y = if group < 11.0 { -500.0 } else { group * 78.0 - 612.0 };
     (32.0 + idx * 40.0, y)
 }
-pub const QUEUE_CAPACITY: usize = 56;
 
 // ---------------------------------------------------------------------------
 // Guest (TWeddingGuest)
@@ -208,9 +204,7 @@ impl Guest {
             2
         }
     }
-    pub fn angry(&self) -> bool {
-        self.patience_stage() == 2
-    }
+
     /// FUN_00429790: seated-range anim check (anim in {2,4,5,6,7}).
     pub fn anim_seated_range(&self) -> bool {
         matches!(self.anim, 2 | 4 | 5 | 6 | 7)
@@ -264,14 +258,7 @@ impl CarryKind {
             CarryKind::Drink => ITEM_DRINK,
         }
     }
-    pub fn course(&self) -> Option<i32> {
-        match self {
-            CarryKind::Appetizer => Some(DESIRE_APPETIZER),
-            CarryKind::Dinner => Some(DESIRE_DINNER),
-            CarryKind::Cake => Some(DESIRE_CAKE),
-            _ => None,
-        }
-    }
+
     pub fn icon(&self) -> &'static str {
         match self {
             CarryKind::Gift => "images/food/item_gift.png",
@@ -303,6 +290,7 @@ pub enum TaskDest {
     Plate(usize, (f64, f64)), // course + slot center (rel. serving origin)
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[allow(dead_code)]
 pub enum StationKind {
     ChefTable,
     DrinkTable,
@@ -354,6 +342,7 @@ pub enum ServerKind {
     QuinnKind,
 }
 
+#[allow(dead_code)]
 pub struct Server {
     pub kind: ServerKind,
     pub server_type: i32, // +0x100: 0 waitress, 1 Quinn
@@ -397,9 +386,7 @@ impl Server {
     pub fn hands_full(&self) -> bool {
         self.carrying[0].is_some() && self.carrying[1].is_some()
     }
-    pub fn has(&self, k: CarryKind) -> bool {
-        self.carrying.contains(&Some(k))
-    }
+
     pub fn take(&mut self, k: CarryKind) -> bool {
         for i in 0..2 {
             if self.carrying[i] == Some(k) {
@@ -418,9 +405,7 @@ impl Server {
         }
         false
     }
-    pub fn idle(&self) -> bool {
-        self.current.is_none() && self.queue.is_empty()
-    }
+
 }
 
 // ---------------------------------------------------------------------------
@@ -458,17 +443,7 @@ impl TableState {
         let (cx, _cy) = self.chair_pos(idx);
         (cx + 17.0, self.def.y - 1.0)
     }
-    pub fn neighbors(&self, idx: usize) -> Vec<usize> {
-        let n = self.def.num_chairs.max(0) as usize;
-        let mut out = Vec::new();
-        if idx > 0 {
-            out.push(idx - 1);
-        }
-        if idx + 1 < n {
-            out.push(idx + 1);
-        }
-        out
-    }
+
     /// FUN_0043b570: count of adjacent EMPTY chairs (in range).
     pub fn empty_neighbors(&self, idx: i32) -> i32 {
         let n = self.def.num_chairs;
@@ -521,6 +496,7 @@ pub struct Alert {
 // Tutorial manager (game +0x40, FUN_004200d0 registrations)
 // ---------------------------------------------------------------------------
 #[derive(Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum Overlay {
     Pause,
     Help { page: usize },
@@ -689,7 +665,6 @@ pub struct Game {
     pub happiness_target: f64, // +0x174 (score adds land here)
     pub happy_accum: f64,     // +0x17c step accumulator (seconds)
     pub mood_kiss_count: i32, // +0x194 (stage-0 kiss counter)
-    pub mood_hearts_until: f64,
     pub debug_dance_until: f64, // debug 'd' genericdance celebration FX
     pub mood_steam_shown: bool, // +0x18d latch (cleared by FUN_00439bb0)
     pub arcade_upgrades_taken: i32, // +0x94c (arcade upgrade gate)
@@ -765,13 +740,11 @@ pub struct Game {
     pub last_guest_fx: bool, // +0x1509
     pub planning_reward_pending: bool, // +0x14e9
     pub planning_bonus_points: i64,    // +0x14ec
-    pub planning_correct: usize,
     pub food_images: [String; 9], // game +0x1458 planning food images
     pub couple_speech: Option<(String, f64)>,
     pub last_couple_speech_at: f64,
     pub scheduled: Vec<(f64, i64)>, // reseat schedule (time, guestType)
     pub particles: Vec<Particle>,
-    pub desire_fx: Vec<DesireFx>,
     pub floaters: Vec<Floater>,
     pub checkmarks: Vec<(f64, f64, f64)>, // (x, y, born) FUN_0043cfd0 FX
     pub started: bool,
@@ -783,7 +756,6 @@ pub struct Game {
     pub gb_welcome_visible: bool,
     pub gift_giver: VecDeque<usize>, // guests whose gift is in hand (for couple FX owner)
     pub score_fields: ScoreFields,
-    pub rng_seed: u64,
     pub ambient_timer: f64,
     pub ambient_timer2: f64,
     pub arcade_spawn_at: f64,
@@ -821,15 +793,6 @@ pub struct Particle {
 
 /// Desire-activation FX sprite (FUN_00443560): guest head icon + desire
 /// icon floating up from the guest and fading.
-pub struct DesireFx {
-    pub x: f64,
-    pub y: f64,
-    pub head: String,
-    pub icon: String,
-    pub cross: bool,
-    pub born: f64,
-    pub guest: usize,
-}
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ParticleKind {
     Confetti,
@@ -838,7 +801,6 @@ pub enum ParticleKind {
     Star,
     Flame,
     Bee,
-    Steam,
     Note,
 }
 pub struct Floater {
@@ -1225,7 +1187,7 @@ impl Game {
                 //    original adds 437 for y2 in BOTH branches (QuinnsTable
                 //    y0=412,h=116 -> y2=553; preserved bug)
                 let mut g = [false; 1200];
-                let mut block = |g: &mut [bool; 1200], x1: f64, y1: f64, x2: f64, y2: f64| {
+                let block = |g: &mut [bool; 1200], x1: f64, y1: f64, x2: f64, y2: f64| {
                     for cy in 0..30 {
                         for cx in 0..40 {
                             let (px, py) = (cx as f64 * 20.0, cy as f64 * 20.0);
@@ -1257,7 +1219,6 @@ impl Game {
             happiness_target: happiness_max,
             happy_accum: 0.0,
             mood_kiss_count: 0,
-            mood_hearts_until: 0.0,
             debug_dance_until: 0.0,
             mood_steam_shown: false,
             arcade_upgrades_taken: 0,
@@ -1328,13 +1289,11 @@ impl Game {
             last_guest_fx: false,
             planning_reward_pending: false,
             planning_bonus_points: 0,
-            planning_correct,
             food_images: food_images.clone(),
             couple_speech: None,
             last_couple_speech_at: -10_000.0,
             scheduled: def.reseating.iter().map(|r| (r[0], r[1] as i64)).collect(),
             particles: Vec::new(),
-            desire_fx: Vec::new(),
             floaters: Vec::new(),
             checkmarks: Vec::new(),
             started: false,
@@ -1342,7 +1301,6 @@ impl Game {
             gb_welcome_visible: true,
             gift_giver: VecDeque::new(),
             score_fields,
-            rng_seed: 0x12345678,
             ambient_timer: 0.0,
             ambient_timer2: 0.0,
             arcade_spawn_at: 1500.0,
@@ -1383,9 +1341,7 @@ impl Game {
             None => 0,
         }
     }
-    pub fn def(&self) -> &LevelDef {
-        &self.def
-    }
+
     pub fn pass_score(&self) -> i64 {
         self.def.settings.f("passScore", 1000.0) as i64
     }
@@ -1395,9 +1351,7 @@ impl Game {
     pub fn last_request(&self) -> i32 {
         self.def.settings.f("lastRequest", 4.0) as i32
     }
-    pub fn total_time(&self) -> f64 {
-        self.def.settings.f("totalTime", 300_000.0)
-    }
+
 
     /// FUN_004143a0 = FUN_00437810 (scoreboard) + FUN_0043abb0 (happiness).
     pub fn add_score(&mut self, category: &str, points: i64, x: f64, y: f64, app: &mut App) {
@@ -1431,19 +1385,7 @@ impl Game {
         let _ = app;
     }
     /// FUN_00443560 score text effect without score change (points=0 calls).
-    pub fn score_fx(&mut self, points: i64, x: f64, y: f64, text: String) {
-        if text.is_empty() && points == 0 {
-            return;
-        }
-        let col = if points >= 0 { "#0a6a0a" } else { "#a02020" };
-        self.floaters.push(Floater {
-            x,
-            y,
-            text: if text.is_empty() { format!("{:+}", points) } else { text },
-            born: self.time_ms,
-            color: col.to_string(),
-        });
-    }
+
     pub fn bump_happiness(&mut self, _delta: f64) {
         // happiness moves only via score amounts in the original
     }
@@ -1474,7 +1416,6 @@ impl Game {
                 ParticleKind::Star => ("#ffe97a", 700.0, 8.0),
                 ParticleKind::Flame => ("#ff7a2a", 400.0, 9.0),
                 ParticleKind::Bee => ("#222222", 900.0, 4.0),
-                ParticleKind::Steam => ("#ffffff", 700.0, 6.0),
                 ParticleKind::Note => ("#6a3be2", 900.0, 7.0),
             };
             self.particles.push(Particle {
@@ -1755,9 +1696,7 @@ pub fn cake_images(serial: i64) -> (String, String) {
 }
 
 impl Game {
-    pub fn is_paused(&self) -> bool {
-        self.state == STATE_PAUSED || self.overlay.is_some()
-    }
+
 
     /// FUN_0045cf30 dispatcher equivalent: called every frame from lib step.
     pub fn update(&mut self, app: &mut App, dt_ms: f64) {
@@ -2531,7 +2470,7 @@ impl Game {
     }
 
     /// FUN_00444950: floating desire effect (points=0 text/sprite effect).
-    pub fn desire_effect(&mut self, app: &mut App, desire: i32, gi: usize) {
+    pub fn desire_effect(&mut self, app: &mut App, desire: i32, _gi: usize) {
         // FUN_00443560 cases 0xe/0xf: coffee/tissue activations trigger
         // couple speech (couple3/couple4)
         match desire {
@@ -2539,72 +2478,6 @@ impl Game {
             DESIRE_TISSUE => self.couple_say(app, "couple4"),
             _ => {}
         }
-        let effect = match desire {
-            0 | -1 => 5,
-            1 => 9,
-            2 => 6,
-            3 => 7,
-            4 => 8,
-            5 => 10,
-            6 => 11,
-            7 => 13,
-            8 => 15,
-            9 => 14,
-            _ => return,
-        };
-        let _ = effect;
-        // Spawn the FUN_00443560 desire FX sprite (head icon + desire icon)
-        // at the guest bounds top-center, floating up and fading (drawn in
-        // draw_particles_floaters). Effects 14/15 are speech-only (above).
-        if matches!(desire, DESIRE_COFFEE | DESIRE_TISSUE) {
-            return;
-        }
-        let g = &self.guests[gi];
-        // FUN_00429680: FX main sprite = bubble image by patience stage
-        // (0 alert / 1 warning / 2 normal; reseat variants for 5/6/7)
-        let head = {
-            let stage = if g.patience_max > 0.0 {
-                ((g.patience / (g.patience_max / 3.0)) as i32).clamp(0, 2)
-            } else {
-                2
-            };
-            let reseat = matches!(desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
-            match (stage, reseat) {
-                (0, true) => "images/guestbubble_alert_reseat.png",
-                (0, false) => "images/guestbubble_alert0003.png",
-                (1, true) => "images/guestbubble_warning_reseat.png",
-                (1, false) => "images/guestbubble_warning.png",
-                (_, true) => "images/guestbubble_normal_reseat.png",
-                _ => "images/guestbubble_normal.png",
-            }
-            .to_string()
-        };
-        let (icon, cross) = match desire {
-            DESIRE_SIT | DESIRE_RESEAT => {
-                let mt = g.match_type;
-                let ic = if let Some(mi) = &g.match_icon {
-                    mi.clone()
-                } else if (0..=9).contains(&mt) {
-                    app.data.basic.char_img.get(mt as usize).and_then(|v| v.first()).cloned().unwrap_or_default()
-                } else {
-                    "images/heart.png".to_string()
-                };
-                (ic, (20..100).contains(&mt))
-            }
-            DESIRE_GIFT => ("images/food/item_gift.png".to_string(), false),
-            DESIRE_APPETIZER => (g.food_images[2].clone(), false),
-            DESIRE_DINNER => (g.food_images[5].clone(), false),
-            DESIRE_CAKE => (g.food_images[8].clone(), false),
-            DESIRE_MUSIC => ("images/food/item_list.png".to_string(), false),
-            DESIRE_DRINK => ("images/food/wineglass_icon.png".to_string(), false),
-            _ => return,
-        };
-        // FUN_00443560 is called with the guest frame bounds top-left
-        // (FUN_004294b0: x1,y1 from the slot24 bounds query)
-        let gframe = self.char_anim(app, g);
-        let (_, _, grx, gry) = crate::ui::anim_frame_size(app, &gframe);
-        let (gx, gy) = (g.pos.0 - grx, g.pos.1 - gry);
-        self.desire_fx.push(DesireFx { x: gx, y: gy, head, icon, cross, born: self.time_ms, guest: gi });
     }
 
     /// FUN_00450580 dispatcher.
@@ -3989,9 +3862,6 @@ impl Game {
                 // FUN_00448150
                 self.alerts.remove(idx);
 
-                for a in self.alerts.iter_mut() {
-                    a.active = a.active;
-                }
                 self.add_score_labeled("disaster", 200, pos.0, pos.1 - 30.0, app, Some("scoreFix"));
                 app.sfx("audio/sfx/bonus_points.ogg");
                 self.tut_emit(app, "QUINN_EVENT_SOLVED", 4);
@@ -4472,12 +4342,10 @@ impl Game {
             "male01Percent", "male02Percent", "male03Percent", "male04Percent",
             "unclePercent", "auntPercent",
         ];
-        let mut total = 0.0;
         let mut weights = Vec::new();
         for (i, name) in type_names.iter().enumerate() {
             let w = perc.get(*name).and_then(|v| v.as_f64()).unwrap_or(if i == 0 { 10.0 } else { 0.0 });
             weights.push(w);
-            total += w;
         }
         let mut roll = app.next_f64() * 100.0;
         let mut gtype = 0usize;
@@ -4616,9 +4484,6 @@ impl Game {
         if !app.save.cheatmode {
             return;
         }
-        let fx_only = |g: &mut Game, txt: &str| {
-            g.floaters.push(Floater { x: 400.0, y: 400.0, text: txt.to_string(), born: g.time_ms, color: "#1a1a1a".into() });
-        };
         match ch {
             // FUN_00445f20: '1'/'2' = FUN_00443560(game,1000/50,400,400,2,NULL)
             '1' => self.add_score("bonus", 1000, 400.0, 400.0, app),
@@ -4805,34 +4670,7 @@ impl Game {
         None
     }
 
-    pub fn chair_under(&self, pos: (f64, f64)) -> Option<(usize, usize)> {
-        // drop target: nearest chair rect expanded 12px (FUN_00457cb0 via b90)
-        let mut best: Option<(usize, usize, f64)> = None;
-        for (ti, t) in self.tables.iter().enumerate() {
-            for ci in 0..t.occupied.len() {
-                // FUN_0044ae30 hover gate: tutorial restrict-chair applies
-                // to drop targets too (FUN_0041e440)
-                if let Some(tut) = &self.tut {
-                    if !tut.chair_allowed(ci as i32) {
-                        continue;
-                    }
-                }
-                let cp = t.chair_pos(ci);
-                let (x0, x1) = (cp.0 - 11.0, cp.0 + 11.0);
-                let (y0, y1) = (cp.1 - 16.0, cp.1 + 71.0);
-                let dx = if pos.0 < x0 { x0 - pos.0 } else if pos.0 > x1 { pos.0 - x1 } else { 0.0 };
-                let dy = if pos.1 < y0 { y0 - pos.1 } else if pos.1 > y1 { pos.1 - y1 } else { 0.0 };
-                let d = dx * dx + dy * dy;
-                if best.map(|(_, _, bd)| d < bd).unwrap_or(true) {
-                    best = Some((ti, ci, d));
-                }
-            }
-        }
-        match best {
-            Some((ti, ci, d)) if d <= 12.0 * 12.0 => Some((ti, ci)),
-            _ => None,
-        }
-    }
+
 
     pub fn slot_centers(tier: i64) -> &'static [(usize, (f64, f64))] {
         // FUN_00432910 plate slot centers relative to serving table origin.
@@ -4935,7 +4773,7 @@ impl Game {
             }
         }
         // hint icon (after 60s idle)
-        if self.hint_enabled && self.hint_timer > 59999.0 && Self::in_rect(pos, 117.0, 424.0, 46.0, 92.0) {
+        if self.hint_enabled && self.hint_timer > 59999.0 && Self::in_rect(pos, 140.0, 470.0, 45.0, 90.0) {
             self.show_hint(app);
             return;
         }
@@ -6052,7 +5890,7 @@ impl Game {
             let anim_name = self.char_anim(app, g);
             let (_fw, _fh, regx, regy) = crate::ui::anim_frame_size(app, &anim_name);
             let seated_range = g.anim_seated_range();
-            let (mut bx, mut by) = if seated_range {
+            let (mut bx, by) = if seated_range {
                 (gx - regx - 6.0, gy - regy - 37.0)
             } else {
                 (gx - regx - 2.0, gy - regy - 42.0)
@@ -6219,10 +6057,8 @@ impl Game {
     fn draw_particles_floaters(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
         // Desire bubbles are STATIC in the original (verified): no
         // rising/fading FX above heads — the persistent bubble in
-        // draw_balloons is the whole effect. FX records are retained
-        // only as activation timestamps and never drawn.
+        // draw_balloons is the whole effect.
         let now = self.time_ms;
-        self.desire_fx.retain(|f| now - f.born < 1400.0);
         ctx.set_global_alpha(1.0);
         for p in &self.particles {
             let alpha = (p.life / p.max_life).clamp(0.0, 1.0);
@@ -6247,12 +6083,6 @@ impl Game {
                     ctx.set_fill_style_str(p.color);
                     ctx.begin_path();
                     let _ = ctx.ellipse(p.x, p.y, p.size * 0.7, p.size, 0.0, 0.0, std::f64::consts::TAU);
-                    ctx.fill();
-                }
-                ParticleKind::Steam => {
-                    ctx.set_fill_style_str("#ffffff");
-                    ctx.begin_path();
-                    let _ = ctx.arc(p.x, p.y, p.size, 0.0, std::f64::consts::TAU);
                     ctx.fill();
                 }
                 ParticleKind::Note => {
@@ -6373,7 +6203,7 @@ impl Game {
                 7
             };
             let delay = app.assets.anim("images/boostmeter").map(|a| a.delay.max(1) as f64).unwrap_or(60.0);
-            draw_anim_ex(ctx, app, "images/boostmeter", 140.0, 470.0, stage as f64 * delay, false, 0.0);
+            draw_anim_ex(ctx, app, "images/boostmeter", 162.0, 515.0, stage as f64 * delay, false, 0.0);
         }
         if self.chain_count >= 2 {
             if let Some(kind) = self.chain_kind {
@@ -6617,24 +6447,11 @@ impl Game {
     pub fn on_release(&mut self, app: &mut App, pos: (f64, f64)) {
         self.on_mouse_up(app, pos);
     }
-    pub fn on_drag_move(&mut self, pos: (f64, f64), _touch_lift: bool) {
-        // movement handled through on_mouse_move in lib.rs; keep guest glued
-        if let Some(gi) = self.dragged {
-            self.guests[gi].pos = (pos.0, pos.1 + 31.0);
-        }
-    }
-    pub fn restart_level(&mut self, app: &mut App) {
-        let def = self.def.clone();
-        let arcade = self.arcade;
-        let correct = self.planning_correct;
-        *self = Game::new(app, def, arcade, correct, [None; 3]);
-    }
-    pub fn is_name_screen_ctx(&self) -> bool {
-        false
-    }
+
+
+
 }
 
-pub const FONT_SIMPLIFIED: &str = FONT_COMIC;
 
 
 

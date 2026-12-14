@@ -1,6 +1,6 @@
 //! Canvas drawing helpers + shared screens (options, shop, help, scores).
 
-use crate::state::{App, Lang, Screen, W, H};
+use crate::state::{App, Screen, W, H};
 use web_sys::CanvasRenderingContext2d;
 
 pub const FONT_SCRIPT: &str = "'Allura','Monotype Corsiva',cursive";
@@ -63,9 +63,9 @@ fn mvec_width(family: &str, size: f64, s: &str) -> Option<f64> {
     })
 }
 pub const BURGUNDY: &str = "#6a0047";
-pub const DARK_PURPLE: &str = "#4c1736";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum BtnKind {
     GoldSmall,
     GoldLong,
@@ -594,16 +594,7 @@ fn wrap_rich_text(
 /// Measured height (px) of rich text wrapped at max_w — used to size
 /// speech/tutorial bubbles from the actual layout instead of estimating
 /// from character counts.
-pub fn rich_text_height(
-    ctx: &CanvasRenderingContext2d,
-    text: &str,
-    max_w: f64,
-    font_family: &str,
-    font_size: f64,
-) -> f64 {
-    let (lines, line_h) = wrap_rich_text(ctx, text, max_w, font_family, font_size);
-    lines.len() as f64 * line_h
-}
+
 
 /// Rich text in a fixed box: per-line <center> alignment (relayout align
 /// bit 4 via tag override) and optional vertical centering (align bit 1,
@@ -904,10 +895,7 @@ fn draw_mvec_word(
     })
 }
 
-pub fn text_width(ctx: &CanvasRenderingContext2d, font: &str, s: &str) -> f64 {
-    ctx.set_font(font);
-    text_w(ctx, s)
-}
+
 
 /// Draw text left-aligned at (x, baseline) with .mvec glyph outlines.
 /// Returns false when no metrics exist for the family.
@@ -1356,90 +1344,6 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
     script_button(ctx, app, (650.0, 501.0, 100.0, 44.0), &app.t("close"), BtnKind::GoldLong)
 }
 
-pub fn draw_highscores(ctx: &CanvasRenderingContext2d, app: &mut App, tab_global: &mut bool) {
-    draw_dialog_frame(ctx, app, "dialog");
-    draw_centered_text(
-        ctx,
-        &app.t("highscoreheader"),
-        400.0,
-        180.0,
-        &format!("36px {}", FONT_SCRIPT),
-        BURGUNDY,
-    );
-    let local_sel = !*tab_global;
-    if script_button(
-        ctx, app,
-        (190.0, 200.0, 190.0, 40.0),
-        &app.t("localhighscores"),
-        BtnKind::GoldLong,
-    ) && !local_sel {
-        *tab_global = false;
-    }
-    if script_button(
-        ctx, app,
-        (420.0, 200.0, 190.0, 40.0),
-        &app.t("globalhighscores"),
-        BtnKind::GoldLong,
-    ) && local_sel {
-        *tab_global = true;
-    }
-    if local_sel {
-        let mut scores = app.save.arcade_scores.clone();
-        scores.sort_by(|a, b| b.1.cmp(&a.1));
-        let mut y = 285.0;
-        if scores.is_empty() {
-            draw_centered_text(
-                ctx,
-                &app.t("ui.dialog.highscores.local.label"),
-                400.0,
-                y,
-                &format!("700 18px {}", FONT_COMIC),
-                "#1a1a1a",
-            );
-        }
-        for (i, (name, score, venue)) in scores.iter().take(8).enumerate() {
-            let line = format!("{}. {} — ${} ({})", i + 1, name, score, crate::screens::venue_name(app, *venue));
-            draw_centered_text(
-                ctx,
-                &line,
-                400.0,
-                y,
-                &format!("700 18px {}", FONT_COMIC),
-                "#1a1a1a",
-            );
-            y += 26.0;
-        }
-    } else {
-        rich_text(
-            ctx,
-            &app.t("globalhighscoreinfo"),
-            180.0,
-            280.0,
-            440.0,
-            FONT_COMIC,
-            17.0,
-            "#1a1a1a",
-            true,
-        );
-        draw_centered_text(
-            ctx,
-            &app.t("ui.dialog.highscores.global.connecting.label"),
-            400.0,
-            360.0,
-            &format!("700 17px {}", FONT_COMIC),
-            BURGUNDY,
-        );
-        draw_centered_text(
-            ctx,
-            &app.t("ui.dialog.highscores.global.server_error.message"),
-            400.0,
-            388.0,
-            &format!("16px {}", FONT_COMIC),
-            "#1a1a1a",
-        );
-    }
-}
 
-pub fn lang_is_fr(app: &App) -> bool {
-    app.i18n.lang == Lang::Fr
-}
+
+

@@ -20,6 +20,7 @@ pub struct LevelsFile {
 }
 
 #[derive(Debug, Deserialize, Clone)]
+#[allow(dead_code)]
 pub struct Basic {
     #[serde(rename = "basicSetting")]
     pub setting: Speeds,
@@ -60,6 +61,7 @@ pub struct Speeds {
 }
 
 #[derive(Debug, Deserialize, Clone)]
+#[allow(dead_code)]
 pub struct StatusWidget {
     #[serde(rename = "bgX")]
     pub bg_x: f64,
@@ -130,9 +132,7 @@ pub struct Extra {
 pub struct Settings(pub BTreeMap<String, serde_json::Value>);
 
 impl Settings {
-    pub fn get(&self, key: &str) -> Option<serde_json::Value> {
-        self.0.get(key).cloned()
-    }
+
     pub fn f(&self, key: &str, default: f64) -> f64 {
         self.0.get(key).and_then(|v| v.as_f64()).unwrap_or(default)
     }
@@ -143,12 +143,11 @@ impl Settings {
             .unwrap_or(default)
             .to_string()
     }
-    pub fn has(&self, key: &str) -> bool {
-        self.0.contains_key(key)
-    }
+
 }
 
 #[derive(Debug, Deserialize, Clone)]
+#[allow(dead_code)]
 pub struct TableDef {
     #[serde(rename = "tableID")]
     pub table_id: i64,
@@ -164,6 +163,7 @@ pub struct TableDef {
 }
 
 #[derive(Debug, Deserialize, Clone)]
+#[allow(dead_code)]
 pub struct GuestDef {
     #[serde(rename = "type")]
     pub guest_type: i64,
@@ -245,6 +245,7 @@ pub struct SelectionOpt {
 }
 
 #[derive(Debug, Deserialize, Clone)]
+#[allow(dead_code)]
 pub struct UpgradesDef {
     pub items: Vec<UpgradeItem>,
     pub priority_career: BTreeMap<String, Vec<i64>>,

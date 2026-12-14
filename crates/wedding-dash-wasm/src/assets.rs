@@ -159,13 +159,7 @@ impl FontMetrics {
     }
 
     /// Advance width in px at the given font size (design units).
-    pub fn width(&self, size: f64, s: &str) -> f64 {
-        let scale = self.glyph_scale(size);
-        normalize_accents(s)
-            .chars()
-            .map(|c| self.adv.get(&(c as u32)).copied().unwrap_or(self.space_adv) as f64 * scale)
-            .sum()
-    }
+
 
     /// Per-glyph Y normalization factor (1.0 when unnormalized).
     pub fn glyph_scale_map(&self, cp: u32) -> f64 {
@@ -440,12 +434,7 @@ impl Assets {
         }
     }
 
-    pub fn image_ready(&self, logical: &str) -> bool {
-        match self.resolve(logical) {
-            Some(f) => self.images.borrow().get(&f).cloned().flatten().is_some(),
-            None => false,
-        }
-    }
+
 }
 
 fn file_key(url: &str) -> String {
