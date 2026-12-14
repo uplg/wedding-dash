@@ -22,6 +22,7 @@ struct Shared {
     app: Rc<RefCell<App>>,
     raf_closure: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>,
     last_ts: Rc<RefCell<f64>>,
+    last_dump: Rc<RefCell<f64>>,
 }
 
 fn schedule(shared: Rc<Shared>) {
@@ -162,6 +163,21 @@ fn step(shared: &Shared, ts: f64) {
         screens::hide_name_input(&app);
     }
     app.audio.tick(&app.assets);
+    // Cheatmode-gated debug state dump for automated playthrough tests.
+    if app.save.cheatmode {
+        let due = {
+            let mut ld = shared.last_dump.borrow_mut();
+            if ts - *ld > 200.0 { *ld = ts; true } else { false }
+        };
+        if due {
+            if let Screen::Game(g) = &app.screen {
+                let json = g.debug_json(&app);
+                if let Some(ls) = app.window.local_storage().ok().flatten() {
+                    let _ = ls.set_item("wedding-dash-debug", &json);
+                }
+            }
+        }
+    }
     app.press = None;
     app.release = None;
     if !app.mouse_down {
@@ -266,6 +282,7 @@ pub fn start() {
             app: Rc::new(RefCell::new(app)),
             raf_closure: Rc::new(RefCell::new(None)),
             last_ts: Rc::new(RefCell::new(0.0)),
+            last_dump: Rc::new(RefCell::new(0.0)),
         });
 
         // credits text preload

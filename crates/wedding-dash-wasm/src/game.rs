@@ -732,6 +732,7 @@ pub struct Game {
     // tutorial / note bubble
     pub tut: Option<TutMgr>,
     pub note_bubble_open: bool, // +0x1520
+    pub textbox_click: Option<(f64, f64)>, // debug dump: tutorial textbox center
     pub note_bubble_timer: f64, // +0x151c
     pub note_text: String,
     pub hint_enabled: bool,  // +0x1500
@@ -1284,6 +1285,7 @@ impl Game {
             end_saved: false,
             tut,
             note_bubble_open: true,
+            textbox_click: None,
             note_bubble_timer: 0.0,
             note_text: app.t(&format!("noteText{}.{}", venue, level.unwrap_or(1))),
             hint_enabled: def.settings.f("blaster", 0.0) > 0.5,
@@ -4672,11 +4674,12 @@ impl Game {
         // couple table / stations behind seated guests
         let mut best: Option<(usize, f64)> = None;
         for g in &self.guests {
-            if !g.visible && g.phase != PHASE_BETWEEN {
-                // unspawned holding guests are invisible; still skip them
-                if !g.spawned {
-                    continue;
-                }
+            if !g.visible {
+                // invisible (not yet entered) guests are never hit:
+                // the original slot11 hit-tests visible sprites only.
+                // (Previously BETWEEN-phase pre-enter guests could be
+                // grabbed and seated while invisible/unclickable.)
+                continue;
             }
             if g.phase == PHASE_DONE {
                 continue;
@@ -5281,6 +5284,8 @@ impl Game {
     }
 
     pub fn attach_guest(&mut self, gi: usize, ti: usize, ci: usize) {
+        self.guests[gi].visible = true;
+        self.guests[gi].spawned = true;
         // FUN_0042a4e0 attach branch (clear old slot only if still ours:
         // during swaps the occupant of the target chair is moved first,
         // FUN_00457cb0 order, so its slot must not be wiped here)
@@ -5410,6 +5415,7 @@ impl Game {
     }
 
     pub fn draw(&mut self, app: &mut App) {
+        self.textbox_click = None;
         let ctx = app.ctx.clone();
         let bg = self.def.background.clone().unwrap_or_else(|| "images/bg_backyard.jpg".into());
         draw_image_rect(&ctx, app, &bg, 0.0, 0.0, 800.0, 600.0);
@@ -6164,12 +6170,95 @@ impl Game {
         }
     }
 
+    /// Cheatmode-gated state dump for automated playthrough testing
+    /// (written to localStorage by lib.rs; unused in normal play).
+    pub fn debug_json(&self, app: &App) -> String {
+        let carry_name = |c: Option<CarryKind>| match c {
+            Some(CarryKind::Appetizer) => "\"app\"",
+            Some(CarryKind::Dinner) => "\"din\"",
+            Some(CarryKind::Cake) => "\"cake\"",
+            Some(CarryKind::Gift) => "\"gift\"",
+            Some(CarryKind::MusicSheet) => "\"sheet\"",
+            Some(CarryKind::Drink) => "\"drink\"",
+            None => "null",
+        };
+        let mut s = String::with_capacity(8192);
+        s.push_str(&format!(
+            "{{\"time\":{},\"score\":{},\"state\":{},\"chain\":{},\"chain_kind\":{},\"mood_boosts\":{},\"hint_ready\":{},\"paused\":{},\"active\":{},\"quinn_sel\":{},\"guests\":[",
+            self.time_ms as i64, self.score, self.state, self.chain_count,
+            self.chain_kind.unwrap_or(-1), self.mood_boosts,
+            self.hint_timer > 59999.0, self.overlay.is_some(), self.active_server,
+            self.quinn_selected as i32
+        ));
+        for (i, g) in self.guests.iter().enumerate() {
+            if i > 0 { s.push(','); }
+            let (bx1, by1, bx2, by2) = self.guest_bounds(app, i);
+            let (hw, hh, hrx, hry) = Self::frame_dims_at(app, &self.char_anim(app, g), app.time_ms, 0.0);
+            let (hx1, hy1, hx2, hy2) = (g.pos.0 - hrx, g.pos.1 - hry, g.pos.0 - hrx + hw, g.pos.1 - hry + hh);
+            s.push_str(&format!(
+                "{{\"id\":{},\"x\":{},\"y\":{},\"desire\":{},\"phase\":{},\"anim\":{},\"course\":{},\"table\":{},\"chair\":{},\"type\":{},\"match\":{},\"pat\":{:.0},\"patmax\":{:.0},\"click\":[{:.0},{:.0}],\"b\":[{:.0},{:.0},{:.0},{:.0}],\"hb\":[{:.0},{:.0},{:.0},{:.0}],\"an\":\"{}\",\"vis\":{},\"spn\":{}}}",
+                i, g.pos.0 as i64, g.pos.1 as i64, g.desire, g.phase, g.anim, g.course_idx,
+                g.table.map(|t| t as i64).unwrap_or(-1),
+                g.chair.map(|c| c.1 as i64).unwrap_or(-1),
+                g.guest_type, g.match_type, g.patience, g.patience_max,
+                g.pos.0 as i64, (g.pos.1 - 40.0) as i64,
+                bx1, by1, bx2, by2,
+                hx1, hy1, hx2, hy2,
+                self.char_anim(app, g).replace('\\', "").replace('"', ""),
+                g.visible as i32, g.spawned as i32
+            ));
+        }
+        s.push_str("],\"servers\":[");
+        let mut first = true;
+        let mut push_srv = |s: &mut String, srv: &Server| {
+            if !first { s.push(','); }
+            first = false;
+            s.push_str(&format!(
+                "{{\"carry\":[{},{}],\"q\":{},\"x\":{},\"y\":{}}}",
+                carry_name(srv.carrying[0]), carry_name(srv.carrying[1]),
+                srv.queue.len(), srv.pos.0 as i64, srv.pos.1 as i64
+            ));
+        };
+        for srv in &self.servers { push_srv(&mut s, srv); }
+        push_srv(&mut s, &self.quinn);
+        s.push_str("],\"alerts\":[");
+        for (i, a) in self.alerts.iter().enumerate() {
+            if i > 0 { s.push(','); }
+            let (cx, cy) = if a.category == ALERT_DYNAMIC { a.pos } else { (a.pos.0 + 45.0, a.pos.1 + 45.0) };
+            s.push_str(&format!("{{\"cat\":{},\"active\":{},\"click\":[{:.0},{:.0}]}}", a.category, a.active as i32, cx, cy));
+        }
+        s.push_str("],\"slots\":[");
+        for (i, (c, (cx, cy))) in Self::slot_centers(self.chef_table_tier).iter().enumerate() {
+            if i > 0 { s.push(','); }
+            s.push_str(&format!("{{\"c\":{},\"x\":{:.0},\"y\":{:.0}}}", c, 518.0 + cx, 30.0 + cy - 20.0));
+        }
+        let tb = self.textbox_click.or(if self.note_bubble_open { Some((325.0, 500.0)) } else { None });
+        let wine = if self.def.extra.use_wine_table.unwrap_or(0.0) > 0.5 { "[758,295]" } else { "null" };
+        let cannon = if self.hint_enabled { "[162,515]" } else { "null" };
+        s.push_str(&format!(
+            "],\"ready\":[{},{},{}],\"textbox\":{},\"tut\":{},\"stations\":{{\"wine\":{},\"dj\":[745,552],\"couple\":[340,150],\"dishbin\":[769,396],\"champagne\":[50,470],\"cannon\":{}}}}}",
+            self.chef_ready[0], self.chef_ready[1], self.chef_ready[2],
+            match tb { Some((x, y)) => format!("[{:.0},{:.0}]", x, y), None => "null".to_string() },
+            match &self.tut {
+                Some(t) => format!(
+                    "{{\"cur\":\"{}\",\"rp\":{},\"rc\":{},\"pause_pickup\":{},\"pause_seating\":{},\"done\":{}}}",
+                    t.current.replace('\\', "").replace('"', ""), t.restrict_pickup, t.restrict_chair,
+                    t.pause_server_pickup as i32, t.pause_seating as i32, t.done as i32
+                ),
+                None => "null".to_string(),
+            },
+            wine, cannon
+        ));
+        s
+    }
+
     fn draw_textbox(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d, x: f64, y: f64, text: &str) {
         // THintBox (FUN_004200d0 ctor): hintbg.png 300x200, Arial15 text
         // child rel (68,45) size 175x118 align center+middle
         // (FUN_004373c0), positioned by FUN_0041e6c0 setPos(x,y)
         let dest_x = x.clamp(0.0, 800.0 - 300.0);
         let dest_y = y.clamp(0.0, 600.0 - 200.0);
+        self.textbox_click = Some((dest_x + 150.0, dest_y + 100.0));
         draw_image(ctx, app, "backgrounds/hintbg.png", dest_x, dest_y);
         rich_text_box(ctx, text, dest_x + 68.0, dest_y + 45.0, 175.0, 118.0, FONT_ARIAL, 15.0, "#1a1a1a", true, true);
     }
