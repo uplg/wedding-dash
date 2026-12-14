@@ -4779,8 +4779,7 @@ impl Game {
         }
         // Quinn alerts (registry items by category / sprite bounds)
         if self.alert_click(app, pos) {
-            self.hint_timer = 0.0;
-            return;
+                        return;
         }
         // Table gifts / music sheets: hit the item sprite itself
         // (topmost, last guest wins — as in the original sprite hit
@@ -4798,8 +4797,7 @@ impl Game {
             };
             if Self::in_rect(pos, rx - 6.0, ry - 6.0, w + 12.0, h + 12.0) {
                 if self.guest_click(app, gi) {
-                    self.hint_timer = 0.0;
-                    return;
+                                        return;
                 }
                 break;
             }
@@ -4807,8 +4805,7 @@ impl Game {
         // guests
         if let Some(gi) = self.guest_at_point(app, pos) {
             if self.guest_click(app, gi) {
-                self.hint_timer = 0.0;
-                return;
+                                return;
             }
         }
         // stations
@@ -4898,11 +4895,11 @@ impl Game {
         // active-server anim tick, hint timer reset, fx_quinn_boost_meter
         // at the hint sprite, patience boost for seated-range guests
         app.sfx("audio/sfx/confetti_blaster.ogg");
+        self.hint_timer = 0.0;
         if self.quinn_selected {
             self.quinn_happy();
         }
-        self.hint_timer = 0.0;
-        self.hint_flash = 0.0;
+                self.hint_flash = 0.0;
         self.particles_burst(ParticleKind::Sparkle, 185.0, 470.0, 8, app);
         for gi in 0..self.guests.len() {
             if self.guests[gi].anim_seated_range() {
@@ -5005,8 +5002,7 @@ impl Game {
                 }
                 self.quinn_selected = false;
                 self.tut_emit(app, "WAITRESS_SELECTED", 0);
-                self.hint_timer = 0.0;
-                return;
+                                return;
             }
         }
         if (pos.0 - self.quinn.pos.0).abs() < 36.0 && (pos.1 - self.quinn.pos.1).abs() < 62.0 && pos.1 <= self.quinn.pos.1 + 8.0 {
@@ -5016,8 +5012,7 @@ impl Game {
                 self.particles_burst(ParticleKind::Heart, 340.0, 105.0, 8, app);
             }
             self.tut_emit(app, "WAITRESS_SELECTED", 1);
-            self.hint_timer = 0.0;
-            return;
+                        return;
         }
         // menu panel (topmost sprite over the serving counter): its
         // course icons enqueue that course's first plate; clicks on
@@ -5030,8 +5025,7 @@ impl Game {
                         let course = i;
                         if self.tut_pickup_allowed(match course { 0 => ITEM_APPETIZER, 1 => ITEM_DINNER, _ => ITEM_CAKE }) {
                             if self.enqueue_station_active(TaskDest::Plate(course, center)) {
-                                self.hint_timer = 0.0;
-                            }
+                                                            }
                         }
                     }
                     return;
@@ -5043,16 +5037,14 @@ impl Game {
         if let Some((course, center)) = self.plate_at(pos) {
             if self.tut_pickup_allowed(match course { 0 => ITEM_APPETIZER, 1 => ITEM_DINNER, _ => ITEM_CAKE }) {
                 if self.enqueue_station_active(TaskDest::Plate(course, center)) {
-                    self.hint_timer = 0.0;
-                }
+                                    }
             }
             return;
         }
         // chef serving table body
         if Self::in_rect(pos, SERVING.0, SERVING.1, 282.0, 200.0) {
             if self.enqueue_station_active(TaskDest::Station(StationKind::ChefTable)) {
-                self.hint_timer = 0.0;
-            }
+                            }
             return;
         }
         // couple head table (slot24 1303): gift delivery; if the
@@ -5074,23 +5066,20 @@ impl Game {
                 }
                 self.mood_fix_pending = true;
                 if self.enqueue_quinn_station(TaskDest::Station(StationKind::CoupleTable)) {
-                    self.hint_timer = 0.0;
-                }
+                                    }
                 return;
             }
             // FUN_0043e740: active server walks to the couple table
             // (arrival delivers a carried gift if any, else nothing)
             if self.enqueue_station_active(TaskDest::Station(StationKind::CoupleTable)) {
-                self.hint_timer = 0.0;
-            }
+                            }
             return;
         }
         // wine table (only when level uses it)
         let use_wine = self.def.extra.use_wine_table.unwrap_or(0.0) > 0.5;
         if use_wine && Self::in_rect(pos, WINE_TABLE.0, WINE_TABLE.1, 84.0, 90.0) {
             if self.enqueue_station_active(TaskDest::Station(StationKind::WineTable)) {
-                self.hint_timer = 0.0;
-            }
+                            }
             return;
         }
         // drink/champagne station (+0xad0, item 1306): enqueues to the
@@ -5103,8 +5092,7 @@ impl Game {
                 // (*(game+0xaf0) < 1 -> wrong-choice sound), enqueue Quinn
                 if self.mood_boosts >= 1 {
                     if self.enqueue_alert_task_quinn_station_champagne() {
-                        self.hint_timer = 0.0;
-                    }
+                                            }
                 } else {
                     app.sfx("audio/sfx/planning_wrong_choice.ogg");
                 }
@@ -5114,16 +5102,14 @@ impl Game {
         // music table / DJ
         if Self::in_rect(pos, MUSIC_TABLE_RECT.0, MUSIC_TABLE_RECT.1, MUSIC_TABLE_RECT.2, MUSIC_TABLE_RECT.3) {
             if self.enqueue_station_active(TaskDest::Station(StationKind::MusicTable)) {
-                self.hint_timer = 0.0;
-            }
+                            }
             return;
         }
         // dish bin
         if Self::in_rect(pos, DISHBIN.0 - 6.0, DISHBIN.1 - 4.0, 62.0, 92.0) {
             if !self.tut_pause_dishbin() {
                 if self.enqueue_station_active(TaskDest::Station(StationKind::DishBin)) {
-                    self.hint_timer = 0.0;
-                }
+                                    }
             }
             return;
         }
@@ -5226,8 +5212,7 @@ impl Game {
                 DESIRE_MATCH => self.match_couple_eval(app, gi),
                 _ => self.seat_evaluate(app, gi, ti, ci),
             }
-            self.hint_timer = 0.0;
-            return;
+                        return;
         }
         // return to original chair/queue
         if let Some((oti, oci)) = orig {
