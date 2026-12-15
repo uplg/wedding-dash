@@ -18,7 +18,8 @@ dialogs, Endless shop) in English and French, through the cheatmode-only
 `wd_goto` API.
 
 Options: `--parallel N` (default 4), `--upgrades all|none|N` (owned upgrades,
-default all), `--chrome PATH` (or `CHROME=`). Results also go to
+default all), `--chrome PATH` (or `CHROME=`), `--set k=v,...` (strategy
+knobs), `--search N`, `--best`, `--lang fr`, `--overflows`. Results also go to
 `last-results.json`; the exit code is non-zero if any level hit a JS error
 (a Rust panic shows up as one).
 
@@ -44,10 +45,18 @@ Runs are reproducible: each level uses a fixed seed and the bot owns the
 clock, so a pure refactor must give byte-identical results (compare
 `last-results.json` before/after).
 
-Current level of play (all upgrades): 20 of the 50 weddings won, every
-waitress is driven (upgrades allow up to three), and Endless gets through
-several goals. Food chains stay short (the chef only holds 2-3 plates per
-course); that is the next thing to improve.
+Current level of play (all upgrades): every one of the 50 weddings is won
+at the **expert** score. With the default strategy 38 are expert in one
+try; `--search N` tries up to N strategy variants per level (same game
+seed) and saved the winners in `expert-knobs.json`, which `--best` replays
+(`node run.mjs all --best` -> 50/50 expert in ~20 s; CI runs it). Endless
+receptions last 8 to 11 minutes and pass up to five goals.
+
+Strategy, in short: all waitresses serve one item type at a time and keep
+it while anyone wants it or is about to (chains pay n x base for the n-th
+delivery in a row); a new chain waits a few seconds for the next wave to
+join it; song requests (no chain) fill free hands; seating picks the best
+(guest, chair) pair of the whole queue with the game's own rules.
 
 Pointer actions go through the game's real input handlers
 (`on_mouse_down/move/up`), so hit-testing bugs show up as stalls.

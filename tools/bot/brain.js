@@ -98,7 +98,7 @@ function pickChair(s, g, guestsById) {
 }
 
 export async function playLevel(m, venue, level, opts = {}) {
-  const step = opts.stepMs ?? 120; // game ms between decisions
+  const step = opts.step ?? opts.stepMs ?? 120; // game ms between decisions
   const maxGameMs = opts.maxGameMs ?? 15 * 60 * 1000;
   const log = [];
   const say = (t, msg) => opts.verbose && log.push(`[${(t / 1000).toFixed(1)}s] ${msg}`);
@@ -275,7 +275,7 @@ function waitingFor(s, live, it, pending, t) {
 function chooseFocus(s, live, pending, t, opts, prev) {
   // tutorial "RestrictServerPickUpTo...": only that item type can be taken
   if (s.tut && !s.tut.done && s.tut.rp > 0) return s.tut.rp;
-  const base = { 1: 40, 2: 40, 3: 40, 4: 10, 7: 0 };
+  const base = { 1: 40, 2: 40, 3: 40, 4: opts.giftBase ?? 10, 7: 0 };
   const n = {};
   for (const it of [1, 2, 3, 4, 7]) n[it] = live.filter((g) => g.desire === DESIRE_OF_ITEM[it] && g.phase === PHASE.ACTIVE && g.table >= 0).length;
   const carrying = (it) => s.servers.slice(0, -1).some((w) => w.carry.some((c) => ITEM_OF_CARRY[c] === it));
@@ -296,6 +296,9 @@ function chooseFocus(s, live, pending, t, opts, prev) {
   let bestV = -1;
   for (const it of [1, 2, 3, 4]) {
     if (!n[it]) continue;
+    // a new chain starts with at least minGroup guests (unless it is all
+    // there will be: nobody else is coming for it)
+    if (it !== prev && n[it] < (opts.minGroup ?? 3) && coming(it) > 0) continue;
     const v = base[it] * n[it] * (n[it] + 1) / 2;
     if (v > bestV) { bestV = v; best = it; }
   }

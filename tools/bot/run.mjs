@@ -10,6 +10,9 @@
 //            --overflows (report texts that do not fit, see overflows.mjs)
 //            --lang en|fr (game language, default en)
 //            --set k=v,... (brain.js strategy knobs, e.g. urgent=0.1)
+//            --search N (try up to N strategy variants per level for expert;
+//                        winners are saved to expert-knobs.json)
+//            --best (replay the saved winning variant of each level)
 //
 // Needs a fresh wasm build in web/pkg (see README) and `npm install` here.
 import http from 'node:http';
@@ -39,6 +42,13 @@ const verbose = flag('--verbose');
 // also collect text-overflow reports while playing (slower: real frames)
 const overflows = flag('--overflows');
 const lang = opt('--lang', 'en');
+// --search N: per level, try up to N strategy variants until one reaches
+// the expert score (same game seed: it searches a strategy, not luck)
+const search = parseInt(opt('--search', '0'), 10);
+// expert-knobs.json: the variant --search found per level; --best replays them
+const KNOBS_FILE = path.join(HERE, 'expert-knobs.json');
+const useBest = flag('--best');
+const bestKnobs = fs.existsSync(KNOBS_FILE) ? JSON.parse(fs.readFileSync(KNOBS_FILE, 'utf8')) : {};
 // strategy knobs for brain.js: --set urgent=0.1,holdUrgent=0.3
 const knobs = Object.fromEntries((opt('--set', '') || '').split(',').filter(Boolean).map((kv) => {
   const [k, v] = kv.split('=');
@@ -80,7 +90,43 @@ const save = {
 };
 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--mute-audio'] });
-async function play([venue, level]) {
+function variants(n) {
+  const axes = {
+    gatherMs: [6000, 3000, 10000, 0], urgent: [0.12, 0.05, 0.2], holdUrgent: [0.35, 0.2, 0.5],
+    waitUrgent: [0.4, 0.25, 0.6], seatWait: [1.1, 0.4], lookahead: [true, false], step: [120, 80],
+    giftBase: [10, 40, 2], minGroup: [3, 1, 2],
+  };
+  const out = [{}];
+  for (const [k, vals] of Object.entries(axes)) for (const v of vals.slice(1)) out.push({ [k]: v });
+  let x = 12345; // deterministic pseudo-random combinations after that
+  const rnd = (m) => { x = (x * 1103515245 + 12345) % 2147483648; return x % m; };
+  while (out.length < n) {
+    const c = {};
+    for (const [k, vals] of Object.entries(axes)) c[k] = vals[rnd(vals.length)];
+    out.push(c);
+  }
+  return out.slice(0, n);
+}
+
+async function play(job) {
+  const key = `${job[0]}-${job[1]}`;
+  if (useBest && bestKnobs[key]) {
+    const r = await playOnce(job, { ...knobs, ...bestKnobs[key] });
+    r.knobs = bestKnobs[key];
+    return r;
+  }
+  if (!search || job[1] === 0) return playOnce(job, knobs);
+  let best = null;
+  for (const v of variants(search)) {
+    const r = await playOnce(job, { ...knobs, ...v });
+    r.knobs = v;
+    if (!best || (r.score ?? -1) > (best.score ?? -1) || r.errors.length) best = r;
+    if (r.errors.length || (r.expert && r.score >= r.expert)) break;
+  }
+  return best;
+}
+
+async function playOnce([venue, level], knobs) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e).split('\n')[0]));
@@ -115,7 +161,8 @@ await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async
     const sc = r.score !== undefined ? ` ${r.score}/${r.pass}${r.level && r.expert && r.score >= r.expert ? ' EXPERT' : ''}` : '';
     const gt = r.t ? ` game ${(r.t / 1000).toFixed(0)}s` : '';
     const up = r.level === 0 && r.upgrades !== undefined ? ` upgrades ${r.upgrades}` : '';
-    console.log(`${name.padEnd(5)} ${r.status.padEnd(7)}${sc}${gt}${up} (wall ${r.wall}s)${r.errors.length ? ` ERRORS: ${r.errors.join(' | ')}` : ''}${r.why ? ` ${r.why}` : ''}${r.tut ? ` tut=${r.tut}` : ''}`);
+    const kn = r.knobs && Object.keys(r.knobs).length ? ` knobs ${JSON.stringify(r.knobs)}` : '';
+    console.log(`${name.padEnd(5)} ${r.status.padEnd(7)}${sc}${gt}${up}${kn} (wall ${r.wall}s)${r.errors.length ? ` ERRORS: ${r.errors.join(' | ')}` : ''}${r.why ? ` ${r.why}` : ''}${r.tut ? ` tut=${r.tut}` : ''}`);
     for (const o of r.overflows ?? []) console.log(`    overflow ${o}`);
     if (verbose && r.breakdown) console.log('   ', JSON.stringify(r.breakdown), '\n    chains:', r.chains);
     if (verbose && r.log) console.log(r.log.join('\n'));
@@ -124,6 +171,11 @@ await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async
 await browser.close();
 server.close();
 
+if (search) {
+  for (const r of results) if (r.level && r.expert && r.score >= r.expert) bestKnobs[`${r.venue}-${r.level}`] = r.knobs ?? {};
+  const sorted = Object.fromEntries(Object.keys(bestKnobs).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map((k) => [k, bestKnobs[k]]));
+  fs.writeFileSync(KNOBS_FILE, JSON.stringify(sorted, null, 1) + '\n');
+}
 const count = (st) => results.filter((r) => r.status === st).length;
 const experts = results.filter((r) => r.level && r.expert && r.score >= r.expert).length;
 console.log(`\n${results.length} levels: ${count('WIN')} won (${experts} expert), ${count('LOSE')} lost, ${results.length - count('WIN') - count('LOSE')} other, ` +
