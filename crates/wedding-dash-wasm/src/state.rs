@@ -67,7 +67,10 @@ impl I18n {
     }
 }
 
+// `serde(default)`: a save written by an older build (missing fields) must
+// still load instead of being silently replaced by an empty save.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
 pub struct Player {
     pub name: String,
     /// venue -> level -> best score
@@ -114,6 +117,7 @@ impl Player {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SaveData {
     pub lang: Option<String>,
     pub music_volume: f64,
@@ -123,7 +127,6 @@ pub struct SaveData {
     pub players: Vec<Player>,
     /// local endless high scores: (name, score, venue)
     pub arcade_scores: Vec<(String, i64, u32)>,
-    #[serde(default)]
     pub cheatmode: bool,
 }
 impl Default for SaveData {
@@ -366,6 +369,9 @@ impl App {
                 if let Ok(d) = serde_json::from_str::<SaveData>(&s) {
                     return d;
                 }
+                // Unreadable save: keep a copy before the next store_save()
+                // overwrites it with a fresh profile list.
+                let _ = storage.set_item(&format!("{key}-unreadable-backup"), &s);
             }
             if key == "wedding-dash-test-v1" {
                 let seeded = self.test_seed();

@@ -301,6 +301,10 @@ pub fn start() {
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
                 let _ = ev.prevent_default();
+                // a second finger must not start a new press mid-drag
+                if !ev.is_primary() {
+                    return;
+                }
                 let mut app = s.app.borrow_mut();
                 app.audio.ensure();
                 let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
@@ -406,17 +410,18 @@ pub fn start() {
                 match ev.code().as_str() {
                     "Space" => {
                         ev.prevent_default();
+                        if ev.repeat() {
+                            return;
+                        }
                         with_game(&mut app, |app, g| g.switch_server(app));
                     }
                     "Escape" | "KeyP" => {
                         if app.options_open {
                             app.options_open = false;
                         } else {
-                            with_game(&mut app, |app2, g| {
-                                if matches!(app2.screen, Screen::Game(_)) {
-                                    g.toggle_pause(app2);
-                                }
-                            });
+                            // with_game() already checked we are in a level
+                            // (app.screen is Screen::Taken inside the closure)
+                            with_game(&mut app, |app2, g| g.toggle_pause(app2));
                         }
                     }
                     "KeyM" => {

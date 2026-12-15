@@ -2549,7 +2549,8 @@ impl Game {
             }
             17 | 18 | -1 => {}
             8 | 9 => {
-                self.guests[gi].special_threshold = self.guests[gi].special_threshold; // timestamp set in original via clock; kept as-is
+                // the original also stamps special_threshold with the clock
+                // here; the port keeps the current value
                 self.desire_effect(app, code, gi);
             }
             0 => {
@@ -3868,7 +3869,7 @@ impl Game {
 
     fn quinn_deliver_guest(&mut self, app: &mut App, gi: usize) {
         // FUN_00451440 -> FUN_004512a0: tissue/coffee fixes only
-        self.guests[gi].anim = self.guests[gi].anim; // FUN_00429f10 guest counter-- (cosmetic)
+        // FUN_00429f10 (guest counter--) is cosmetic and not ported
         let desire = self.guests[gi].desire;
         if desire != DESIRE_TISSUE && desire != DESIRE_COFFEE {
             return;
@@ -4658,7 +4659,7 @@ impl Game {
     }
 
     pub fn switch_server(&mut self, app: &mut App) {
-        if self.servers.len() > 1 {
+        if self.servers.len() > 1 && self.state == STATE_PLAYING && self.overlay.is_none() {
             self.active_server = (self.active_server + 1) % self.servers.len();
             app.sfx("audio/sfx/switch_waitress.ogg");
             self.tut_emit(app, "WAITRESS_SELECTED", 0);
@@ -5042,7 +5043,6 @@ impl Game {
         self.drag_orig_pos = self.guests[gi].pos;
         self.detach_guest(gi);
         self.dragged = Some(gi);
-        self.guests[gi].anim = if self.guests[gi].table.is_some() { self.guests[gi].anim } else { self.guests[gi].anim };
         app.sfx("audio/sfx/pickup_guest.ogg");
         self.tut_emit(app, "GUEST_CLICKED", 0);
     }
@@ -6584,10 +6584,17 @@ impl Game {
     }
 
     fn restart_arcade(&mut self, app: &mut App) {
-        let def = self.def.clone();
+        // Restart from the pristine level data: self.def has been mutated
+        // during play (arcade_goal_check doubles passScore at each goal).
         let venue = self.venue;
+        let def = app
+            .data
+            .arcade
+            .iter()
+            .find(|l| l.venue == venue)
+            .cloned()
+            .unwrap_or_else(|| self.def.clone());
         *self = Game::new(app, def, true, 0, [None; 3]);
-        let _ = venue;
     }
 }
 

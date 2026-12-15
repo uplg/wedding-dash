@@ -447,6 +447,10 @@ fn file_key(url: &str) -> String {
 pub async fn load_image_bitmap(window: &Window, url: &str) -> Option<ImageBitmap> {
     let resp_val = window.fetch_with_str(url).await.ok()?;
     let resp: web_sys::Response = resp_val.dyn_into().ok()?;
+    // a 404 page is still a resolved fetch: never treat it as the asset
+    if !resp.ok() {
+        return None;
+    }
     let blob_promise: Promise = resp.blob().ok()?;
     let blob_val = JsFuture::from(blob_promise).await.ok()?;
     let blob: web_sys::Blob = blob_val.dyn_into().ok()?;
@@ -458,6 +462,10 @@ pub async fn load_image_bitmap(window: &Window, url: &str) -> Option<ImageBitmap
 pub async fn fetch_text(window: &Window, url: &str) -> Option<String> {
     let resp_val = window.fetch_with_str(url).await.ok()?;
     let resp: web_sys::Response = resp_val.dyn_into().ok()?;
+    // a 404 page is still a resolved fetch: never treat it as the asset
+    if !resp.ok() {
+        return None;
+    }
     let text_promise: Promise = resp.text().ok()?;
     let val = JsFuture::from(text_promise).await.ok()?;
     val.as_string()
@@ -466,6 +474,10 @@ pub async fn fetch_text(window: &Window, url: &str) -> Option<String> {
 pub async fn fetch_bytes(window: &Window, url: &str) -> Option<js_sys::Uint8Array> {
     let resp_val = window.fetch_with_str(url).await.ok()?;
     let resp: web_sys::Response = resp_val.dyn_into().ok()?;
+    // a 404 page is still a resolved fetch: never treat it as the asset
+    if !resp.ok() {
+        return None;
+    }
     let buf_promise: Promise = resp.array_buffer().ok()?;
     let val = JsFuture::from(buf_promise).await.ok()?;
     Some(js_sys::Uint8Array::new(&val))

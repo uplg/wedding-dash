@@ -153,7 +153,7 @@ impl AudioEngine {
     pub fn stop_music(&self) {
         *self.desired_music.borrow_mut() = String::new();
         if let Some(prev) = self.music_source.borrow_mut().take() {
-            let _ = prev.disconnect();
+            stop_source(&prev);
         }
         *self.playing_music.borrow_mut() = String::new();
     }
@@ -178,7 +178,7 @@ impl AudioEngine {
             }
         };
         if let Some(prev) = self.music_source.borrow_mut().take() {
-            let _ = prev.disconnect();
+            stop_source(&prev);
         }
         if let (Ok(src), Some(gain)) =
             (ctx.create_buffer_source(), self.music_gain.borrow().clone())
@@ -191,4 +191,13 @@ impl AudioEngine {
             *self.playing_music.borrow_mut() = desired;
         }
     }
+}
+
+/// Stop and detach a looping source. Disconnecting alone is not enough:
+/// a started looping AudioBufferSourceNode keeps running (and stays alive)
+/// until stop() is called, so every music change leaked one.
+#[allow(deprecated)]
+fn stop_source(src: &AudioBufferSourceNode) {
+    let _ = src.stop();
+    let _ = src.disconnect();
 }

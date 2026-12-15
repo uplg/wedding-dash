@@ -258,15 +258,19 @@ fn draw_button_image(
     if let Some(img) = app.assets.image(path) {
         let iw = img.width() as f64;
         let ih = img.height() as f64;
-        let cap = (iw * 0.25).min(w * 0.4);
+        // source caps are a fixed quarter of the image; on narrow buttons
+        // the destination caps shrink and the corners are scaled down
+        // (previously the source slice shrank too, cropping the corners)
+        let src_cap = iw * 0.25;
+        let cap = src_cap.min(w * 0.4);
         let _ = ctx.draw_image_with_image_bitmap_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
-            &img, 0.0, 0.0, cap * (iw / iw), ih, x, y, cap, h,
+            &img, 0.0, 0.0, src_cap, ih, x, y, cap, h,
         );
         let _ = ctx.draw_image_with_image_bitmap_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
-            &img, cap, 0.0, iw - 2.0 * cap, ih, x + cap, y, (w - 2.0 * cap).max(1.0), h,
+            &img, src_cap, 0.0, iw - 2.0 * src_cap, ih, x + cap, y, (w - 2.0 * cap).max(1.0), h,
         );
         let _ = ctx.draw_image_with_image_bitmap_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
-            &img, iw - cap, 0.0, cap, ih, x + w - cap, y, cap, h,
+            &img, iw - src_cap, 0.0, src_cap, ih, x + w - cap, y, cap, h,
         );
     } else {
         app.assets.request(path);
