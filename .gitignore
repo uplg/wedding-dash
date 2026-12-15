@@ -9,3 +9,8 @@ original-fr/
 tools/ghidra/decompiled/
 tools/ghidra/lua-raw/
 tools/ghidra/lua-dis/
+
+# playtest bot
+tools/bot/node_modules/
+tools/bot/last-results.json
+tools/bot/screens/

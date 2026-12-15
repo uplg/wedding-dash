@@ -132,18 +132,12 @@ pub struct Extra {
 pub struct Settings(pub BTreeMap<String, serde_json::Value>);
 
 impl Settings {
-
     pub fn f(&self, key: &str, default: f64) -> f64 {
         self.0.get(key).and_then(|v| v.as_f64()).unwrap_or(default)
     }
     pub fn s(&self, key: &str, default: &str) -> String {
-        self.0
-            .get(key)
-            .and_then(|v| v.as_str())
-            .unwrap_or(default)
-            .to_string()
+        self.0.get(key).and_then(|v| v.as_str()).unwrap_or(default).to_string()
     }
-
 }
 
 #[derive(Debug, Deserialize, Clone)]

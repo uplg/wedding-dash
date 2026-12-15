@@ -31,15 +31,9 @@ pub struct I18n {
 }
 impl I18n {
     pub fn new(fr_preferred: bool) -> Self {
-        let en: HashMap<String, String> =
-            serde_json::from_str(crate::data::STRINGS_EN_JSON).unwrap_or_default();
-        let fr: HashMap<String, String> =
-            serde_json::from_str(crate::data::STRINGS_FR_JSON).unwrap_or_default();
-        I18n {
-            en,
-            fr,
-            lang: if fr_preferred { Lang::Fr } else { Lang::En },
-        }
+        let en: HashMap<String, String> = serde_json::from_str(crate::data::STRINGS_EN_JSON).unwrap_or_default();
+        let fr: HashMap<String, String> = serde_json::from_str(crate::data::STRINGS_FR_JSON).unwrap_or_default();
+        I18n { en, fr, lang: if fr_preferred { Lang::Fr } else { Lang::En } }
     }
     pub fn t(&self, key: &str) -> String {
         let primary = match self.lang {
@@ -53,9 +47,7 @@ impl I18n {
     }
     ///%d / %%d placeholders (original strings use printf style)
     pub fn t_fmt(&self, key: &str, value: i64) -> String {
-        self.t(key)
-            .replace("%%d", &value.to_string())
-            .replace("%d", &value.to_string())
+        self.t(key).replace("%%d", &value.to_string()).replace("%d", &value.to_string())
     }
     /// %1% %2% placeholders
     pub fn t_args(&self, key: &str, args: &[&str]) -> String {
@@ -67,7 +59,10 @@ impl I18n {
     }
 }
 
+// `serde(default)`: a save written by an older build (missing fields) must
+// still load instead of being silently replaced by an empty save.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(default)]
 pub struct Player {
     pub name: String,
     /// venue -> level -> best score
@@ -75,24 +70,21 @@ pub struct Player {
     pub lifetime_earned: i64,
     pub spent: i64,
     pub upgrades: Vec<i64>,
+    /// Endless Reception upgrades ("arcadeUpgradeFlag"): a list separate
+    /// from the career one, one free pick per goal reached
+    pub arcade_upgrades: Vec<i64>,
     pub seen_intro_comic: bool,
     pub rules_seen: Vec<String>,
 }
 impl Player {
     pub fn new(name: String) -> Self {
-        Player {
-            name,
-            ..Default::default()
-        }
+        Player { name, ..Default::default() }
     }
     pub fn balance(&self) -> i64 {
         self.lifetime_earned - self.spent
     }
     pub fn best(&self, venue: u32, level: u32) -> Option<i64> {
-        self.completed
-            .get(&venue.to_string())
-            .and_then(|m| m.get(&level.to_string()))
-            .copied()
+        self.completed.get(&venue.to_string()).and_then(|m| m.get(&level.to_string())).copied()
     }
     pub fn level_done(&self, venue: u32, level: u32) -> bool {
         self.best(venue, level).is_some()
@@ -101,19 +93,12 @@ impl Player {
         venue <= 1 || self.level_done(venue - 1, 10)
     }
     pub fn level_unlocked(&self, venue: u32, level: u32) -> bool {
-        if level <= 1 {
-            self.venue_unlocked(venue)
-        } else {
-            self.level_done(venue, level - 1)
-        }
-    }
-
-    pub fn upgrade_tier(&self, ids: &[i64]) -> i64 {
-        ids.iter().filter(|id| self.upgrades.contains(id)).count() as i64
+        if level <= 1 { self.venue_unlocked(venue) } else { self.level_done(venue, level - 1) }
     }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SaveData {
     pub lang: Option<String>,
     pub music_volume: f64,
@@ -123,7 +108,6 @@ pub struct SaveData {
     pub players: Vec<Player>,
     /// local endless high scores: (name, score, venue)
     pub arcade_scores: Vec<(String, i64, u32)>,
-    #[serde(default)]
     pub cheatmode: bool,
 }
 impl Default for SaveData {
@@ -143,21 +127,63 @@ impl Default for SaveData {
 
 pub enum Screen {
     Taken,
-    Splash { t: f64 },
+    Splash {
+        t: f64,
+    },
     MainMenu,
-    ChoosePlayer { selected: Option<String>, confirm_delete: bool },
-    EnterName { after: EnterAfter, error: Option<String> },
-    Comic { page: usize, caption: usize, caption_t: f64, after: ComicAfter },
-    Metamap { venue: u32, selected: u32 },
-    ArcadeSelect { selected: u32 },
-    LevelIntro { venue: u32, level: u32, planning: bool, choices: [Option<usize>; 3], revealed: bool, tip: bool },
-    Shop { venue: u32, after: ShopAfter },
+    ChoosePlayer {
+        selected: Option<String>,
+        confirm_delete: bool,
+    },
+    EnterName {
+        after: EnterAfter,
+        error: Option<String>,
+    },
+    Comic {
+        page: usize,
+        caption: usize,
+        caption_t: f64,
+        after: ComicAfter,
+    },
+    Metamap {
+        venue: u32,
+        selected: u32,
+    },
+    ArcadeSelect {
+        selected: u32,
+    },
+    LevelIntro {
+        venue: u32,
+        level: u32,
+        planning: bool,
+        choices: [Option<usize>; 3],
+        revealed: bool,
+        tip: bool,
+    },
+    Shop {
+        venue: u32,
+        after: ShopAfter,
+    },
     Game(Box<crate::game::Game>),
-    Help { page: usize, back: HelpBack },
-    Credits { scroll: f64 },
-    HighScores { tab_global: bool },
+    Help {
+        page: usize,
+        back: HelpBack,
+    },
+    Credits {
+        scroll: f64,
+    },
+    HighScores {
+        tab_global: bool,
+    },
     GameOver,
-    Loading { until: f64, venue: u32, level: Option<u32>, arcade: bool, planning_correct: usize, choices: [Option<usize>; 3] },
+    Loading {
+        until: f64,
+        venue: u32,
+        level: Option<u32>,
+        arcade: bool,
+        planning_correct: usize,
+        choices: [Option<usize>; 3],
+    },
     Goodbye,
 }
 
@@ -176,19 +202,14 @@ pub enum EnterAfter {
 }
 
 #[derive(Clone, Copy)]
-#[allow(dead_code)]
 pub enum ShopAfter {
+    /// shop shown after winning (venue, level): continue to level + 1
     ToLevel(u32, u32),
-    ToMetamap(u32),
-    ToMainMenu,
 }
 
 #[derive(Clone, Copy)]
-#[allow(dead_code)]
 pub enum HelpBack {
     MainMenu,
-    Metamap(u32),
-    Intro(u32, u32),
 }
 
 pub struct App {
@@ -222,6 +243,9 @@ pub struct App {
     pub hiscore_venue: u32,
     pub hiscore_arcade: bool,
     pub started: bool,
+    /// set by the bot API (cheatmode only): the frame loop stops advancing
+    /// the level, which then only moves through `wd_advance`
+    pub bot_frozen: bool,
     pub credits_text: Option<String>,
     /// time (app.time_ms) the planning reveal animation started, -1 idle
     pub planning_reveal_at: f64,
@@ -273,18 +297,10 @@ impl App {
     /// real progression. Seeded once (all levels done at expert score,
     /// all upgrades, cheat keys on), then persisted separately.
     pub fn test_mode(&self) -> bool {
-        self.window
-            .location()
-            .search()
-            .map(|s| s.contains("test=1"))
-            .unwrap_or(false)
+        self.window.location().search().map(|s| s.contains("test=1")).unwrap_or(false)
     }
     fn save_key(&self) -> &'static str {
-        if self.test_mode() {
-            "wedding-dash-test-v1"
-        } else {
-            "wedding-dash-wasm-v1"
-        }
+        if self.test_mode() { "wedding-dash-test-v1" } else { "wedding-dash-wasm-v1" }
     }
     fn test_seed(&self) -> SaveData {
         let mut completed: std::collections::BTreeMap<String, std::collections::BTreeMap<String, i64>> =
@@ -294,10 +310,7 @@ impl App {
             if let Some(level) = l.level {
                 let high = l.settings.f("highScore", 0.0) as i64;
                 lifetime += high;
-                completed
-                    .entry(l.venue.to_string())
-                    .or_default()
-                    .insert(level.to_string(), high);
+                completed.entry(l.venue.to_string()).or_default().insert(level.to_string(), high);
             }
         }
         let player = Player {
@@ -306,6 +319,7 @@ impl App {
             lifetime_earned: lifetime,
             spent: 0,
             upgrades: (1..=32).collect(),
+            arcade_upgrades: Vec::new(),
             seen_intro_comic: true,
             rules_seen: Vec::new(),
         };
@@ -331,11 +345,11 @@ impl App {
         if data.players.is_empty() {
             return false;
         }
-        if let Some(storage) = self.window.local_storage().ok().flatten() {
-            if let Ok(s) = serde_json::to_string(&data) {
-                let _ = storage.set_item("wedding-dash-wasm-v1", &s);
-                return true;
-            }
+        if let Some(storage) = self.window.local_storage().ok().flatten()
+            && let Ok(s) = serde_json::to_string(&data)
+        {
+            let _ = storage.set_item("wedding-dash-wasm-v1", &s);
+            return true;
         }
         false
     }
@@ -344,18 +358,17 @@ impl App {
         // into the real slot, strip the parameter, continue with it.
         if let Ok(search) = self.window.location().search() {
             for part in search.trim_start_matches('?').split('&') {
-                if let Some(code) = part.strip_prefix("save=") {
-                    if self.import_save_code(code) {
-                        let clean = if self.test_mode() { "?test=1" } else { "" };
-                        let loc = self.window.location();
-                        let _ = loc.set_search(clean);
-                        if let Some(storage) = self.window.local_storage().ok().flatten() {
-                            if let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1") {
-                                if let Ok(d) = serde_json::from_str::<SaveData>(&s) {
-                                    return d;
-                                }
-                            }
-                        }
+                if let Some(code) = part.strip_prefix("save=")
+                    && self.import_save_code(code)
+                {
+                    let clean = if self.test_mode() { "?test=1" } else { "" };
+                    let loc = self.window.location();
+                    let _ = loc.set_search(clean);
+                    if let Some(storage) = self.window.local_storage().ok().flatten()
+                        && let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1")
+                        && let Ok(d) = serde_json::from_str::<SaveData>(&s)
+                    {
+                        return d;
                     }
                 }
             }
@@ -366,6 +379,9 @@ impl App {
                 if let Ok(d) = serde_json::from_str::<SaveData>(&s) {
                     return d;
                 }
+                // Unreadable save: keep a copy before the next store_save()
+                // overwrites it with a fresh profile list.
+                let _ = storage.set_item(&format!("{key}-unreadable-backup"), &s);
             }
             if key == "wedding-dash-test-v1" {
                 let seeded = self.test_seed();
@@ -378,14 +394,18 @@ impl App {
         SaveData::default()
     }
     pub fn store_save(&self) {
-        if let Some(storage) = self.window.local_storage().ok().flatten() {
-            if let Ok(s) = serde_json::to_string(&self.save) {
-                let _ = storage.set_item(self.save_key(), &s);
-            }
+        if let Some(storage) = self.window.local_storage().ok().flatten()
+            && let Ok(s) = serde_json::to_string(&self.save)
+        {
+            let _ = storage.set_item(self.save_key(), &s);
         }
     }
     pub fn apply_lang(&mut self, lang: Lang) {
         self.i18n.lang = lang;
+        // keep <html lang> in step (screen readers, browser translation)
+        if let Some(el) = self.window.document().and_then(|d| d.document_element()) {
+            let _ = el.set_attribute("lang", lang.code());
+        }
         self.save.lang = Some(lang.code().to_string());
         self.store_save();
     }
@@ -407,7 +427,7 @@ const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012
 
 /// base64url encode (no padding)
 pub fn b64url_encode(data: &[u8]) -> String {
-    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for chunk in data.chunks(3) {
         let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
         let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;

@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
-use wasm_bindgen_futures::{spawn_local, JsFuture};
+use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{AudioBuffer, AudioBufferSourceNode, AudioContext, GainNode};
 
 pub struct AudioEngine {
@@ -19,6 +19,7 @@ pub struct AudioEngine {
     music_source: RefCell<Option<AudioBufferSourceNode>>,
     desired_music: RefCell<String>,
     playing_music: RefCell<String>,
+    sfx_preloaded: std::cell::Cell<bool>,
     pub music_volume: f64,
     pub sfx_volume: f64,
     pub muted: bool,
@@ -35,6 +36,7 @@ impl AudioEngine {
             music_source: RefCell::new(None),
             desired_music: RefCell::new(String::new()),
             playing_music: RefCell::new(String::new()),
+            sfx_preloaded: std::cell::Cell::new(false),
             music_volume: 0.7,
             sfx_volume: 0.9,
             muted: false,
@@ -61,6 +63,19 @@ impl AudioEngine {
             *self.sfx_gain.borrow_mut() = Some(sg);
         }
         *self.ctx.borrow_mut() = Some(ctx);
+    }
+
+    /// Fetch and decode every sound effect once the AudioContext exists.
+    /// Buffers are otherwise requested on first play, which made the first
+    /// occurrence of each effect silent.
+    pub fn preload_sfx(&self, assets: &Assets) {
+        if self.sfx_preloaded.get() || self.ctx.borrow().is_none() {
+            return;
+        }
+        self.sfx_preloaded.set(true);
+        for path in assets.sfx_paths() {
+            self.request_buffer(assets, &path);
+        }
     }
 
     fn effective_music(&self) -> f32 {
@@ -132,10 +147,8 @@ impl AudioEngine {
             Some(b) => b,
             None => return,
         };
-        if let (Ok(src), Some(gain)) =
-            (ctx.create_buffer_source(), self.sfx_gain.borrow().clone())
-        {
-            let _ = src.set_buffer(Some(&buf));
+        if let (Ok(src), Some(gain)) = (ctx.create_buffer_source(), self.sfx_gain.borrow().clone()) {
+            src.set_buffer(Some(&buf));
             let _ = src.connect_with_audio_node(&gain);
             let _ = src.start();
         }
@@ -153,7 +166,7 @@ impl AudioEngine {
     pub fn stop_music(&self) {
         *self.desired_music.borrow_mut() = String::new();
         if let Some(prev) = self.music_source.borrow_mut().take() {
-            let _ = prev.disconnect();
+            stop_source(&prev);
         }
         *self.playing_music.borrow_mut() = String::new();
     }
@@ -178,12 +191,10 @@ impl AudioEngine {
             }
         };
         if let Some(prev) = self.music_source.borrow_mut().take() {
-            let _ = prev.disconnect();
+            stop_source(&prev);
         }
-        if let (Ok(src), Some(gain)) =
-            (ctx.create_buffer_source(), self.music_gain.borrow().clone())
-        {
-            let _ = src.set_buffer(Some(&buf));
+        if let (Ok(src), Some(gain)) = (ctx.create_buffer_source(), self.music_gain.borrow().clone()) {
+            src.set_buffer(Some(&buf));
             src.set_loop(true);
             let _ = src.connect_with_audio_node(&gain);
             let _ = src.start();
@@ -191,4 +202,13 @@ impl AudioEngine {
             *self.playing_music.borrow_mut() = desired;
         }
     }
+}
+
+/// Stop and detach a looping source. Disconnecting alone is not enough:
+/// a started looping AudioBufferSourceNode keeps running (and stays alive)
+/// until stop() is called, so every music change leaked one.
+#[allow(deprecated)]
+fn stop_source(src: &AudioBufferSourceNode) {
+    let _ = src.stop();
+    let _ = src.disconnect();
 }
