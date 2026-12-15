@@ -37,33 +37,33 @@ impl Game {
     pub fn guest_set_phase(&mut self, gi: usize, p: i32) {
         let g = &mut self.guests[gi];
         g.phase = p;
-        if p == 17 {
+        if p == PHASE_MATCH {
             if g.course_idx > 2 {
                 g.course_idx -= 1;
             }
             g.desire = DESIRE_MATCH;
-        } else if p == 18 && g.course_idx > 2 {
+        } else if p == PHASE_MATCH_HELD && g.course_idx > 2 {
             g.course_idx -= 1;
         }
     }
     /// FUN_00429240: set desire (17/18 divert to phase; 10 => phase=-3).
     pub fn guest_set_desire(&mut self, gi: usize, d: i32) {
         let g = &mut self.guests[gi];
-        if d == 18 {
-            g.phase = 18;
-        } else if d == 17 {
-            g.phase = 17;
+        if d == PHASE_MATCH_HELD {
+            g.phase = PHASE_MATCH_HELD;
+        } else if d == PHASE_MATCH {
+            g.phase = PHASE_MATCH;
         } else {
             g.desire = d;
         }
-        if g.desire == 10 {
+        if g.desire == DESIRE_DANCE {
             g.phase = PHASE_BETWEEN;
         }
     }
     /// FUN_0042a570: advance to next desire from course index; returns desire.
     pub fn guest_advance_desire(&mut self, gi: usize) -> i32 {
         let g = &mut self.guests[gi];
-        if g.phase == 18 {
+        if g.phase == PHASE_MATCH_HELD {
             g.phase = PHASE_ACTIVE;
             return g.desire;
         }
@@ -72,7 +72,7 @@ impl Game {
         }
         let desire = g.desire;
         g.phase = PHASE_ACTIVE;
-        if desire < 4 {
+        if desire < DESIRE_CAKE {
             g.course_idx += 1;
         }
         if (0..10).contains(&desire) && g.course_idx >= 0 {
@@ -100,7 +100,7 @@ impl Game {
     /// FUN_00429910: angry anim flag.
     pub fn guest_mark_angry(&mut self, gi: usize) {
         let g = &mut self.guests[gi];
-        g.anim = 4; // vslot14(6,1) -> seated angry anim state via FUN_00429b10 path
+        g.anim = ANIM_SEATED_ANGRY; // vslot14(6,1) -> seated angry anim state via FUN_00429b10 path
     }
     /// FUN_0043f000(guestA, guestB): match evaluation of A's matchType vs B.type.
     pub fn match_eval(&self, a: usize, b: Option<usize>) -> i32 {

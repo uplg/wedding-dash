@@ -20,14 +20,16 @@ impl Game {
                 return "images/character/char/uncle_drunk".to_string();
             }
         }
+        // charImg order: headicon, stand_normal, stand_angry, eat, dance,
+        // happy, normal, angry
         match state {
-            0 => pick(1),
-            1 => pick(2),
-            2 => pick(3),
-            3 => pick(4),
-            4 => pick(7),
-            5 => pick(5),
-            6 => pick(6),
+            ANIM_STAND => pick(1),
+            ANIM_STAND_ANGRY => pick(2),
+            ANIM_EAT => pick(3),
+            ANIM_DANCE => pick(4),
+            ANIM_SEATED_ANGRY => pick(7),
+            ANIM_SEATED_HAPPY => pick(5),
+            ANIM_SEATED => pick(6),
             _ => pick(7),
         }
     }

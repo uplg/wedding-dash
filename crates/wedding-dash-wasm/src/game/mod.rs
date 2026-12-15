@@ -57,6 +57,31 @@ pub const DESIRE_MATCH: i32 = 16;
 pub const PHASE_BETWEEN: i32 = -3;
 pub const PHASE_ACTIVE: i32 = -2;
 pub const PHASE_DONE: i32 = 11;
+/// last request delivered: waits (dance_timer) before heading to dance
+pub const PHASE_LAST_SERVED: i32 = 12;
+/// match-game phases: entering 17 sets DESIRE_MATCH, 18 freezes the guest
+/// (no requests, no deliveries). Unreachable: every level disables the
+/// match game (matchGameDelay 9999000).
+pub const PHASE_MATCH: i32 = 17;
+pub const PHASE_MATCH_HELD: i32 = 18;
+/// desire before the gift request (seated, waiting waitBeforeGift)
+pub const DESIRE_PREGIFT: i32 = -1;
+
+// guest_update() results other than a newly activated desire (FUN_0042aeb0)
+pub const UPD_NONE: i32 = -3;
+pub const UPD_ANGRY: i32 = 14;
+pub const UPD_SPECIAL_EXPIRED: i32 = 15;
+
+// Guest anim states (+0xa0), mapped to sprites by char_anim_state()
+pub const ANIM_STAND: i32 = 0;
+pub const ANIM_STAND_ANGRY: i32 = 1;
+pub const ANIM_EAT: i32 = 2;
+pub const ANIM_DANCE: i32 = 3;
+pub const ANIM_SEATED_ANGRY: i32 = 4;
+pub const ANIM_SEATED_HAPPY: i32 = 5;
+pub const ANIM_SEATED: i32 = 6;
+/// tissue/coffee special (aunt crying, uncle drunk)
+pub const ANIM_SPECIAL: i32 = 7;
 
 // Item types (TRequestItem +0xbc)
 pub const ITEM_APPETIZER: i32 = 1;
@@ -77,11 +102,17 @@ pub const ALERT_COFFEE: i32 = 1006;
 pub const ALERT_DYNAMIC: i32 = 2000; // Lua quinnEvents (chef fire / bees)
 
 // GameLevel states (+0x968)
-pub const STATE_PLAYING: i32 = 2;
-pub const STATE_WIN: i32 = 3;
-pub const STATE_LOSE: i32 = 4;
-pub const STATE_CELEBRATE: i32 = 5;
-pub const STATE_PAUSED: i32 = 13;
+/// TGameLevel state (+0xa48 in the original; discriminants are the
+/// original values, kept for the debug dump and the notes).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(i32)]
+pub enum LevelState {
+    Playing = 2,
+    Win = 3,
+    Lose = 4,
+    Celebrate = 5,
+    Paused = 13,
+}
 
 /// Station layout from the level constructor (FUN_00458ed0 `FUN_00401030`
 /// setPos calls; anchor semantics from FUN_00461ce0/FUN_00461e70:
@@ -220,7 +251,7 @@ impl Guest {
 
     /// FUN_00429790: seated-range anim check (anim in {2,4,5,6,7}).
     pub fn anim_seated_range(&self) -> bool {
-        matches!(self.anim, 2 | 4 | 5 | 6 | 7)
+        matches!(self.anim, ANIM_EAT | ANIM_SEATED_ANGRY | ANIM_SEATED_HAPPY | ANIM_SEATED | ANIM_SPECIAL)
     }
 }
 
@@ -651,10 +682,10 @@ pub struct Game {
     pub level: Option<u32>,
     pub arcade: bool,
     pub def: LevelDef,
-    pub state: i32,
-    pub saved_state: i32,       // +0xa4c
-    pub pending_end_state: i32, // +0xa50 (3/4)
-    pub celebrate_timer: f64,   // +0x1438
+    pub state: LevelState,
+    pub saved_state: LevelState,       // +0xa4c
+    pub pending_end_state: LevelState, // +0xa50 (3/4)
+    pub celebrate_timer: f64,          // +0x1438
     pub time_ms: f64,
     pub guests: Vec<Guest>,
     pub queue_slots: [Option<usize>; 56], // +0x1524 slot array (guest indices)

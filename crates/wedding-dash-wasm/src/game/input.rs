@@ -14,10 +14,10 @@ impl Game {
             '2' => self.add_score("bonus", 50, 400.0, 400.0, app),
             'w' => {
                 self.end_of_level_fx(app);
-                self.state = STATE_WIN;
+                self.state = LevelState::Win;
             }
             'l' => {
-                self.state = STATE_LOSE;
+                self.state = LevelState::Lose;
             }
             'm' => {
                 // FUN_00445f20 'm': FUN_0041e6c0(tut,300) winText3.8
@@ -87,12 +87,12 @@ impl Game {
 
     pub fn toggle_pause(&mut self, app: &mut App) {
         // FUN_0044a450
-        if self.state == STATE_PLAYING || self.state == STATE_CELEBRATE {
+        if self.state == LevelState::Playing || self.state == LevelState::Celebrate {
             self.saved_state = self.state;
-            self.state = STATE_PAUSED;
+            self.state = LevelState::Paused;
             self.overlay = Some(Overlay::Pause);
             app.audio.stop_music();
-        } else if self.state == STATE_PAUSED {
+        } else if self.state == LevelState::Paused {
             self.state = self.saved_state;
             self.overlay = None;
             self.resume_music(app);
@@ -107,7 +107,7 @@ impl Game {
     }
 
     pub fn current_music_track(&self) -> String {
-        let dancing = self.guests.iter().any(|g| g.anim == 3 && g.phase == PHASE_DONE);
+        let dancing = self.guests.iter().any(|g| g.anim == ANIM_DANCE && g.phase == PHASE_DONE);
         let speaker_down = self.alerts.iter().any(|a| a.category == ALERT_SPEAKER && a.active);
         if speaker_down {
             return String::new();
@@ -122,7 +122,7 @@ impl Game {
     }
 
     pub fn switch_server(&mut self, app: &mut App) {
-        if self.servers.len() > 1 && self.state == STATE_PLAYING && self.overlay.is_none() {
+        if self.servers.len() > 1 && self.state == LevelState::Playing && self.overlay.is_none() {
             self.active_server = (self.active_server + 1) % self.servers.len();
             app.sfx("audio/sfx/switch_waitress.ogg");
             self.tut_emit(app, "WAITRESS_SELECTED", 0);
@@ -265,7 +265,7 @@ impl Game {
         if self.overlay.is_some() {
             return;
         }
-        if self.state != STATE_PLAYING && self.state != STATE_CELEBRATE {
+        if self.state != LevelState::Playing && self.state != LevelState::Celebrate {
             return;
         }
         // Quinn note bubble consumes the click
@@ -390,14 +390,14 @@ impl Game {
     /// seated guests at full patience switch to happy anim 4.
     /// Skipped entirely for anim-7 (tissue/coffee) guests.
     pub(super) fn patience_boost(&mut self, gi: usize) {
-        if self.guests[gi].anim == 7 {
+        if self.guests[gi].anim == ANIM_SPECIAL {
             return;
         }
         let (p, max) = (self.guests[gi].patience, self.guests[gi].patience_max);
         self.guests[gi].patience = (p + max / 2.0).min(max);
         self.guests[gi].refresh_desire_fx = true;
-        if self.guests[gi].anim_seated_range() && self.guests[gi].patience >= max && self.guests[gi].anim != 2 {
-            self.guests[gi].anim = 4;
+        if self.guests[gi].anim_seated_range() && self.guests[gi].patience >= max && self.guests[gi].anim != ANIM_EAT {
+            self.guests[gi].anim = ANIM_SEATED_ANGRY;
         }
     }
 
@@ -466,7 +466,7 @@ impl Game {
         let has_table = self.guests[gi].table.is_some();
         if has_table && desire != DESIRE_RESEAT && desire != DESIRE_MATCH {
             // anim==7 special (tissue/coffee): summon Quinn
-            if self.guests[gi].anim == 7 {
+            if self.guests[gi].anim == ANIM_SPECIAL {
                 let uid = self.guests[gi].special_uid;
                 if self.alerts.iter().any(|a| a.active && a.uid == uid) {
                     for a in self.alerts.iter_mut() {
@@ -635,7 +635,7 @@ impl Game {
         if self.overlay.is_some() {
             return;
         }
-        if self.state != STATE_PLAYING && self.state != STATE_CELEBRATE {
+        if self.state != LevelState::Playing && self.state != LevelState::Celebrate {
             return;
         }
         if let Some(gi) = self.dragged {
@@ -675,7 +675,7 @@ impl Game {
         if self.overlay.is_some() {
             return;
         }
-        if self.state != STATE_PLAYING && self.state != STATE_CELEBRATE {
+        if self.state != LevelState::Playing && self.state != LevelState::Celebrate {
             return;
         }
         let Some(gi) = self.dragged else { return };

@@ -104,7 +104,7 @@ impl Game {
         json!({
             "time": self.time_ms as i64,
             "score": self.score,
-            "state": self.state,
+            "state": self.state as i32,
             "chain": self.chain_count,
             "chain_kind": self.chain_kind.unwrap_or(-1),
             "mood_boosts": self.mood_boosts,

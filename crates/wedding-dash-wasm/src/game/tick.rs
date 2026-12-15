@@ -22,15 +22,11 @@ impl Game {
             return;
         }
         match self.state {
-            STATE_PLAYING => self.main_tick(app, dt_ms),
-            STATE_CELEBRATE => self.celebrate_tick(app, dt_ms),
-            STATE_WIN | STATE_LOSE => {
+            LevelState::Playing => self.main_tick(app, dt_ms),
+            LevelState::Celebrate => self.celebrate_tick(app, dt_ms),
+            LevelState::Win | LevelState::Lose | LevelState::Paused => {
                 self.update_particles(dt_ms);
             }
-            STATE_PAUSED => {
-                self.update_particles(dt_ms);
-            }
-            _ => {}
         }
     }
 
@@ -111,7 +107,7 @@ impl Game {
         }
         if self.arcade {
             self.arcade_tick(app, dt_ms);
-            if self.state != STATE_PLAYING {
+            if self.state != LevelState::Playing {
                 self.update_particles(dt_ms);
                 return;
             }
@@ -134,9 +130,9 @@ impl Game {
         self.update_particles(dt_ms);
         // end check (FUN_0045ca90 tail): all last-requests delivered
         if !self.arcade && self.total_created <= self.last_request_done {
-            self.state = STATE_CELEBRATE;
+            self.state = LevelState::Celebrate;
             self.celebrate_timer = 10000.0;
-            self.pending_end_state = if self.score < self.pass_score() { STATE_LOSE } else { STATE_WIN };
+            self.pending_end_state = if self.score < self.pass_score() { LevelState::Lose } else { LevelState::Win };
             app.sfx("audio/sfx/preparing_food.ogg");
         }
     }
@@ -460,8 +456,8 @@ impl Game {
     pub(super) fn arcade_tick(&mut self, app: &mut App, dt_ms: f64) {
         // FUN_0045ca30: bridezilla-mood lose after 6s, else spawn + goal check
         if self.mood == 3 && self.bridezilla_timer > 6000.0 {
-            self.state = STATE_LOSE;
-            self.pending_end_state = STATE_LOSE;
+            self.state = LevelState::Lose;
+            self.pending_end_state = LevelState::Lose;
             self.arcade_record(app);
             return;
         }

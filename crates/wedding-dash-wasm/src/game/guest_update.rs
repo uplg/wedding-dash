@@ -10,13 +10,10 @@ impl Game {
         }
         let phase = g.phase;
         if phase == PHASE_DONE {
-            return -3;
+            return UPD_NONE;
         }
-        if phase == 18 {
-            return 18;
-        }
-        if phase == 17 {
-            return 17;
+        if phase == PHASE_MATCH_HELD || phase == PHASE_MATCH {
+            return phase;
         }
         if g.reseat_pending {
             g.reseat_pending = false;
@@ -33,7 +30,7 @@ impl Game {
             {
                 self.guests[gi].patience -= dt_ms / 10.0;
             }
-            return -3;
+            return UPD_NONE;
         }
         if phase == PHASE_BETWEEN {
             let course = g.course_idx;
@@ -50,7 +47,7 @@ impl Game {
                 };
                 if empty_adj == 0 || g.gift_wait < 0.0 {
                     self.guest_patience_bonus(gi);
-                    self.guests[gi].desire = 1;
+                    self.guests[gi].desire = DESIRE_GIFT;
                     self.guests[gi].course_idx = 1;
                     let nd = self.guest_advance_desire(gi);
                     self.desire_activated(app, nd, gi);
@@ -59,7 +56,7 @@ impl Game {
                         self.guest_mark_angry(gi);
                         self.seating_chain = 0;
                     }
-                    return -3;
+                    return UPD_NONE;
                 }
                 // fall through to shared tail with desire=-1
             } else if g.desire == DESIRE_DANCE || (g.desire == DESIRE_RESEAT && course == 10) {
@@ -107,8 +104,8 @@ impl Game {
                     g.special_threshold = patio - g.coffee_time;
                     let ci = g.course_idx.clamp(0, 4) as usize;
                     g.wait_ms = g.waits[ci];
-                    if g.anim == 2 {
-                        g.anim = 7;
+                    if g.anim == ANIM_EAT {
+                        g.anim = ANIM_SPECIAL;
                     }
                     g.pct_coffee = 0.0;
                 } else if roll(app, self.guests[gi].pct_tissue) {
@@ -121,8 +118,8 @@ impl Game {
                     g.special_threshold = patio - g.tissue_time;
                     let ci = g.course_idx.clamp(0, 4) as usize;
                     g.wait_ms = g.waits[ci];
-                    if g.anim == 2 {
-                        g.anim = 7;
+                    if g.anim == ANIM_EAT {
+                        g.anim = ANIM_SPECIAL;
                     }
                     g.pct_tissue = 0.0;
                 } else if self.arcade
@@ -155,10 +152,10 @@ impl Game {
                     }
                     _ => {
                         if desire != DESIRE_RESEAT && desire != DESIRE_MATCH {
-                            if desire < 5 {
+                            if desire < DESIRE_MUSIC {
                                 self.desire_effect(app, desire, gi);
                             }
-                            if desire < 4 {
+                            if desire < DESIRE_CAKE {
                                 self.guests[gi].course_idx += 1;
                             }
                             if self.guests[gi].course_idx < 0 {
@@ -175,10 +172,10 @@ impl Game {
             return self.guests[gi].desire;
         }
         if phase != PHASE_ACTIVE {
-            return -3;
+            return UPD_NONE;
         }
         // phase ACTIVE
-        if self.guests[gi].desire == -1 {
+        if self.guests[gi].desire == DESIRE_PREGIFT {
             self.guests[gi].gift_wait -= dt_ms;
             let (empty_adj, ti_opt, ci_opt) = match self.guests[gi].table {
                 Some(ti) => {
@@ -189,7 +186,7 @@ impl Game {
             };
             if empty_adj == 0 || self.guests[gi].gift_wait < 0.0 {
                 self.guest_patience_bonus(gi);
-                self.guests[gi].desire = 1;
+                self.guests[gi].desire = DESIRE_GIFT;
                 self.guests[gi].course_idx = 1;
                 let nd = self.guest_advance_desire(gi);
                 self.desire_activated(app, nd, gi);
@@ -215,7 +212,7 @@ impl Game {
                         self.seating_chain = 0;
                     }
                 }
-                return -3;
+                return UPD_NONE;
             }
             // fall through to patience drain below
         }
@@ -229,13 +226,13 @@ impl Game {
         }
         if self.guests[gi].patience < 1.0 {
             self.guests[gi].patience = 0.0;
-            return 14;
+            return UPD_ANGRY;
         }
         let desire = self.guests[gi].desire;
         if !matches!(desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT | DESIRE_TISSUE | DESIRE_COFFEE | DESIRE_MATCH)
             || self.guests[gi].special_threshold >= self.guests[gi].patience
         {
-            return -3;
+            return UPD_NONE;
         }
         // special expiry
         if desire == DESIRE_COFFEE {
@@ -250,7 +247,7 @@ impl Game {
         self.guests[gi].patience -= self.guests[gi].patience_penalty;
         if self.guests[gi].patience > 0.0 {
             if desire != DESIRE_RESEAT {
-                return 15;
+                return UPD_SPECIAL_EXPIRED;
             }
             self.guest_pop(gi);
             return self.guests[gi].desire;
@@ -276,7 +273,7 @@ impl Game {
             2..=4 => {
                 self.handle_desire_code(app, code, gi);
             }
-            17 | 18 | -1 => {}
+            PHASE_MATCH | PHASE_MATCH_HELD | DESIRE_PREGIFT => {}
             8 | 9 => {
                 // the original also stamps special_threshold with the clock
                 // here; the port keeps the current value
@@ -323,7 +320,7 @@ impl Game {
                 }
                 app.sfx("audio/sfx/main_click.ogg");
             }
-            14 => {
+            UPD_ANGRY => {
                 // angry expiry: table special counts decay, -50 penalty (cooldown +274)
                 let desire = self.guests[gi].desire;
                 if let Some(ti) = self.guests[gi].table {
@@ -349,7 +346,7 @@ impl Game {
                     }
                 }
             }
-            15 => {
+            UPD_SPECIAL_EXPIRED => {
                 let nd = self.guest_advance_desire(gi);
                 self.desire_activated(app, nd, gi);
             }
@@ -445,14 +442,14 @@ impl Game {
 
     pub(super) fn guest_anim_tick(&mut self, gi: usize) {
         let g = &self.guests[gi];
-        if g.anim == 3 || g.anim < 2 || g.anim > 7 {
+        if g.anim == ANIM_DANCE || g.anim < ANIM_EAT || g.anim > ANIM_SPECIAL {
             // FUN_00429440 queue anims: patience > max/3 -> 0 else 1
             let a = if g.patience_max / 3.0 < g.patience { 0 } else { 1 };
             self.guests[gi].anim = a;
         } else {
             // Eating (anim 2, play-once): maintenance must not overwrite
             // it until the meal finishes (eat_until).
-            if g.anim == 2 && self.time_ms < g.eat_until {
+            if g.anim == ANIM_EAT && self.time_ms < g.eat_until {
                 return;
             }
             // FUN_00429b10 seated anims by patience stage (codedesire 8/9 excluded)
@@ -516,10 +513,10 @@ impl Game {
         if self.celebrate_timer < 1.0 {
             self.state = self.pending_end_state;
             if self.pass_score() < self.score {
-                self.state = STATE_WIN;
+                self.state = LevelState::Win;
             }
             self.goal_tick(app);
-            if self.state == STATE_WIN {
+            if self.state == LevelState::Win {
                 self.save_score_career(app, true);
             } else {
                 self.save_score_career(app, false);
@@ -533,7 +530,7 @@ impl Game {
             return;
         }
         self.end_saved = true;
-        if self.state == STATE_WIN
+        if self.state == LevelState::Win
             && let Some(level) = self.level
         {
             let venue = self.venue;

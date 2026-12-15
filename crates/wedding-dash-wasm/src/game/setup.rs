@@ -330,9 +330,10 @@ impl Game {
             level,
             arcade,
             def: def.clone(),
-            state: STATE_PLAYING,
-            saved_state: 0,
-            pending_end_state: 0,
+            state: LevelState::Playing,
+            // both are written before being read (pause / end check)
+            saved_state: LevelState::Playing,
+            pending_end_state: LevelState::Playing,
             celebrate_timer: 0.0,
             time_ms: 0.0,
             guests,

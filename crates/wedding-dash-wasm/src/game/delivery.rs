@@ -14,14 +14,14 @@ impl Game {
             if item == CarryKind::Gift {
                 continue;
             }
-            if self.guests[gi].phase == 18 {
+            if self.guests[gi].phase == PHASE_MATCH_HELD {
                 continue;
             }
             let desire = self.guests[gi].desire;
             if !item.matches_desire(desire) {
                 continue;
             }
-            if self.guests[gi].anim == 2 {
+            if self.guests[gi].anim == ANIM_EAT {
                 continue;
             }
             // deliver it
@@ -34,7 +34,7 @@ impl Game {
             }
             self.guest_patience_bonus(gi);
             if matches!(item.item_type(), 0..=3) {
-                self.guests[gi].anim = 2; // eat anim (vslot13)
+                self.guests[gi].anim = ANIM_EAT; // eat anim (vslot13)
             }
             self.guests[gi].eat_until = self.time_ms
                 + match item {
@@ -45,7 +45,7 @@ impl Game {
                 };
             // last-request bookkeeping (before desire changes)
             if desire == self.last_request() {
-                self.guest_set_phase(gi, 12);
+                self.guest_set_phase(gi, PHASE_LAST_SERVED);
                 self.guests[gi].dance_timer = 5000.0;
                 self.guest_set_desire(gi, DESIRE_POSTCAKE);
                 self.last_request_done += 1;
@@ -313,7 +313,7 @@ impl Game {
         }
         let (gx, gy) = (self.guests[gi].pos.0, self.guests[gi].pos.1 - 84.0);
         self.particles_burst(ParticleKind::Sparkle, gx, gy, 6, app);
-        self.guests[gi].anim = 6;
+        self.guests[gi].anim = ANIM_SEATED;
         self.guest_patience_bonus(gi);
         let nd = self.guest_advance_desire(gi);
         self.add_score_labeled("disaster", 200, gx, gy, app, Some("scoreFix"));
@@ -352,7 +352,7 @@ impl Game {
                 // dancers resume dance anim (3)
                 for g in self.guests.iter_mut() {
                     if g.phase == PHASE_DONE {
-                        g.anim = 3;
+                        g.anim = ANIM_DANCE;
                     }
                 }
             }

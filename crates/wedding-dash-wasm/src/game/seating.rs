@@ -45,7 +45,7 @@ impl Game {
         self.guests[gi].orig_chair = ci as i32;
         self.guests[gi].pos = cpos;
         self.guests[gi].saved_pos = cpos;
-        self.guests[gi].anim = 6; // seated normal (FUN_00429b10 maintainance from here)
+        self.guests[gi].anim = ANIM_SEATED; // seated normal (FUN_00429b10 maintainance from here)
         self.queue_clear(gi);
         // queue slot array clear (FUN_00440ec0 occupancy): handled by slot reuse scan
         self.guests[gi].seated_once = true;
@@ -204,7 +204,7 @@ impl Game {
 
     pub(super) fn seat_neighbor_recheck(&mut self, app: &mut App, _gi: usize, nb: Option<usize>, eval: i32) {
         let Some(n) = nb else { return };
-        if self.guests[n].desire != -1 {
+        if self.guests[n].desire != DESIRE_PREGIFT {
             return;
         }
         let (ti, ci) = match self.guests[n].chair {
@@ -359,7 +359,7 @@ impl Game {
                 // FUN_004463d0: dancing guests switch to stand-angry (anim 1)
                 for g in self.guests.iter_mut() {
                     if g.phase == PHASE_DONE {
-                        g.anim = 1;
+                        g.anim = ANIM_STAND_ANGRY;
                     }
                 }
                 app.sfx("audio/sfx/speakerwire_flap.ogg");
@@ -404,7 +404,11 @@ impl Game {
         self.guests[gi].pos = pos;
         self.guests[gi].saved_pos = pos;
         // FUN_00446490: speaker item present -> anim 1 (stand angry), else 3 (dance)
-        self.guests[gi].anim = if self.alerts.iter().any(|a| a.active && a.category == ALERT_SPEAKER) { 1 } else { 3 };
+        self.guests[gi].anim = if self.alerts.iter().any(|a| a.active && a.category == ALERT_SPEAKER) {
+            ANIM_STAND_ANGRY
+        } else {
+            ANIM_DANCE
+        };
         // first dancer hidden when row>=4; partner always shown
         self.guests[gi].visible = is_partner || row < 4;
         let (gx, gy) = (pos.0, pos.1 - 84.0);

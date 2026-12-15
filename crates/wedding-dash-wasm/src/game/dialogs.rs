@@ -104,7 +104,7 @@ impl Game {
         // uses creation sizes with the mode bounds origins.
         let bg = self.def.settings.s("introBG", "assets/images/intro/intro_bg02");
         draw_image_rect(ctx, app, &bg, 0.0, 0.0, 800.0, 600.0);
-        let win = self.state == STATE_WIN;
+        let win = self.state == LevelState::Win;
         let expert = win && self.score >= self.high_score();
         let (venue, level) = (self.venue, self.level.unwrap_or(1));
         let speech_key: String = if self.arcade {

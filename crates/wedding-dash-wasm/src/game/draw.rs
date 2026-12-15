@@ -99,7 +99,7 @@ impl Game {
                 }
             }
             None => {
-                if self.state == STATE_WIN || self.state == STATE_LOSE {
+                if self.state == LevelState::Win || self.state == LevelState::Lose {
                     self.draw_complete(app, &ctx);
                 }
             }
@@ -324,7 +324,7 @@ impl Game {
                 };
                 let table_item_visible = match desire {
                     DESIRE_GIFT | DESIRE_MUSIC => phase == PHASE_ACTIVE,
-                    DESIRE_APPETIZER | DESIRE_DINNER | DESIRE_CAKE => anim == 2,
+                    DESIRE_APPETIZER | DESIRE_DINNER | DESIRE_CAKE => anim == ANIM_EAT,
                     _ => false,
                 };
                 if table_item_visible {
@@ -382,7 +382,7 @@ impl Game {
             // seated pose (anim 6) the guest will have after the drop,
             // instead of towering standing between seated guests
             let snapped = self.dragged == Some(gi) && self.hovered_chair.is_some();
-            let anim = if snapped { self.char_anim_state(app, g, 6, false) } else { self.char_anim(app, g) };
+            let anim = if snapped { self.char_anim_state(app, g, ANIM_SEATED, false) } else { self.char_anim(app, g) };
             (true, anim)
         };
         let _ = vis;
