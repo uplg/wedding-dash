@@ -87,6 +87,7 @@ impl Game {
             path: Vec::new(),
             path_target: home,
             cur_dest: None,
+            cur_guest_pos: None,
             anim_logical: 0,
             dir_code: 4,
             amb_timer: 0.0,

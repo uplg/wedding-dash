@@ -379,6 +379,9 @@ pub struct Server {
     pub path: Vec<(f64, f64)>,       // FUN_00430440 waypoint deque
     pub path_target: (f64, f64),
     pub cur_dest: Option<(f64, f64)>, // dest point frozen at dequeue (FUN_004300f0)
+    /// guest position when cur_dest was computed for a guest task: if the
+    /// guest is moved (reseated) meanwhile, the point is recomputed
+    pub cur_guest_pos: Option<(f64, f64)>,
     // FUN_0042fcb0 anim state: +0x110 logical anim, +0x108 direction code
     // (0 west, 1 south, 2 north, 3 east, 4 default), +0x1d0 ambient timer.
     pub anim_logical: i32, // base logical anim (0,3,6,9,12,15,18,19)

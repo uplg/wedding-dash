@@ -270,9 +270,14 @@ impl Game {
             self.server_frame_wh(app, srv)
         };
         let pt = self.task_target(app, dest, sw, sh);
+        let guest_pos = match dest {
+            TaskDest::Guest(gi) => Some(self.guests[gi].pos),
+            _ => None,
+        };
         let srv = if is_quinn { &mut self.quinn } else { &mut self.servers[si] };
         srv.current = Some(dest);
         srv.cur_dest = Some(pt);
+        srv.cur_guest_pos = guest_pos;
         srv.idle_wait = false;
     }
 
@@ -536,6 +541,22 @@ impl Game {
         }
     }
 
+    /// Drop the frozen destination point of a guest task when that guest has
+    /// moved since (dragged to another chair): the walk then re-aims at it.
+    fn refresh_guest_target(&mut self, app: &App, is_quinn: bool, si: usize, dest: TaskDest) {
+        let TaskDest::Guest(gi) = dest else { return };
+        let now = self.guests[gi].pos;
+        let srv = if is_quinn { &self.quinn } else { &self.servers[si] };
+        if srv.cur_guest_pos.is_none_or(|p| p == now) {
+            return;
+        }
+        let (sw, sh) = self.server_frame_wh(app, srv);
+        let pt = self.task_target(app, dest, sw, sh);
+        let srv = if is_quinn { &mut self.quinn } else { &mut self.servers[si] };
+        srv.cur_dest = Some(pt);
+        srv.cur_guest_pos = Some(now);
+    }
+
     pub(super) fn update_one_server(&mut self, app: &mut App, si: usize, dt_ms: f64, is_quinn: bool) {
         // Quinn talk-bubble timer runs inside Quinn branch (FUN_00444ed0)
         if is_quinn {
@@ -592,6 +613,7 @@ impl Game {
                 }
             }
             let dest = self.quinn.current.unwrap();
+            self.refresh_guest_target(app, true, 0, dest);
             let target = match self.quinn.cur_dest {
                 Some(p) => p,
                 None => {
@@ -657,6 +679,7 @@ impl Game {
             }
         }
         let dest = self.servers[si].current.unwrap();
+        self.refresh_guest_target(app, false, si, dest);
         let arrived = {
             let target = match self.servers[si].cur_dest {
                 Some(p) => p,
