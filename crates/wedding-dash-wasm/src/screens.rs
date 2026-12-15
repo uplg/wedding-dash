@@ -108,15 +108,13 @@ pub fn draw_main_menu(app: &mut App) {
         let code = app.export_save_code();
         let _ = app.window.prompt_with_message_and_default(&app.t("savestate_code"), &code);
     }
-    if button(&ctx, app, (414.0, 469.0, 190.0, 44.0), &app.t("restorestate"), BtnKind::GoldLong, 20.0, FONT_SCRIPT, BURGUNDY) {
-        if let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "") {
-            if app.import_save_code(&code) {
+    if button(&ctx, app, (414.0, 469.0, 190.0, 44.0), &app.t("restorestate"), BtnKind::GoldLong, 20.0, FONT_SCRIPT, BURGUNDY)
+        && let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "")
+            && app.import_save_code(&code) {
                 let loc = app.window.location();
                 let _ = loc.set_search("");
                 let _ = loc.reload();
             }
-        }
-    }
     if let Some(p) = app.player() {
         let welcome = app.t_args("ui.dialog.highscores.global.welcome.label", &[&p.name.clone()]);
         draw_text_left(&ctx, FONT_SCRIPT, 20.0, "#000000", 505.0, 527.0, &welcome);
@@ -486,8 +484,6 @@ pub fn draw_comic(app: &mut App, dt_ms: f64) {
 
 /// Cake-tier meta-map, following the original album.lua layout:
 /// 5 tiers (venues), 10 level markers per tier along the cake.
-
-
 pub fn draw_metamap(app: &mut App) {
     let (mut venue, mut selected) = match &app.screen {
         Screen::Metamap { venue, selected } => (*venue, *selected),
@@ -1071,30 +1067,9 @@ pub fn draw_shop_screen(app: &mut App) {
     // One click buys and closes the shop (original upgrade1.lua flow)
     let bought = draw_shop(&ctx, app, venue, false).map(|id| buy_upgrade(app, id)).unwrap_or(false);
     if bought || script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
-        match after {
-            ShopAfter::ToLevel(v, l) => {
-                if l >= 10 {
-                    // venue completion: same routing as slot9 advance
-                    if v == 1 {
-                        app.screen = Screen::Comic { page: 2, caption: 0, caption_t: 0.0, after: ComicAfter::ToVenue(2) };
-                    } else if v >= 5 {
-                        app.screen = Screen::Comic { page: 3, caption: 0, caption_t: 0.0, after: ComicAfter::Ending };
-                    } else if v + 1 > 5 {
-                        app.screen = Screen::Metamap { venue: 5, selected: 10 };
-                    } else {
-                        app.screen = Screen::Metamap { venue: v + 1, selected: 1 };
-                    }
-                } else {
-                    app.screen = Screen::LevelIntro { venue: v, level: l + 1, planning: false, choices: [None; 3], revealed: false, tip: v == 1 && l + 1 == 1 };
-                }
-            }
-            ShopAfter::ToMetamap(v) => {
-                app.screen = Screen::Metamap { venue: v, selected: 1 };
-            }
-            ShopAfter::ToMainMenu => {
-                app.screen = Screen::MainMenu;
-            }
-        }
+        // the shop only follows odd levels below 10 (see advance_after_win)
+        let ShopAfter::ToLevel(v, l) = after;
+        app.screen = Screen::LevelIntro { venue: v, level: l + 1, planning: false, choices: [None; 3], revealed: false, tip: false };
     }
 }
 
@@ -1105,12 +1080,9 @@ pub fn draw_help_screen(app: &mut App) {
     };
     let ctx = app.ctx.clone();
     let closed = draw_help(&ctx, app, &mut page);
-    let back = back;
     if closed {
         app.screen = match back {
             HelpBack::MainMenu => Screen::MainMenu,
-            HelpBack::Metamap(v) => Screen::Metamap { venue: v, selected: 1 },
-            HelpBack::Intro(v, l) => Screen::LevelIntro { venue: v, level: l, planning: false, choices: [None; 3], revealed: false, tip: v == 1 && l == 1 },
         };
         return;
     }
@@ -1133,7 +1105,7 @@ pub fn draw_credits(app: &mut App, dt_ms: f64) {
     scroll += dt_ms * 0.03;
     ctx.save();
     ctx.begin_path();
-    let _ = ctx.rect(0.0, 140.0, 800.0, 375.0);
+    ctx.rect(0.0, 140.0, 800.0, 375.0);
     ctx.clip();
     let mut y = 515.0 - scroll;
     for line in text.lines() {
@@ -1227,7 +1199,7 @@ pub fn draw_highscores_screen(app: &mut App) {
                 .filter(|(_, s)| *s > 0)
                 .collect();
         }
-        entries.sort_by(|a, b| b.1.cmp(&a.1));
+        entries.sort_by_key(|e| std::cmp::Reverse(e.1));
     }
     let page = app.hiscore_page;
     let cur_name = app.save.current_player.clone().unwrap_or_default();
@@ -1240,7 +1212,7 @@ pub fn draw_highscores_screen(app: &mut App) {
     // category (venue) selector: hidden by the original when the list
     // is empty (no ink in captures at (168,170) in that state)
     if !entries.is_empty() {
-        draw_centered_text(&ctx, &venue_name(app, venue), 268.0, 185.0, &format!("20px {}", FONT_SCRIPT), BURGUNDY);
+        draw_centered_text(&ctx, venue_name(app, venue), 268.0, 185.0, &format!("20px {}", FONT_SCRIPT), BURGUNDY);
         if arrow_btn(&ctx, app, 167.0, 165.0, "bl") {
             app.hiscore_venue = if app.hiscore_venue <= 1 { 5 } else { app.hiscore_venue - 1 };
             app.hiscore_page = 0;

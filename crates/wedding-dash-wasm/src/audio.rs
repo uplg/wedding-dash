@@ -135,7 +135,7 @@ impl AudioEngine {
         if let (Ok(src), Some(gain)) =
             (ctx.create_buffer_source(), self.sfx_gain.borrow().clone())
         {
-            let _ = src.set_buffer(Some(&buf));
+            src.set_buffer(Some(&buf));
             let _ = src.connect_with_audio_node(&gain);
             let _ = src.start();
         }
@@ -183,7 +183,7 @@ impl AudioEngine {
         if let (Ok(src), Some(gain)) =
             (ctx.create_buffer_source(), self.music_gain.borrow().clone())
         {
-            let _ = src.set_buffer(Some(&buf));
+            src.set_buffer(Some(&buf));
             src.set_loop(true);
             let _ = src.connect_with_audio_node(&gain);
             let _ = src.start();

@@ -2,6 +2,10 @@
 //! Canvas 800x600 logical resolution (the original), responsive letterboxed
 //! scaling, pointer input (mouse + touch), localStorage saves.
 
+// Ported routines mirror the original's signatures and index-based loops
+// (slot arrays, chair indices), so these lints are noise here.
+#![allow(clippy::too_many_arguments, clippy::type_complexity, clippy::needless_range_loop)]
+
 mod assets;
 mod audio;
 mod data;
@@ -154,11 +158,10 @@ fn step(shared: &Shared, ts: f64) {
         app.press = saved_press;
         app.release = saved_release;
     }
-    if app.options_open {
-        if ui::draw_options(&app.ctx.clone(), &mut app) {
+    if app.options_open
+        && ui::draw_options(&app.ctx.clone(), &mut app) {
             app.options_open = false;
         }
-    }
     if !screens::is_name_screen(&app) {
         screens::hide_name_input(&app);
     }
@@ -169,14 +172,13 @@ fn step(shared: &Shared, ts: f64) {
             let mut ld = shared.last_dump.borrow_mut();
             if ts - *ld > 200.0 { *ld = ts; true } else { false }
         };
-        if due {
-            if let Screen::Game(g) = &app.screen {
+        if due
+            && let Screen::Game(g) = &app.screen {
                 let json = g.debug_json(&app);
                 if let Some(ls) = app.window.local_storage().ok().flatten() {
                     let _ = ls.set_item("wedding-dash-debug", &json);
                 }
             }
-        }
     }
     app.press = None;
     app.release = None;
@@ -209,11 +211,10 @@ pub fn start() {
         let mut assets = assets::Assets::new(window.clone(), &index_json, anims);
         // .mvec font metrics for exact text layout (FUN_004b05d0 records)
         for name in ["monotype_corsiva", "arial", "comic_book"] {
-            if let Some(arr) = assets::fetch_bytes(&window, &format!("assets/fonts/{name}.mvec")).await {
-                if let Some(fm) = assets::FontMetrics::parse(&arr.to_vec()) {
+            if let Some(arr) = assets::fetch_bytes(&window, &format!("assets/fonts/{name}.mvec")).await
+                && let Some(fm) = assets::FontMetrics::parse(&arr.to_vec()) {
                     assets.fonts.insert(name.to_string(), fm);
                 }
-            }
         }
         ui::set_font_metrics(assets.fonts.clone());
         // eager asset loading like the original: without this, lazily
@@ -300,7 +301,7 @@ pub fn start() {
         {
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
-                let _ = ev.prevent_default();
+                ev.prevent_default();
                 // a second finger must not start a new press mid-drag
                 if !ev.is_primary() {
                     return;
@@ -398,15 +399,14 @@ pub fn start() {
                     return;
                 }
                 // slot18 debug keys (FUN_00445f20) when cheatmode is on
-                if app.save.cheatmode {
-                    if let Some(ch) = ev.key().chars().next() {
+                if app.save.cheatmode
+                    && let Some(ch) = ev.key().chars().next() {
                         let lc = ch.to_ascii_lowercase();
                         if matches!(lc, '1' | '2' | 'w' | 'l' | 'm' | 'j' | 'k' | 'q' | 'c' | 'd' | 'a' | 's' | 'n' | 'e' | '7') {
                             with_game(&mut app, |app2, g| g.debug_key(app2, lc));
                             return;
                         }
                     }
-                }
                 match ev.code().as_str() {
                     "Space" => {
                         ev.prevent_default();
@@ -452,12 +452,11 @@ pub fn start() {
             let closure = Closure::wrap(Box::new(move |ev: KeyboardEvent| {
                 if ev.key() == "Enter" {
                     let mut app = s.app.borrow_mut();
-                    if screens::is_name_screen(&app) {
-                        if let Some(inp) = app.name_input.clone() {
+                    if screens::is_name_screen(&app)
+                        && let Some(inp) = app.name_input.clone() {
                             let v = inp.value();
                             screens::submit_name(&mut app, &v);
                         }
-                    }
                 }
             }) as Box<dyn FnMut(KeyboardEvent)>);
             let _ = input.add_event_listener_with_callback("keydown", closure.as_ref().unchecked_ref());

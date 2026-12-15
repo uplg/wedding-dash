@@ -40,14 +40,12 @@ fn mvec_width(family: &str, size: f64, s: &str) -> Option<f64> {
             let cp = ch as u32;
             // composed glyph (base + spacing accent in the same face):
             // advance is the base letter's
-            if let Some((base, _, _, _)) = decompose_accent(cp) {
-                if !fm.placeholder.contains(&cp) || !fm.adv.contains_key(&cp) {
-                    if fm.adv.contains_key(&base) && !fm.placeholder.contains(&base) {
+            if let Some((base, _, _, _)) = decompose_accent(cp)
+                && (!fm.placeholder.contains(&cp) || !fm.adv.contains_key(&cp))
+                    && fm.adv.contains_key(&base) && !fm.placeholder.contains(&base) {
                         total += fm.adv[&base] as f64 * fm.glyph_scale(size);
                         continue;
                     }
-                }
-            }
             // per-face run scale (FUN_0047d690): fallback glyphs use the
             // default face's own (ascent+descent) normalization
             let (adv, scale) = if fm.adv.contains_key(&cp) && !fm.placeholder.contains(&cp) {
@@ -65,33 +63,20 @@ fn mvec_width(family: &str, size: f64, s: &str) -> Option<f64> {
 pub const BURGUNDY: &str = "#6a0047";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-#[allow(dead_code)]
 pub enum BtnKind {
-    GoldSmall,
     GoldLong,
     PurpleLong,
-    PurpleSmall,
-    GoldWide,
 }
 
 impl BtnKind {
     fn images(&self, state: BtnState) -> [&'static str; 3] {
         match (self, state) {
-            (BtnKind::GoldSmall, BtnState::Normal) => ["buttons/BTNgold_Idle.png", "buttons/BTNgold_Down.png", "buttons/BTNgold_HL.png"],
-            (BtnKind::GoldSmall, BtnState::Pressed) => ["buttons/BTNgold_Down.png", "buttons/BTNgold_Down.png", "buttons/BTNgold_HL.png"],
-            (BtnKind::GoldSmall, BtnState::Hover) => ["buttons/BTNgold_HL.png", "buttons/BTNgold_Down.png", "buttons/BTNgold_HL.png"],
             (BtnKind::GoldLong, BtnState::Normal) => ["buttons/buttonup.png", "buttons/buttondown.png", "buttons/buttonrollover.png"],
             (BtnKind::GoldLong, BtnState::Pressed) => ["buttons/buttondown.png", "buttons/buttondown.png", "buttons/buttonrollover.png"],
             (BtnKind::GoldLong, BtnState::Hover) => ["buttons/buttonrollover.png", "buttons/buttondown.png", "buttons/buttonrollover.png"],
             (BtnKind::PurpleLong, BtnState::Normal) => ["buttons/highscores_btn_purp_idle.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
             (BtnKind::PurpleLong, BtnState::Pressed) => ["buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
             (BtnKind::PurpleLong, BtnState::Hover) => ["buttons/highscores_btn_purp_hl.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
-            (BtnKind::PurpleSmall, BtnState::Normal) => ["buttons/highscores_btn_purp_idle.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
-            (BtnKind::PurpleSmall, BtnState::Pressed) => ["buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
-            (BtnKind::PurpleSmall, BtnState::Hover) => ["buttons/highscores_btn_purp_hl.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
-            (BtnKind::GoldWide, BtnState::Normal) => ["buttons/btn_idle_long.png", "buttons/btn_down_long.png", "buttons/btn_hl_long.png"],
-            (BtnKind::GoldWide, BtnState::Pressed) => ["buttons/btn_down_long.png", "buttons/btn_down_long.png", "buttons/btn_hl_long.png"],
-            (BtnKind::GoldWide, BtnState::Hover) => ["buttons/btn_hl_long.png", "buttons/btn_down_long.png", "buttons/btn_hl_long.png"],
         }
     }
 }
@@ -206,7 +191,7 @@ pub fn draw_anim_ex(
         let avail_w = (iw - fr.x as f64).max(0.0);
         let avail_h = (ih - fr.y as f64).max(0.0);
         if fr.w > 0 && fr.h > 0 {
-            clamp_s = (avail_w / fr.w as f64).min(avail_h / fr.h as f64).min(1.0).max(0.0);
+            clamp_s = (avail_w / fr.w as f64).min(avail_h / fr.h as f64).clamp(0.0, 1.0);
             sw *= clamp_s;
             sh *= clamp_s;
         }
@@ -234,11 +219,10 @@ pub fn draw_anim_ex(
 
 pub fn anim_frame_size(app: &App, anim_path: &str) -> (f64, f64, f64, f64) {
     // (w, h, regx, regy) of first frame
-    if let Some(a) = app.assets.anim(anim_path) {
-        if let Some(f) = a.frames.first() {
+    if let Some(a) = app.assets.anim(anim_path)
+        && let Some(f) = a.frames.first() {
             return (f.w as f64, f.h as f64, f.regx as f64, f.regy as f64);
         }
-    }
     (0.0, 0.0, 0.0, 0.0)
 }
 
@@ -294,7 +278,7 @@ pub fn draw_button_disabled(
     ctx.set_fill_style_str("rgba(24,16,16,0.5)");
     ctx.fill_rect(x, y, w, h);
     let vbonus = match kind {
-        BtnKind::PurpleLong | BtnKind::PurpleSmall => 24.0 * 0.0,
+        BtnKind::PurpleLong => 24.0 * 0.0,
         _ => 0.0,
     };
     let tw = mvec_width(FONT_SCRIPT, 24.0, label).unwrap_or(0.0);
@@ -347,7 +331,7 @@ pub fn button(
     // put the label ink essentially at pill center with the generic
     // baseline (delta 0..+3px) — no special offset
     let vbonus = match kind {
-        BtnKind::PurpleLong | BtnKind::PurpleSmall => fs * 0.0,
+        BtnKind::PurpleLong => fs * 0.0,
         _ => 0.0,
     };
     let tw2 = mvec_width(font_family, fs, label).unwrap_or(tw * fs / font_size);
@@ -595,11 +579,6 @@ fn wrap_rich_text(
     (lines, line_h)
 }
 
-/// Measured height (px) of rich text wrapped at max_w — used to size
-/// speech/tutorial bubbles from the actual layout instead of estimating
-/// from character counts.
-
-
 /// Rich text in a fixed box: per-line <center> alignment (relayout align
 /// bit 4 via tag override) and optional vertical centering (align bit 1,
 /// as used by the dialog text sprites created with align=1).
@@ -780,9 +759,9 @@ fn draw_mvec_word(
             // base+spacing-accent present -> draw both in-face (accent
             // centered over the base ink, just above/below it)
             let lacking = fm.placeholder.contains(&cp) || !fm.adv.contains_key(&cp);
-            if lacking {
-                if let Some((base_cp, acc_cp, below, acc_xs)) = decompose_accent(cp) {
-                    if fm.has_glyph(base_cp) && fm.has_glyph(acc_cp) {
+            if lacking
+                && let Some((base_cp, acc_cp, below, acc_xs)) = decompose_accent(cp)
+                    && fm.has_glyph(base_cp) && fm.has_glyph(acc_cp) {
                         let scale = fm.glyph_scale(size);
                         let base_sy = scale * fm.glyph_scale_map(base_cp);
                         let acc_sy = scale * fm.glyph_scale_map(acc_cp);
@@ -841,8 +820,6 @@ fn draw_mvec_word(
                         x += adv;
                         continue;
                     }
-                }
-            }
             // glyph resolution: requested face -> default Arial (relayout
             // fallback for missing/placeholder glyphs, e.g. Comic Book
             // Latin-1 letters) -> webfont fillText below
@@ -946,11 +923,10 @@ pub fn draw_text_right(
     y: f64,
     text: &str,
 ) {
-    if let Some(w) = mvec_width(fam, size, text) {
-        if draw_text_mvec_left(ctx, fam, size, color, right_x - w, y, text) {
+    if let Some(w) = mvec_width(fam, size, text)
+        && draw_text_mvec_left(ctx, fam, size, color, right_x - w, y, text) {
             return;
         }
-    }
     ctx.set_font(&format!("{}px {}", size, fam));
     ctx.set_fill_style_str(color);
     ctx.set_text_align("right");
@@ -984,12 +960,11 @@ pub fn draw_centered_text(
     } else {
         ""
     };
-    if !fam.is_empty() {
-        if let Some(w) = mvec_width(fam, size, text) {
+    if !fam.is_empty()
+        && let Some(w) = mvec_width(fam, size, text) {
             draw_mvec_word(ctx, fam, size, font, text, cx - w / 2.0, y_baseline, color);
             return;
         }
-    }
     ctx.set_font(font);
     ctx.set_text_align("center");
     ctx.set_text_baseline("alphabetic");
@@ -1110,11 +1085,10 @@ pub fn buy_upgrade(app: &mut App, id: i64) -> bool {
         _ => false,
     };
     if ok {
-        if let Screen::Game(g) = &mut app.screen {
-            if g.arcade {
+        if let Screen::Game(g) = &mut app.screen
+            && g.arcade {
                 g.arcade_upgrades_taken += 1;
             }
-        }
         app.sfx("audio/sfx/wedding_planning_bonus.ogg");
         app.store_save();
     } else {
@@ -1168,8 +1142,8 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
         let img = if on { "buttons/checkdown.png" } else { "buttons/checkup.png" };
         draw_image_rect(ctx, app, img, x, 310.0, 43.0, 43.0);
         draw_text_left(ctx, FONT_COMIC, 19.0, "#1a1a1a", x + 50.0, 332.0, &app.t(key));
-        if in_rect(app.hover, x, 310.0, 175.0, 43.0) {
-            if app.release.is_some() {
+        if in_rect(app.hover, x, 310.0, 175.0, 43.0)
+            && app.release.is_some() {
                 if i == 0 {
                     toggle_fullscreen(app);
                 } else {
@@ -1180,7 +1154,6 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
                 }
                 app.sfx("audio/sfx/main_click.ogg");
             }
-        }
     }
     if script_button(ctx, app, (260.0, 370.0, 130.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
         close = true;
@@ -1204,7 +1177,7 @@ fn is_fullscreen(app: &App) -> bool {
 fn toggle_fullscreen(app: &App) {
     if let Some(doc) = app.window.document() {
         if doc.fullscreen_element().is_some() {
-            let _ = doc.exit_fullscreen();
+            doc.exit_fullscreen();
         } else if let Some(el) = doc.document_element() {
             let _ = el.request_fullscreen();
         }

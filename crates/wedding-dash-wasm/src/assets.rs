@@ -97,11 +97,10 @@ impl FontMetrics {
         let mut outlines: HashMap<u32, Vec<(Option<[u8; 3]>, Vec<OutlineSeg>)>> = HashMap::new();
         for (idx, &(cp, start)) in offsets.iter().enumerate() {
             let end = if idx + 1 < offsets.len() { offsets[idx + 1].1 } else { data.len() };
-            if start < end && end <= data.len() {
-                if let Some(o) = parse_outline(&data[start..end]) {
+            if start < end && end <= data.len()
+                && let Some(o) = parse_outline(&data[start..end]) {
                     outlines.insert(cp, o);
                 }
-            }
         }
         // placeholder detection: large groups of glyphs sharing one
         // identical outline stream (Comic Book cp>=161 .notdef rect)
@@ -158,9 +157,6 @@ impl FontMetrics {
         }
     }
 
-    /// Advance width in px at the given font size (design units).
-
-
     /// Per-glyph Y normalization factor (1.0 when unnormalized).
     pub fn glyph_scale_map(&self, cp: u32) -> f64 {
         self.glyph_scale.get(&cp).copied().unwrap_or(1.0)
@@ -212,12 +208,11 @@ pub fn normalize_accents(s: &str) -> String {
     let mut out: Vec<char> = Vec::with_capacity(s.len());
     for ch in s.chars() {
         if ('\u{300}'..='\u{36f}').contains(&ch) {
-            if let Some(&base) = out.last() {
-                if let Some(comp) = compose(base, ch) {
+            if let Some(&base) = out.last()
+                && let Some(comp) = compose(base, ch) {
                     *out.last_mut().unwrap() = comp;
                     continue;
                 }
-            }
             // unknown combining sequence: drop the mark (no glyph exists)
             continue;
         }

@@ -179,19 +179,14 @@ pub enum EnterAfter {
 }
 
 #[derive(Clone, Copy)]
-#[allow(dead_code)]
 pub enum ShopAfter {
+    /// shop shown after winning (venue, level): continue to level + 1
     ToLevel(u32, u32),
-    ToMetamap(u32),
-    ToMainMenu,
 }
 
 #[derive(Clone, Copy)]
-#[allow(dead_code)]
 pub enum HelpBack {
     MainMenu,
-    Metamap(u32),
-    Intro(u32, u32),
 }
 
 pub struct App {
@@ -334,12 +329,11 @@ impl App {
         if data.players.is_empty() {
             return false;
         }
-        if let Some(storage) = self.window.local_storage().ok().flatten() {
-            if let Ok(s) = serde_json::to_string(&data) {
+        if let Some(storage) = self.window.local_storage().ok().flatten()
+            && let Ok(s) = serde_json::to_string(&data) {
                 let _ = storage.set_item("wedding-dash-wasm-v1", &s);
                 return true;
             }
-        }
         false
     }
     pub fn load_save(&self) -> SaveData {
@@ -347,20 +341,17 @@ impl App {
         // into the real slot, strip the parameter, continue with it.
         if let Ok(search) = self.window.location().search() {
             for part in search.trim_start_matches('?').split('&') {
-                if let Some(code) = part.strip_prefix("save=") {
-                    if self.import_save_code(code) {
+                if let Some(code) = part.strip_prefix("save=")
+                    && self.import_save_code(code) {
                         let clean = if self.test_mode() { "?test=1" } else { "" };
                         let loc = self.window.location();
                         let _ = loc.set_search(clean);
-                        if let Some(storage) = self.window.local_storage().ok().flatten() {
-                            if let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1") {
-                                if let Ok(d) = serde_json::from_str::<SaveData>(&s) {
+                        if let Some(storage) = self.window.local_storage().ok().flatten()
+                            && let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1")
+                                && let Ok(d) = serde_json::from_str::<SaveData>(&s) {
                                     return d;
                                 }
-                            }
-                        }
                     }
-                }
             }
         }
         let key = self.save_key();
@@ -384,11 +375,10 @@ impl App {
         SaveData::default()
     }
     pub fn store_save(&self) {
-        if let Some(storage) = self.window.local_storage().ok().flatten() {
-            if let Ok(s) = serde_json::to_string(&self.save) {
+        if let Some(storage) = self.window.local_storage().ok().flatten()
+            && let Ok(s) = serde_json::to_string(&self.save) {
                 let _ = storage.set_item(self.save_key(), &s);
             }
-        }
     }
     pub fn apply_lang(&mut self, lang: Lang) {
         self.i18n.lang = lang;
@@ -413,7 +403,7 @@ const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012
 
 /// base64url encode (no padding)
 pub fn b64url_encode(data: &[u8]) -> String {
-    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for chunk in data.chunks(3) {
         let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
         let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
