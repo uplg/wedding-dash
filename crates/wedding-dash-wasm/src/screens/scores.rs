@@ -119,17 +119,31 @@ pub fn draw_highscores_screen(app: &mut App) {
             app.hiscore_page = 0;
         }
     }
-    // score rows (recording: rank right box (13,y,75), icon (89,y+2),
-    // name left (110,y,220), score right box (13,y,100000 clamped to 800);
-    // Mono20/Arial17 burgundy, rows y=62+25i; empty rows draw nothing)
+    // hiscore.lua: the tab title and the 10 rows are children of
+    // "leftpanel" (70,140, w 302), so their recorded positions are relative
+    // to it: title (120,0) centred over the rest of the panel; rank right in
+    // (13,y,75), icon (89,y+2), name left (110,y,220), score right-aligned
+    // on the panel edge; rows y = 62 + 25 i (Mono20 / Arial17, burgundy)
+    const PX: f64 = 70.0;
+    const PY: f64 = 140.0;
+    const PW: f64 = 302.0;
+    let title_key = if tab_global { "globalhighscores" } else { "localhighscores" };
+    draw_centered_text(
+        &ctx,
+        &app.t(title_key),
+        PX + 120.0 + (PW - 120.0) / 2.0,
+        PY + 28.0,
+        &format!("30px {}", FONT_SCRIPT),
+        BURGUNDY,
+    );
     for i in 0..10usize {
         let idx = page * 10 + i;
         let Some((name, score)) = entries.get(idx) else { continue };
-        let y = 62.0 + i as f64 * 25.0;
-        draw_text_right(&ctx, FONT_SCRIPT, 20.0, BURGUNDY, 88.0, y + 15.0, &format!("{}.", idx + 1));
-        draw_image_rect(&ctx, app, "hiscore/p1icon.png", 89.0, y + 2.0, 16.0, 16.0);
-        draw_text_left(&ctx, FONT_SCRIPT, 20.0, BURGUNDY, 110.0, y + 15.0, name);
-        draw_text_right(&ctx, FONT_ARIAL, 17.0, BURGUNDY, 800.0, y + 12.0, &score.to_string());
+        let y = PY + 62.0 + i as f64 * 25.0;
+        draw_text_right(&ctx, FONT_SCRIPT, 20.0, BURGUNDY, PX + 88.0, y + 15.0, &format!("{}.", idx + 1));
+        draw_image_rect(&ctx, app, "hiscore/p1icon.png", PX + 89.0, y + 2.0, 16.0, 16.0);
+        draw_text_left(&ctx, FONT_SCRIPT, 20.0, BURGUNDY, PX + 110.0, y + 15.0, name);
+        draw_text_right(&ctx, FONT_ARIAL, 17.0, BURGUNDY, PX + PW, y + 12.0, &score.to_string());
     }
     if entries.len() > 10 {
         if arrow_btn(&ctx, app, 420.0, 225.0, "u") && app.hiscore_page > 0 {
@@ -159,24 +173,36 @@ pub fn draw_highscores_screen(app: &mut App) {
         );
     } else {
         draw_image_rect(&ctx, app, "hiscore/local-hs-bb.png", 470.0, 150.0, 270.0, 297.0);
-        // tab labels stacked in the panel (captured ink baselines
-        // ~220/240/260 centered cx~602, Mono30)
-        for (key, by) in [("localhighscores", 220.0), ("globalhighscores", 240.0), ("topplayers", 260.0)] {
-            draw_centered_text(&ctx, &app.t(key), 602.0, by, &format!("30px {}", FONT_SCRIPT), "#000000");
-        }
+        // "yourrank" (10,15) and "congratulations" (10,50) are children of
+        // the right panel (470,150), Mono26 burgundy, centred
         if let Some(rank) = my_rank {
-            rich_text(
+            let w = 250.0;
+            rich_text_box(
                 &ctx,
                 &app.t_args("yourrank", &[&rank.to_string()]),
-                485.0,
-                175.0,
-                240.0,
-                FONT_COMIC,
-                15.0,
-                "#1a1a1a",
+                480.0,
+                165.0,
+                w,
+                30.0,
+                FONT_SCRIPT,
+                26.0,
+                BURGUNDY,
                 true,
+                false,
             );
-            rich_text(&ctx, &app.t("congratshighscore"), 485.0, 205.0, 240.0, FONT_COMIC, 14.0, "#1a1a1a", true);
+            rich_text_box(
+                &ctx,
+                &app.t("congratshighscore"),
+                480.0,
+                200.0,
+                w,
+                120.0,
+                FONT_SCRIPT,
+                26.0,
+                BURGUNDY,
+                true,
+                false,
+            );
         }
     }
     let view_lbl = if tab_global { app.t("viewlocal") } else { app.t("viewglobal") };
@@ -197,8 +223,10 @@ pub fn draw_highscores_screen(app: &mut App) {
 pub fn draw_game_over(app: &mut App) {
     let ctx = app.ctx.clone();
     draw_dialog_frame(&ctx, app, "dialog");
-    rich_text_box(&ctx, &app.t("game_over"), 400.0, 0.0, 300.0, 600.0, FONT_SCRIPT, 24.0, "#000000", true, true);
-    if script_button(&ctx, app, (400.0, 375.0, 100.0, 44.0), &app.t("ok"), BtnKind::GoldLong) {
+    // game_over.lua positions are centre-anchored (x 400 = screen centre):
+    // the 300-wide text box and the OK button are centred on x = 400
+    rich_text_box(&ctx, &app.t("game_over"), 250.0, 0.0, 300.0, 600.0, FONT_SCRIPT, 24.0, "#000000", true, true);
+    if script_button(&ctx, app, (350.0, 375.0, 100.0, 44.0), &app.t("ok"), BtnKind::GoldLong) {
         app.screen = Screen::Metamap { venue: 5, selected: 10 };
     }
 }

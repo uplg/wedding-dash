@@ -134,4 +134,22 @@ impl Game {
         })
         .to_string()
     }
+
+    /// Force a level overlay for screenshots (bot API `wd_goto`).
+    pub fn debug_overlay(&mut self, app: &mut App, name: &str) -> bool {
+        match name {
+            "pause" => {
+                if self.state != LevelState::Paused {
+                    self.toggle_pause(app);
+                }
+            }
+            "win" | "lose" => {
+                self.state = if name == "win" { LevelState::Win } else { LevelState::Lose };
+                self.end_saved = true; // a forced end must not touch the save
+            }
+            "arcadeshop" => self.overlay = Some(Overlay::Shop { from_pause: false }),
+            _ => return false,
+        }
+        true
+    }
 }

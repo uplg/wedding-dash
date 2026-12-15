@@ -12,6 +12,11 @@ node run.mjs v3 1-1 e2           # venue 3, level 1-1, Endless venue 2
 node run.mjs 2-5 --verbose       # score breakdown, chains and every action
 ```
 
+Visual sweep: `node screens.mjs [out-dir]` captures every screen and level
+overlay (menus, comics, map, planning, shop, help, scores, pause, end
+dialogs, Endless shop) in English and French, through the cheatmode-only
+`wd_goto` API.
+
 Options: `--parallel N` (default 4), `--upgrades all|none|N` (owned upgrades,
 default all), `--chrome PATH` (or `CHROME=`). Results also go to
 `last-results.json`; the exit code is non-zero if any level hit a JS error

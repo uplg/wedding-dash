@@ -145,3 +145,45 @@ pub fn wd_drag(x1: f64, y1: f64, x2: f64, y2: f64) {
         g.on_mouse_up(app, (x2, y2));
     });
 }
+
+/// Jump to a screen for visual checks (`tools/bot/screens.mjs`):
+/// menu, players, name, comic (a = page), metamap (a = venue), arcade,
+/// intro / planning (a = venue, b = level), shop (a, b), help (a = page),
+/// credits, scores, gameover, goodbye; in a level: pause, win, lose,
+/// arcadeshop. Returns false for an unknown name.
+#[wasm_bindgen]
+pub fn wd_goto(name: &str, a: u32, b: u32) -> bool {
+    use crate::state::{ComicAfter, EnterAfter, HelpBack, ShopAfter};
+    if matches!(name, "pause" | "win" | "lose" | "arcadeshop") {
+        let mut ok = false;
+        with_level(|app, g| ok = g.debug_overlay(app, name));
+        return ok;
+    }
+    with_app(|app| {
+        app.screen = match name {
+            "menu" => Screen::MainMenu,
+            "players" => Screen::ChoosePlayer { selected: app.save.current_player.clone(), confirm_delete: false },
+            "name" => Screen::EnterName { after: EnterAfter::PlayerList, error: None },
+            "comic" => Screen::Comic { page: a as usize, caption: 0, caption_t: 0.0, after: ComicAfter::Ending },
+            "metamap" => Screen::Metamap { venue: a.max(1), selected: 1 },
+            "arcade" => Screen::ArcadeSelect { selected: a.max(1) },
+            "intro" | "planning" => Screen::LevelIntro {
+                venue: a.max(1),
+                level: b.max(1),
+                planning: name == "planning",
+                choices: [None; 3],
+                revealed: false,
+                tip: false,
+            },
+            "shop" => Screen::Shop { venue: a.max(1), after: ShopAfter::ToLevel(a.max(1), b.max(1)) },
+            "help" => Screen::Help { page: a as usize, back: HelpBack::MainMenu },
+            "credits" => Screen::Credits { scroll: 0.0 },
+            "scores" => Screen::HighScores { tab_global: false },
+            "gameover" => Screen::GameOver,
+            "goodbye" => Screen::Goodbye,
+            _ => return false,
+        };
+        true
+    })
+    .unwrap_or(false)
+}

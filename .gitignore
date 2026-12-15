@@ -13,3 +13,4 @@ tools/ghidra/lua-dis/
 # playtest bot
 tools/bot/node_modules/
 tools/bot/last-results.json
+tools/bot/screens/
