@@ -23,6 +23,7 @@ use std::collections::{BTreeMap, VecDeque};
 use web_sys::CanvasRenderingContext2d;
 
 mod arcade;
+mod debug;
 mod delivery;
 mod desires;
 mod draw;
