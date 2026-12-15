@@ -65,6 +65,21 @@ impl AudioEngine {
         *self.ctx.borrow_mut() = Some(ctx);
     }
 
+    /// Silence everything while the page is hidden.
+    pub fn suspend(&self) {
+        if let Some(ctx) = self.ctx.borrow().as_ref() {
+            let _ = ctx.suspend();
+        }
+    }
+
+    /// Back on screen. A no-op before the first user gesture (no context
+    /// yet); if the browser refuses, the next press resumes via `ensure`.
+    pub fn resume(&self) {
+        if let Some(ctx) = self.ctx.borrow().as_ref() {
+            let _ = ctx.resume();
+        }
+    }
+
     /// Fetch and decode every sound effect once the AudioContext exists.
     /// Buffers are otherwise requested on first play, which made the first
     /// occurrence of each effect silent.

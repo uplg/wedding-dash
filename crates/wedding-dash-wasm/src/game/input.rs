@@ -99,6 +99,13 @@ impl Game {
         }
     }
 
+    /// The page went to the background: a level in play pauses itself.
+    pub fn pause_if_playing(&mut self, app: &mut App) {
+        if self.overlay.is_none() && (self.state == LevelState::Playing || self.state == LevelState::Celebrate) {
+            self.toggle_pause(app);
+        }
+    }
+
     pub fn resume_music(&mut self, app: &App) {
         let track = self.current_music_track();
         if !track.is_empty() {

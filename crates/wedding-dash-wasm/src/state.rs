@@ -227,6 +227,8 @@ pub struct App {
     pub dpr: f64,
     pub mouse: (f64, f64),
     pub mouse_down: bool,
+    /// id of the pointer that is pressing (other pointers are ignored)
+    pub active_pointer: Option<i32>,
     pub hover: (f64, f64),
     /// pointer-down position this frame (logical coords)
     pub press: Option<(f64, f64)>,

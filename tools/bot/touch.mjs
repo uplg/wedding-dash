@@ -1,0 +1,123 @@
+// Touch and pointer handling, with real browser input events (not the bot
+// API): a second finger must neither move nor drop a dragged guest, a
+// right click must not start a press, and a hidden page pauses the level.
+// Every step waits for the pointer event itself to have gone through the
+// game's handlers: no timing assumptions.
+//   bun touch.mjs                exit code 1 if a check fails
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const WEB = path.resolve(HERE, '../../web');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json' };
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(req.url.split('?')[0]);
+  const file = path.join(WEB, url === '/' ? 'index.html' : url);
+  if (!file.startsWith(WEB)) return res.writeHead(403).end();
+  fs.readFile(file, (e, d) => (e ? res.writeHead(404).end() : res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' }).end(d)));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--mute-audio'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 800, height: 600, hasTouch: true });
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e.message || e).split('\n')[0]));
+const save = { lang: 'en', music_volume: 0, sfx_volume: 0, muted: true, current_player: 'Bot', cheatmode: true, arcade_scores: [],
+  players: [{ name: 'Bot', completed: {}, lifetime_earned: 0, spent: 0, upgrades: [], seen_intro_comic: true, rules_seen: [] }] };
+await page.evaluateOnNewDocument((s) => localStorage.setItem('wedding-dash-wasm-v1', JSON.stringify(s)), save);
+await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
+await page.evaluate(async () => {
+  window.__m = await import('/pkg/wedding_dash_wasm.js');
+  const ready = () => { try { return JSON.parse(window.__m.wd_state()).screen !== 'disabled'; } catch { return false; } };
+  while (!ready()) await new Promise((r) => requestAnimationFrame(r));
+});
+
+// Run `action` (which makes the browser dispatch one `type` event) and
+// return once that event has bubbled to the window, i.e. after the game's
+// own listeners (registered earlier, on the canvas and the window) ran.
+async function after(type, action) {
+  await page.evaluate((type) => {
+    window.__seen = new Promise((r) => window.addEventListener(type, () => r(), { once: true }));
+  }, type);
+  await action();
+  await page.evaluate(() => window.__seen);
+}
+const state = () => page.evaluate(() => JSON.parse(window.__m.wd_state()));
+
+let failed = 0;
+function check(label, ok, detail = '') {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? `  ${detail}` : ''}`);
+  if (!ok) failed++;
+}
+
+// a level with the clock frozen (nothing moves but what the pointers do),
+// advanced until a guest waits in the queue
+await page.evaluate(() => window.__m.wd_start(2, 3, 3, 7));
+let guest = null;
+for (let i = 0; i < 400 && !guest; i++) {
+  await page.evaluate(() => window.__m.wd_advance(500));
+  guest = (await state()).guests.find((g) => g.vis && g.table < 0 && g.desire === 0 && g.click);
+}
+if (!guest) { console.error('no queued guest'); process.exit(2); }
+const where = async () => { const g = (await state()).guests.find((x) => x.id === guest.id); return [g.x, g.y]; };
+const home = await where();
+const [gx, gy] = guest.click;
+const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+// the dragged guest hangs 31 px below the pointer (free spots: no chair there)
+const SPOT1 = [200, 480], SPOT2 = [250, 480];
+const under = ([x, y]) => [x, y + 31];
+
+// right click: no press, no drag
+await after('pointerdown', () => page.mouse.move(gx, gy).then(() => page.mouse.down({ button: 'right' })));
+await after('pointermove', () => page.mouse.move(...SPOT1));
+check('right click does not pick a guest up', same(await where(), home));
+await after('pointerup', () => page.mouse.up({ button: 'right' }));
+
+// first finger drags the guest
+let a;
+await after('pointerdown', async () => { a = await page.touchscreen.touchStart(gx, gy); });
+await after('pointermove', () => a.move(...SPOT1));
+check('first finger drags the guest', same(await where(), under(SPOT1)), JSON.stringify(await where()));
+
+// second finger: press, move, lift; the drag must not notice
+let b;
+await after('pointerdown', async () => { b = await page.touchscreen.touchStart(100, 100); });
+await after('pointermove', () => b.move(600, 150));
+check('second finger does not move the dragged guest', same(await where(), under(SPOT1)), JSON.stringify(await where()));
+await after('pointerup', () => b.end());
+check('second finger lifting does not drop the guest', same(await where(), under(SPOT1)), JSON.stringify(await where()));
+await after('pointermove', () => a.move(...SPOT2));
+check('first finger still drags after that', same(await where(), under(SPOT2)), JSON.stringify(await where()));
+
+// first finger lifts away from any chair: back to the queue
+await after('pointerup', () => a.end());
+check('lifting the first finger drops the guest (back in the queue)', same(await where(), home), JSON.stringify(await where()));
+
+// a new touch works (no pointer left stuck)
+let c;
+await after('pointerdown', async () => { c = await page.touchscreen.touchStart(gx, gy); });
+await after('pointermove', () => c.move(...SPOT2));
+check('a new touch drags again', same(await where(), under(SPOT2)), JSON.stringify(await where()));
+
+// page hidden mid-drag (app switch, screen lock): the press is dropped and
+// the running level pauses itself. Dispatched synchronously: no wait.
+await page.evaluate(() => window.__m.wd_freeze(false));
+const hide = (hidden) => page.evaluate((hidden) => {
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, hidden);
+await hide(true);
+check('hidden page drops the press', same(await where(), home), JSON.stringify(await where()));
+check('hidden page pauses the level', (await state()).paused === true);
+await hide(false);
+check('still paused when the page is back', (await state()).paused === true);
+check('no JS error', errors.length === 0, errors.join(' | '));
+
+await browser.close();
+server.close();
+console.log(failed ? `${failed} check(s) failed` : 'all touch checks pass');
+process.exit(failed ? 1 : 0);
