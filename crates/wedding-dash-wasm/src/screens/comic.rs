@@ -72,6 +72,9 @@ pub fn draw_comic(app: &mut App, dt_ms: f64) {
     for &(x, y, w, h, size, key) in COMIC_CAPTIONS[page.min(3)] {
         let text = app.t(key);
         // flags 18 in the recordings: h-center + v-middle inside the box
+        // (translations run longer than the English the bubbles were cut
+        // for: shrink a little rather than spill out of the bubble)
+        let size = fit_font_size(&ctx, &text, w, h, FONT_COMIC, size);
         rich_text_box(&ctx, &text, x, y, w, h, FONT_COMIC, size, "#000000", true, true);
     }
     caption_t += dt_ms;

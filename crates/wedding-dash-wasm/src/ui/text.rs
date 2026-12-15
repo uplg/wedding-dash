@@ -2,6 +2,28 @@
 
 use super::*;
 
+/// Largest font size <= `size` (down to 60 % of it) whose wrapped text
+/// fits `box_h`. Used where translated text is longer than the original
+/// layout planned for (French comic bubbles).
+pub fn fit_font_size(
+    ctx: &CanvasRenderingContext2d,
+    text: &str,
+    max_w: f64,
+    box_h: f64,
+    font_family: &str,
+    size: f64,
+) -> f64 {
+    let mut s = size;
+    while s > size * 0.6 {
+        let (lines, line_h) = wrap_rich_text(ctx, text, max_w, font_family, s);
+        if lines.len() as f64 * line_h <= box_h + line_h * 0.15 {
+            break;
+        }
+        s -= 0.5;
+    }
+    s
+}
+
 #[derive(Clone, Default)]
 pub(super) struct Seg {
     text: String,
