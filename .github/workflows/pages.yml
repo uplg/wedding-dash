@@ -1,8 +1,9 @@
-name: Deploy to GitHub Pages
+name: Check and deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,8 +12,9 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  # one deploy at a time; PR checks run in their own group
+  group: ${{ github.event_name == 'pull_request' && format('checks-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -25,6 +27,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
+          components: clippy
 
       - name: Install wasm-pack
         uses: taiki-e/install-action@v2
@@ -43,9 +46,27 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      - name: Lint (clippy, warnings are errors)
+        working-directory: crates/wedding-dash-wasm
+        run: cargo clippy --target wasm32-unknown-unknown --release -- -D warnings
+
+      - name: Unit tests
+        working-directory: crates/wedding-dash-wasm
+        run: cargo test
+
       - name: Build WASM package
         working-directory: crates/wedding-dash-wasm
         run: wasm-pack build --release --target web --out-dir ../../web/pkg
+
+      # Plays the 50 weddings + 5 Endless receptions headlessly (~30 s):
+      # fails on any JS error / Rust panic before anything is deployed.
+      - name: Playtest bot
+        working-directory: tools/bot
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          npm ci
+          node run.mjs all e1 e2 e3 e4 e5 --parallel 4
 
       - name: Assemble site
         run: |
@@ -60,17 +81,20 @@ jobs:
           grep -q "const BUILD = '${GITHUB_SHA::7}'" _site/index.html
 
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
         with:
           enablement: true
 
       - name: Upload site artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
