@@ -1,6 +1,7 @@
 // Touch and pointer handling, with real browser input events (not the bot
-// API): a second finger must neither move nor drop a dragged guest, a
-// right click must not start a press, and a hidden page pauses the level.
+// API): a tap presses a menu button, a second finger must neither move
+// nor drop a dragged guest, a right click must not start a press, and a
+// hidden page pauses the level.
 // Every step waits for the pointer event itself to have gone through the
 // game's handlers: no timing assumptions.
 //   bun touch.mjs                exit code 1 if a check fails
@@ -53,6 +54,22 @@ function check(label, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? `  ${detail}` : ''}`);
   if (!ok) failed++;
 }
+
+// a tap on a menu button: buttons light up under the pointer and take the
+// click on release, and after a touch nothing stays hovered. The tap must
+// land in the frame that draws the button: wait for that frame.
+const frame = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
+async function tap(x, y) {
+  let t;
+  await after('pointerdown', async () => { t = await page.touchscreen.touchStart(x, y); });
+  await frame();
+  await after('pointerup', () => t.end());
+  await frame();
+}
+await page.evaluate(() => window.__m.wd_goto('intro', 1, 1));
+await frame();
+await tap(330, 570); // "Let's plan a wedding!" (190,538 284x70)
+check('tap on "Let\'s plan a wedding!" opens the planning', (await state()).screen === 'planning', (await state()).screen);
 
 // a level with the clock frozen (nothing moves but what the pointers do),
 // advanced until a guest waits in the queue

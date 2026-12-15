@@ -33,6 +33,7 @@ fn screen_name(s: &Screen) -> &'static str {
         Screen::Splash { .. } => "splash",
         Screen::MainMenu => "menu",
         Screen::Loading { .. } => "loading",
+        Screen::LevelIntro { planning: true, .. } => "planning",
         Screen::LevelIntro { .. } => "intro",
         Screen::Metamap { .. } => "metamap",
         _ => "other",

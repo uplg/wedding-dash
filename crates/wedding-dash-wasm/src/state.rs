@@ -230,6 +230,8 @@ pub struct App {
     /// id of the pointer that is pressing (other pointers are ignored)
     pub active_pointer: Option<i32>,
     pub hover: (f64, f64),
+    /// a touch was released: the hover ends with the current frame
+    pub hover_ends: bool,
     /// pointer-down position this frame (logical coords)
     pub press: Option<(f64, f64)>,
     /// persistent pointer-down position (for button press-capture semantics)

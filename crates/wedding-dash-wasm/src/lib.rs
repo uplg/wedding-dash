@@ -75,7 +75,8 @@ fn resize(app: &mut App) {
 }
 
 /// End of the active press at `p`. After a touch nothing is hovered any
-/// more (there is no pointer left on screen), unlike a mouse.
+/// more (there is no pointer left on screen), unlike a mouse: the hover
+/// goes away at the end of the frame that handles the release.
 fn release_pointer(app: &mut App, p: (f64, f64), touch: bool) {
     app.active_pointer = None;
     app.mouse = p;
@@ -85,9 +86,9 @@ fn release_pointer(app: &mut App, p: (f64, f64), touch: bool) {
     if !app.options_open {
         with_game(app, |app, g| g.on_mouse_up(app, p));
     }
-    if touch {
-        clear_hover(app);
-    }
+    // not right away: this frame's buttons still need the pointer over
+    // them to take the click (step() clears the hover once they have)
+    app.hover_ends = touch;
 }
 
 /// Nothing under the pointer: buttons and guests lose their highlight.
@@ -250,6 +251,9 @@ fn step(shared: &Shared, ts: f64) {
     }
     app.press = None;
     app.release = None;
+    if std::mem::take(&mut app.hover_ends) && !app.mouse_down {
+        clear_hover(&mut app);
+    }
     if !app.mouse_down {
         app.down_pos = None;
     }
@@ -302,6 +306,7 @@ pub fn start() {
             mouse_down: false,
             hover: (-100.0, -100.0),
             active_pointer: None,
+            hover_ends: false,
             press: None,
             down_pos: None,
             release: None,
@@ -434,12 +439,14 @@ pub fn start() {
             closure.forget();
         }
         {
-            // the mouse left the canvas: nothing is hovered any more
+            // the pointer left the canvas: nothing is hovered any more.
+            // A lifted finger "leaves" too, right after its release: like
+            // there, the hover only ends with the frame (the click first)
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |_ev: PointerEvent| {
                 let mut app = s.app.borrow_mut();
                 if !app.mouse_down {
-                    clear_hover(&mut app);
+                    app.hover_ends = true;
                 }
             }) as Box<dyn FnMut(PointerEvent)>);
             let _ = canvas.add_event_listener_with_callback("pointerleave", closure.as_ref().unchecked_ref());
