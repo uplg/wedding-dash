@@ -9,6 +9,7 @@
 //            --upgrades all|none|N (owned upgrades, default all)
 //            --overflows (report texts that do not fit, see overflows.mjs)
 //            --lang en|fr (game language, default en)
+//            --set k=v,... (brain.js strategy knobs, e.g. urgent=0.1)
 //
 // Needs a fresh wasm build in web/pkg (see README) and `npm install` here.
 import http from 'node:http';
@@ -38,6 +39,11 @@ const verbose = flag('--verbose');
 // also collect text-overflow reports while playing (slower: real frames)
 const overflows = flag('--overflows');
 const lang = opt('--lang', 'en');
+// strategy knobs for brain.js: --set urgent=0.1,holdUrgent=0.3
+const knobs = Object.fromEntries((opt('--set', '') || '').split(',').filter(Boolean).map((kv) => {
+  const [k, v] = kv.split('=');
+  return [k, v === 'true' ? true : v === 'false' ? false : Number(v)];
+}));
 // upgrades owned by the bot profile: all (default), none, or a count (first N ids)
 const upgradesArg = opt('--upgrades', 'all');
 const upgrades = upgradesArg === 'none' ? [] : Array.from({ length: upgradesArg === 'all' ? 32 : +upgradesArg }, (_, i) => i + 1);
@@ -83,15 +89,15 @@ async function play([venue, level]) {
   const t0 = Date.now();
   let res;
   try {
-    res = await page.evaluate(async (venue, level, verbose, overflows) => {
+    res = await page.evaluate(async (venue, level, verbose, overflows, knobs) => {
       const m = await import('/pkg/wedding_dash_wasm.js');
       // wait for the game to boot (the bot API answers once the app exists)
       // (wd_state throws until init() resolves, then says 'disabled' until the app exists)
       const ready = () => { try { return JSON.parse(m.wd_state()).screen !== 'disabled'; } catch { return false; } };
       for (let i = 0; i < 400 && !ready(); i++) await new Promise((r) => setTimeout(r, 25));
       const brain = await import('/__bot/brain.js');
-      return brain.playLevel(m, venue, level, { verbose, overflows });
-    }, venue, level, verbose, overflows);
+      return brain.playLevel(m, venue, level, { ...knobs, verbose, overflows });
+    }, venue, level, verbose, overflows, knobs);
   } catch (e) {
     res = { venue, level, status: 'CRASH', why: String(e.message || e).split('\n')[0] };
   }
@@ -119,7 +125,8 @@ await browser.close();
 server.close();
 
 const count = (st) => results.filter((r) => r.status === st).length;
-console.log(`\n${results.length} levels: ${count('WIN')} won, ${count('LOSE')} lost, ${results.length - count('WIN') - count('LOSE')} other, ` +
+const experts = results.filter((r) => r.level && r.expert && r.score >= r.expert).length;
+console.log(`\n${results.length} levels: ${count('WIN')} won (${experts} expert), ${count('LOSE')} lost, ${results.length - count('WIN') - count('LOSE')} other, ` +
   `${results.filter((r) => r.errors.length).length} with JS errors`);
 fs.writeFileSync(path.join(HERE, 'last-results.json'), JSON.stringify(results.map(({ log, ...r }) => r), null, 1));
 process.exit(results.some((r) => r.errors.length || r.status === 'CRASH') ? 1 : 0);

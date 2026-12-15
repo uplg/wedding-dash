@@ -125,6 +125,8 @@ export async function playLevel(m, venue, level, opts = {}) {
   const recent = (key, t, ms) => pending.has(key) && t - pending.get(key) < ms;
   let s;
   let lastScore = -1;
+  let focus = null; // item type all waitresses currently serve
+  gatherSince = null;
   let upgradesTaken = 0;
   let lastChain = [0, -1];
   const chains = []; // finished chains "itemType x length", for tuning
@@ -134,7 +136,7 @@ export async function playLevel(m, venue, level, opts = {}) {
     if (s.screen !== 'game') return { venue, level, status: 'LEFT', screen: s.screen, log };
     const t = s.time;
     if (s.state === STATE.WIN || s.state === STATE.LOSE) break;
-    if (t > maxGameMs) return { venue, level, status: 'TIMEOUT', score: s.score, pass: s.level.pass, t, upgrades: upgradesTaken, log };
+    if (t > maxGameMs) return { venue, level, status: 'TIMEOUT', score: s.score, pass: s.level.pass, expert: s.level.expert, t, upgrades: upgradesTaken, log };
     if (s.score !== lastScore) { lastScore = s.score; lastProgressT = t; }
     if (s.chain !== lastChain[0] || s.chain_kind !== lastChain[1]) {
       if (s.chain_kind !== lastChain[1] && lastChain[0] > 0) chains.push(`${lastChain[1]}x${lastChain[0]}`);
@@ -142,7 +144,8 @@ export async function playLevel(m, venue, level, opts = {}) {
     }
     if (s.state === STATE.CELEBRATE || s.paused) { m.wd_advance(500); continue; }
     if (it % 4 === 0 && t - lastProgressT > 90000) {
-      return { venue, level, status: 'STALL', score: s.score, pass: s.level.pass, t, tut: s.tut?.cur, log };
+      say(t, `stall: tut ${JSON.stringify(s.tut)} guests ${JSON.stringify(s.guests.map((g) => [g.id, g.desire, g.phase, g.table, g.chair, g.vis]))}`);
+      return { venue, level, status: 'STALL', score: s.score, pass: s.level.pass, expert: s.level.expert, t, tut: s.tut?.cur, log };
     }
 
     // overflow sweep: let the page draw regularly (tutorial boxes, speech)
@@ -199,17 +202,27 @@ export async function playLevel(m, venue, level, opts = {}) {
     const toSeat = live
       .filter((g) => (g.desire === D.SIT && g.table < 0) || (g.desire === D.RESEAT && g.phase === PHASE.ACTIVE))
       .sort((a, b) => a.pat - b.pat);
+    // best (guest, chair) pair over the whole queue; a placement that would
+    // anger the guest waits while it still has patience (a fitting
+    // neighbour may come), reseat requests and impatient guests go anyway
+    let pick = null;
     for (const g of toSeat) {
       const best = pickChair(s, g, byId);
-      if (!best) continue;
-      const [gx, gy] = center(g.hb);
-      m.wd_drag(gx, gy, best.ch.dx, best.ch.dy);
-      say(t, `seat g${g.id} -> t${best.ch.ti}c${best.ch.ci} (${best.score})`);
-      break;
+      if (best && (!pick || best.score > pick.best.score)) pick = { g, best };
+    }
+    if (pick) {
+      const { g, best } = pick;
+      const patient = g.patmax > 0 && g.pat > g.patmax * (opts.seatWait ?? 1.1) && g.desire !== D.RESEAT;
+      if (best.score >= 0 || !patient) {
+        const [gx, gy] = center(g.hb);
+        m.wd_drag(gx, gy, best.ch.dx, best.ch.dy);
+        say(t, `seat g${g.id} -> t${best.ch.ti}c${best.ch.ci} (${best.score})`);
+      }
     }
 
     // 4. serving: plan a whole trip for every idle waitress (the last
     //    entry of s.servers is Quinn); switching works like the Space key
+    focus = chooseFocus(s, live, pending, t, opts, focus);
     const waitresses = s.servers.length - 1;
     for (let i = 0; i < waitresses; i++) {
       const w = s.servers[i];
@@ -220,7 +233,7 @@ export async function playLevel(m, venue, level, opts = {}) {
         cur = JSON.parse(m.wd_state());
       }
       if (cur.active !== i) continue;
-      planTrip(m, cur, cur.servers[i], live, pending, t, say, opts);
+      planTrip(m, cur, cur.servers[i], live, pending, t, say, opts, focus);
     }
 
     m.wd_advance(step);
@@ -238,86 +251,131 @@ export async function playLevel(m, venue, level, opts = {}) {
   };
 }
 
-function planTrip(m, s, srv, live, pending, t, say, opts) {
-  const recent = (key, ms) => pending.has(key) && t - pending.get(key) < ms;
+// Item types as the game's chain counter knows them (s.chain_kind)
+const ITEM = { app: 1, din: 2, cake: 3, gift: 4, drink: 7 };
+let gatherSince = null; // game time the waitresses started waiting for a chain to gather
+const DESIRE_OF_ITEM = { 1: D.APP, 2: D.DIN, 3: D.CAKE, 4: D.GIFT, 7: D.DRINK };
+const ITEM_OF_CARRY = { app: 1, din: 2, cake: 3, gift: 4, drink: 7 };
+
+/** Guests waiting for item type `it` (seated, request showing), most
+ * impatient first, minus those already being served. */
+function waitingFor(s, live, it, pending, t) {
+  const d = DESIRE_OF_ITEM[it];
+  return live
+    .filter((g) => g.desire === d && g.phase === PHASE.ACTIVE && g.table >= 0)
+    .filter((g) => !(pending.has(`deliver:${g.id}`) && t - pending.get(`deliver:${g.id}`) < 9000))
+    .sort((a, b) => a.pat / (a.patmax || 1) - b.pat / (b.patmax || 1));
+}
+
+/** Pick the item type every waitress works on. Same-item deliveries
+ * multiply (n-th in a row pays n x base), so stay on the running chain
+ * while anyone still wants it; otherwise take the type whose waiting group
+ * is worth the most as a chain. Drinks never multiply and break chains:
+ * only when nothing else waits. */
+function chooseFocus(s, live, pending, t, opts, prev) {
+  // tutorial "RestrictServerPickUpTo...": only that item type can be taken
+  if (s.tut && !s.tut.done && s.tut.rp > 0) return s.tut.rp;
+  const base = { 1: 40, 2: 40, 3: 40, 4: 10, 7: 0 };
+  const n = {};
+  for (const it of [1, 2, 3, 4, 7]) n[it] = live.filter((g) => g.desire === DESIRE_OF_ITEM[it] && g.phase === PHASE.ACTIVE && g.table >= 0).length;
+  const carrying = (it) => s.servers.slice(0, -1).some((w) => w.carry.some((c) => ITEM_OF_CARRY[c] === it));
+  // guests between two requests (eating, waiting) whose next request is
+  // item `it` (course index = next desire for gift..cake)
+  const coming = (it) => {
+    if (it > 4) return 0;
+    // gifts: guests still queueing or seated before their gift request
+    if (it === ITEM.gift) return live.filter((g) => g.desire === D.SIT || (g.desire === -1 && g.table >= 0)).length;
+    return live.filter((g) => g.phase === PHASE.BETWEEN && g.table >= 0 && g.course === DESIRE_OF_ITEM[it]).length;
+  };
+  const urgentElsewhere = live.some((g) => g.phase === PHASE.ACTIVE && g.table >= 0 && g.patmax > 0 &&
+    g.pat < g.patmax * (opts.holdUrgent ?? 0.35) && g.desire !== DESIRE_OF_ITEM[prev]);
+  const keep = prev && (n[prev] > 0 || carrying(prev) || (opts.lookahead !== false && coming(prev) > 0 && !urgentElsewhere));
+  if (keep) return prev;
+  if (n[s.chain_kind] > 0) return s.chain_kind;
+  let best = null;
+  let bestV = -1;
+  for (const it of [1, 2, 3, 4]) {
+    if (!n[it]) continue;
+    const v = base[it] * n[it] * (n[it] + 1) / 2;
+    if (v > bestV) { bestV = v; best = it; }
+  }
+  if (best === null && n[7] > 0) best = 7;
+  // starting a new chain: let the guests about to join it get ready first
+  // (merging waves into one longer chain), unless someone is getting angry
+  const anyUrgent = live.some((g) => g.phase === PHASE.ACTIVE && g.table >= 0 && g.patmax > 0 && g.pat < g.patmax * (opts.waitUrgent ?? 0.4));
+  // (bounded: gatherMs of idling at most, guests can stay long between requests)
+  if (best !== null && best !== prev && opts.gather !== false && coming(best) > 0 && !anyUrgent) {
+    gatherSince ??= t;
+    if (t - gatherSince < (opts.gatherMs ?? 6000)) return null;
+  }
+  gatherSince = null;
+  return best;
+}
+
+function planTrip(m, s, srv, live, pending, t, say, opts, focus) {
   const order = (key, fn) => { fn(); pending.set(key, t); };
-  const wants = (d) => live
-    .filter((g) => g.desire === d && g.phase === PHASE.ACTIVE && g.table >= 0 && !recent(`deliver:${g.id}`, 9000))
-    .sort((a, b) => a.pat - b.pat);
   const hands = srv.carry.slice();
   const free = () => hands.filter((h) => h === null).length;
   const guestClick = (g) => m.wd_click(...center(g.hb));
-  const st = s.stations;
+  const urgentLimit = opts.urgent ?? 0.12;
+  const urgent = (g) => g.patmax > 0 && g.pat < g.patmax * urgentLimit;
 
-  // items already in hand: deliver, carry on (gift/sheet), or bin
+  // 1. items in hand
+  let toCouple = false;
   for (let i = 0; i < 2; i++) {
     const h = hands[i];
     if (!h) continue;
-    if (h === 'gift') { order(`couple:${i}`, () => m.wd_click(...stationPoint(s, 'couple'))); continue; }
-    if (h === 'sheet') { order(`dj:${i}`, () => m.wd_click(...stationPoint(s, 'dj'))); continue; }
-    const target = wants(CARRY_FOR[h])[0];
-    if (target) { order(`deliver:${target.id}`, () => guestClick(target)); say(t, `deliver ${h} -> g${target.id}`); }
-    else { order(`bin:${i}`, () => m.wd_click(...stationPoint(s, 'dishbin'))); say(t, `bin ${h}`); }
-    hands[i] = 'used';
-  }
-  if (free() === 0) return;
-
-  // candidate jobs, most urgent guest first
-  const jobs = [];
-  s.slots.forEach((slot, si) => {
-    const d = COURSE_DESIRE[slot.c];
-    if (s.ready[slot.c] > 0) for (const g of wants(d)) jobs.push({ g, kind: 'plate', slot, si });
-  });
-  for (const g of wants(D.GIFT)) jobs.push({ g, kind: 'gift' });
-  for (const g of wants(D.MUSIC)) jobs.push({ g, kind: 'sheet' });
-  if (st.wine) for (const g of wants(D.DRINK)) jobs.push({ g, kind: 'drink' });
-  // Chains multiply points (2nd same item x2, 3rd x3...), so stay on one
-  // kind: the running chain if it can continue, else the biggest group.
-  // A guest close to getting angry still goes first.
-  const ITEM_OF = { plate: (j) => [1, 2, 3][j.slot.c], gift: () => 4, sheet: () => 6, drink: () => 7 };
-  const itemOf = (j) => ITEM_OF[j.kind](j);
-  const counts = new Map();
-  for (const j of jobs) counts.set(itemOf(j), (counts.get(itemOf(j)) ?? 0) + 1);
-  // gifts (item 4) pay little and break food chains: only focus on them
-  // when nothing else is waiting
-  const groups = [...counts.entries()].filter(([k]) => k !== 4 || counts.size === 1);
-  let focus = counts.has(s.chain_kind) && (s.chain_kind !== 4 || groups.length === 1)
-    ? s.chain_kind
-    : groups.sort((a, b) => b[1] - a[1])[0]?.[0];
-  const urgent = (g) => g.patmax > 0 && g.pat < g.patmax * (opts.urgent ?? 0.4);
-  const rank = (j) => (urgent(j.g) ? 0 : itemOf(j) === focus ? 1 : 2);
-  jobs.sort((a, b) => rank(a) - rank(b) || a.g.pat - b.g.pat);
-  // a trip mixing kinds breaks the chain: keep only the focus kind (and
-  // urgent guests) unless --mix
-  if (!opts.mix) {
-    const keep = jobs.filter((j) => rank(j) < 2);
-    if (keep.length) jobs.splice(0, jobs.length, ...keep);
+    if (h === 'sheet') { order(`dj:${i}`, () => m.wd_click(...stationPoint(s, 'dj'))); hands[i] = 'used'; continue; }
+    const it = ITEM_OF_CARRY[h];
+    if (it === ITEM.gift) {
+      if (focus === ITEM.gift || free() === 0) { toCouple = true; hands[i] = 'used'; }
+      continue;
+    }
+    const target = waitingFor(s, live, it, pending, t)[0];
+    if (target && (it === focus || urgent(target))) {
+      order(`deliver:${target.id}`, () => guestClick(target));
+      say(t, `deliver ${h} -> g${target.id}`);
+      hands[i] = 'used';
+    } else if (!target || free() === 0) {
+      // nobody wants it, or it blocks the hands the focus needs
+      order(`bin:${i}`, () => m.wd_click(...stationPoint(s, 'dishbin')));
+      say(t, `bin ${h}`);
+      hands[i] = 'used';
+    }
   }
 
-  const usedGuests = new Set();
-  const usedPlates = new Map(); // course -> plates claimed this trip
+  // 2. new pickups for the focus type (or an urgent guest of another one)
   const deliveries = [];
-  for (const j of jobs) {
-    if (free() === 0) break;
-    if (usedGuests.has(j.g.id)) continue;
-    if (j.kind === 'plate') {
-      const c = j.slot.c;
-      if ((usedPlates.get(c) ?? 0) >= s.ready[c]) continue;
-      usedPlates.set(c, (usedPlates.get(c) ?? 0) + 1);
-      m.wd_click(j.slot.x, j.slot.y);
-    } else if (j.kind === 'drink') {
+  const plate = (c) => s.slots.find((sl) => sl.c === c);
+  const plateLeft = [...s.ready];
+  const take = (g, it) => {
+    if (free() === 0) return false;
+    if (it <= 3) {
+      const c = it - 1;
+      if (plateLeft[c] <= 0 || !plate(c)) return false;
+      plateLeft[c]--;
+      m.wd_click(plate(c).x, plate(c).y);
+    } else if (it === ITEM.drink) {
+      if (!s.stations.wine) return false;
       m.wd_click(...stationPoint(s, 'wine'));
     }
-    // gift / music sheet: picked up from the guest by the delivery click
-    hands[hands.indexOf(null)] = j.kind;
-    usedGuests.add(j.g.id);
-    deliveries.push(j);
+    hands[hands.indexOf(null)] = it;
+    deliveries.push({ g, it });
+    return true;
+  };
+  const urgentOthers = [1, 2, 3, 4, 7].filter((it) => it !== focus)
+    .flatMap((it) => waitingFor(s, live, it, pending, t).filter(urgent).map((g) => ({ g, it })));
+  for (const { g, it } of urgentOthers) take(g, it);
+  if (focus) for (const g of waitingFor(s, live, focus, pending, t)) if (!take(g, focus)) break;
+  // song requests never touch the chain: fill a free hand with one
+  if (free() > 0) {
+    const g = live.find((g) => g.desire === D.MUSIC && g.phase === PHASE.ACTIVE && g.table >= 0 && !pending.has(`deliver:${g.id}`));
+    if (g) { hands[hands.indexOf(null)] = 'sheet'; deliveries.push({ g, it: 'sheet' }); }
   }
-  for (const j of deliveries) {
-    order(`deliver:${j.g.id}`, () => m.wd_click(...center(j.g.hb)));
-    say(t, `${j.kind} -> g${j.g.id}`);
+  for (const { g, it } of deliveries) {
+    order(`deliver:${g.id}`, () => guestClick(g));
+    say(t, `${it} -> g${g.id}${focus ? ` (focus ${focus})` : ''}`);
   }
-  // gifts and sheets then go to the couple table / DJ
-  if (deliveries.some((j) => j.kind === 'gift')) m.wd_click(...stationPoint(s, 'couple'));
-  if (deliveries.some((j) => j.kind === 'sheet')) m.wd_click(...stationPoint(s, 'dj'));
+  if (toCouple || deliveries.some((d) => d.it === ITEM.gift)) m.wd_click(...stationPoint(s, 'couple'));
+  if (deliveries.some((d) => d.it === 'sheet')) m.wd_click(...stationPoint(s, 'dj'));
 }
