@@ -19,6 +19,7 @@ pub struct AudioEngine {
     music_source: RefCell<Option<AudioBufferSourceNode>>,
     desired_music: RefCell<String>,
     playing_music: RefCell<String>,
+    sfx_preloaded: std::cell::Cell<bool>,
     pub music_volume: f64,
     pub sfx_volume: f64,
     pub muted: bool,
@@ -35,6 +36,7 @@ impl AudioEngine {
             music_source: RefCell::new(None),
             desired_music: RefCell::new(String::new()),
             playing_music: RefCell::new(String::new()),
+            sfx_preloaded: std::cell::Cell::new(false),
             music_volume: 0.7,
             sfx_volume: 0.9,
             muted: false,
@@ -61,6 +63,19 @@ impl AudioEngine {
             *self.sfx_gain.borrow_mut() = Some(sg);
         }
         *self.ctx.borrow_mut() = Some(ctx);
+    }
+
+    /// Fetch and decode every sound effect once the AudioContext exists.
+    /// Buffers are otherwise requested on first play, which made the first
+    /// occurrence of each effect silent.
+    pub fn preload_sfx(&self, assets: &Assets) {
+        if self.sfx_preloaded.get() || self.ctx.borrow().is_none() {
+            return;
+        }
+        self.sfx_preloaded.set(true);
+        for path in assets.sfx_paths() {
+            self.request_buffer(assets, &path);
+        }
     }
 
     fn effective_music(&self) -> f32 {

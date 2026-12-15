@@ -484,6 +484,16 @@ impl Game {
         if anim.is_empty() {
             return;
         }
+        // hover outline (+0x214 highlight byte, FUN_00429f60): the
+        // character's own *_highlight(_sit) glow, behind the sprite,
+        // centred on the current frame
+        if self.dragged.is_none() && self.guests[gi].highlight {
+            let sit = self.guests[gi].table.is_some();
+            self.draw_guest_highlight(app, ctx, gi, &anim, sit);
+        } else if self.dragged == Some(gi) && self.hovered_chair.is_some() {
+            // over a free chair (+0xafc indicator): glow around the seated preview
+            self.draw_guest_highlight(app, ctx, gi, &anim, true);
+        }
         // FUN_00462790 DoAnim build on anim change: advance jitter cycle
         if self.guests[gi].last_anim_name != anim {
             let j = self.next_anim_jitter();
@@ -495,6 +505,19 @@ impl Game {
         let delay = (base_delay + g.anim_jitter as i64).max(1) as f64;
         let t = app.time_ms + g.anim_off;
         draw_anim_ex(ctx, app, &anim, g.pos.0, g.pos.1 - lift, t, g.pos.0 < g.saved_pos.0 && g.table.is_none(), delay);
+    }
+
+    /// Guest highlight glow (images/character/char/<who>_highlight[_sit].png,
+    /// plain images, not anims), centred behind the frame of `anim` drawn
+    /// at the guest position.
+    fn draw_guest_highlight(&self, app: &App, ctx: &CanvasRenderingContext2d, gi: usize, anim: &str, sit: bool) {
+        let g = &self.guests[gi];
+        let Some(base) = app.data.basic.guest_highlight_images.get(g.guest_type.max(0) as usize) else { return };
+        let path = format!("{}{}.png", base.trim_start_matches("assets/"), if sit { "_sit" } else { "" });
+        let Some(img) = app.assets.image(&path) else { return };
+        let (fw, fh, regx, regy) = Self::frame_dims_at(app, anim, app.time_ms + g.anim_off, 0.0);
+        let (cx, cy) = (g.pos.0 - regx + fw / 2.0, g.pos.1 - regy + fh / 2.0);
+        draw_image(ctx, app, &path, cx - img.width() as f64 / 2.0, cy - img.height() as f64 / 2.0);
     }
 
     pub(super) fn draw_servers(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
@@ -1175,21 +1198,22 @@ impl Game {
         // highlight/heart show exactly on the stored hovered chair
         // (+0xb90) — the same chair the drop will seat on
         if let Some((ti, ci)) = self.hovered_chair {
+            // (the chair glow itself is drawn behind the guest in draw_guest)
             let cp = self.tables[ti].chair_pos(ci);
-            let t = self.guests[gi].guest_type;
-            if let Some(hl) = app.data.basic.guest_highlight_images.get(t.max(0) as usize) {
-                draw_anim(ctx, app, hl, cp.0, cp.1 + 4.0, app.time_ms, false);
-            }
             let mt = self.guests[gi].match_type;
+            let tid = self.tables[ti].def.table_id as i32;
+            let (l, r) = (self.guest_at_chair(ti, ci as i32 - 1), self.guest_at_chair(ti, ci as i32 + 1));
             let ok = if mt == -1 {
                 true
-            } else if (0..10).contains(&mt) {
-                self.match_eval(gi, self.guest_at_chair(ti, ci as i32 - 1)) > 0
-                    || self.match_eval(gi, self.guest_at_chair(ti, ci as i32 + 1)) > 0
-            } else if mt >= 100 {
-                mt - 100 == self.tables[ti].def.table_id as i32
+            } else if mt < 100 {
+                // 0..9 wants a neighbour type, 20..99 avoids one
+                // (match_eval: >0 wish met, <0 violated)
+                let (lv, rv) = (self.match_eval(gi, l), self.match_eval(gi, r));
+                if mt < 20 { lv > 0 || rv > 0 } else { lv >= 0 && rv >= 0 }
+            } else if mt < 150 {
+                mt - 100 == tid
             } else {
-                true
+                mt - 150 != tid
             };
             if ok {
                 draw_image_rect(ctx, app, "images/heart.png", cp.0 - 14.0, cp.1 - 96.0, 28.0, 26.0);

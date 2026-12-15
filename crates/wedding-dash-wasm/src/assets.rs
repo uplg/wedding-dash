@@ -362,6 +362,11 @@ impl Assets {
         None
     }
 
+    /// Logical paths of every sound effect (for preloading).
+    pub fn sfx_paths(&self) -> Vec<String> {
+        self.index.keys().filter(|k| k.starts_with("audio/sfx/")).cloned().collect()
+    }
+
     pub fn resolve_audio(&self, logical: &str) -> Option<String> {
         let n = norm(logical);
         let lower = n.to_lowercase();

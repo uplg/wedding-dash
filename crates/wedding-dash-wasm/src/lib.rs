@@ -332,6 +332,7 @@ pub fn start() {
                 }
                 let mut app = s.app.borrow_mut();
                 app.audio.ensure();
+                app.audio.preload_sfx(&app.assets);
                 let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
                 app.mouse = p;
                 app.hover = p;
@@ -352,7 +353,9 @@ pub fn start() {
                 let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
                 app.mouse = p;
                 app.hover = p;
-                if app.mouse_down {
+                // always forwarded: besides dragging, the move handler drives
+                // the guest hover highlight (slot14), which needs no button
+                if !app.options_open {
                     with_game(&mut app, |app2, g| g.on_mouse_move(app2, p));
                 }
             }) as Box<dyn FnMut(PointerEvent)>);
