@@ -302,12 +302,13 @@ impl Game {
             return;
         }
         app.sfx("audio/sfx/bonus_points.ogg");
-        let gtype = self.guests[gi].guest_type;
+        // by request, not by character: in Endless any guest can ask
+        // (aunt 9 / uncle 8 only in the career data)
         let uid = self.guests[gi].special_uid;
-        if gtype == 9 {
+        if desire == DESIRE_TISSUE {
             self.alerts.retain(|a| !(a.category == ALERT_TISSUE && a.uid == uid));
             self.tut_emit(app, "QUINN_EVENT_SOLVED", 0);
-        } else if gtype == 8 {
+        } else {
             self.alerts.retain(|a| !(a.category == ALERT_COFFEE && a.uid == uid));
             self.tut_emit(app, "QUINN_EVENT_SOLVED", 1);
         }
