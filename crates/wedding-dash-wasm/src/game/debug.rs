@@ -24,6 +24,8 @@ fn carry_name(c: Option<CarryKind>) -> Value {
 }
 
 impl Game {
+    /// Cheatmode-gated state dump for automated playthrough testing
+    /// (written to localStorage by lib.rs, read by the bot API).
     pub fn debug_json(&self, app: &App) -> String {
         let guests: Vec<Value> = self
             .guests

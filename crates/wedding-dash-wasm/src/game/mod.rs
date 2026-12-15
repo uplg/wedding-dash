@@ -22,12 +22,16 @@ use crate::ui::*;
 use std::collections::{BTreeMap, VecDeque};
 use web_sys::CanvasRenderingContext2d;
 
+mod anims;
 mod arcade;
 mod debug;
 mod delivery;
 mod desires;
+mod dialogs;
 mod draw;
+mod draw_fx;
 mod guest_update;
+mod hud;
 mod input;
 mod seating;
 mod servers;
