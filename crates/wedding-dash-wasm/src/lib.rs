@@ -310,7 +310,7 @@ pub fn start() {
             });
         }
 
-        // --- pointer events ---
+        // pointer events
         {
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
@@ -328,7 +328,7 @@ pub fn start() {
                 app.press = Some(p);
                 app.down_pos = Some(p);
                 if !app.options_open {
-                    with_game(&mut app, |app, g| g.on_press(app, p));
+                    with_game(&mut app, |app, g| g.on_mouse_down(app, p));
                 }
             }) as Box<dyn FnMut(PointerEvent)>);
             let _ = canvas.add_event_listener_with_callback("pointerdown", closure.as_ref().unchecked_ref());
@@ -358,7 +358,7 @@ pub fn start() {
                 app.mouse_down = false;
                 app.release = Some(p);
                 if !app.options_open {
-                    with_game(&mut app, |app, g| g.on_release(app, p));
+                    with_game(&mut app, |app, g| g.on_mouse_up(app, p));
                 }
             }) as Box<dyn FnMut(PointerEvent)>);
             let _ = canvas.add_event_listener_with_callback("pointerup", closure.as_ref().unchecked_ref());
@@ -377,7 +377,7 @@ pub fn start() {
                     app.mouse_down = false;
                     app.release = Some(p);
                     if !app.options_open {
-                        with_game(&mut app, |app, g| g.on_release(app, p));
+                        with_game(&mut app, |app, g| g.on_mouse_up(app, p));
                     }
                 }
             }) as Box<dyn FnMut(PointerEvent)>);
@@ -397,7 +397,7 @@ pub fn start() {
                 app.mouse_down = false;
                 app.release = Some(p);
                 if !app.options_open {
-                    with_game(&mut app, |app2, g| g.on_release(app2, p));
+                    with_game(&mut app, |app2, g| g.on_mouse_up(app2, p));
                 }
             }) as Box<dyn FnMut(PointerEvent)>);
             let _ = canvas.add_event_listener_with_callback("pointercancel", closure.as_ref().unchecked_ref());

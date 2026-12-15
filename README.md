@@ -60,7 +60,17 @@ the cached bundle.
 ```
 crates/wedding-dash-wasm/
   src/lib.rs        entry point, canvas loop, pointer/keyboard input
-  src/game.rs       the level simulation (guests, servers, chef, alerts, tutorials)
+  src/game/         the level simulation (guests, servers, chef, alerts, tutorials)
+    mod.rs          constants, data types and the Game struct
+    setup.rs        level construction, scoring and FX helpers
+    tick.rs         per-frame update (timers, chef, alerts, goals)
+    guest_update.rs per-guest state machine and desires
+    servers.rs      task queue, pathing and server animation
+    delivery.rs     deliveries and pickups
+    seating.rs      seating, reseating, matches and dancing
+    input.rs        pointer/keyboard handling and pause
+    draw.rs         rendering, HUD and end-of-level dialogs
+    tutorial.rs, desires.rs, arcade.rs
   src/screens.rs    menus, level map, intro + wedding planning, comics, shop…
   src/ui.rs         canvas helpers, rich text, buttons, dialogs
   src/assets.rs     asset resolution and lazy image loading
