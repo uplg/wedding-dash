@@ -5,14 +5,14 @@ real time, to catch crashes and gameplay regressions.
 
 ```sh
 # once: build the wasm into web/pkg (see the main README), then
-cd tools/bot && npm install
+cd tools/bot && bun install
 
-node run.mjs all                 # the 50 career weddings (~20 s)
-node run.mjs v3 1-1 e2           # venue 3, level 1-1, Endless venue 2
-node run.mjs 2-5 --verbose       # score breakdown, chains and every action
+bun run.mjs all                 # the 50 career weddings (~20 s)
+bun run.mjs v3 1-1 e2           # venue 3, level 1-1, Endless venue 2
+bun run.mjs 2-5 --verbose       # score breakdown, chains and every action
 ```
 
-Visual sweep: `node screens.mjs [out-dir]` captures every screen and level
+Visual sweep: `bun screens.mjs [out-dir]` captures every screen and level
 overlay (menus, comics, map, planning, shop, help, scores, pause, end
 dialogs, Endless shop) in English and French, through the cheatmode-only
 `wd_goto` API.
@@ -49,7 +49,9 @@ Current level of play (all upgrades): every one of the 50 weddings is won
 at the **expert** score. With the default strategy 38 are expert in one
 try; `--search N` tries up to N strategy variants per level (same game
 seed) and saved the winners in `expert-knobs.json`, which `--best` replays
-(`node run.mjs all --best` -> 50/50 expert in ~20 s; CI runs it). Endless
+(`bun run.mjs all --best` -> 50/50 expert in ~20 s; CI runs it).
+Each worker reuses one page (own browser context) and resets the profile
+before every level (`wd_set_save`). Node works too (`node run.mjs ...`). Endless
 receptions last 8 to 11 minutes and pass up to five goals.
 
 Strategy, in short: all waitresses serve one item type at a time and keep

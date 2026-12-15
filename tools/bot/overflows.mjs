@@ -2,8 +2,8 @@
 // dialog (win, lose, expert), every shop, in English and French. The game
 // reports each text that does not fit its box or button (cheatmode-only
 // detector in ui/). In-game texts (tutorials, speech) are covered by
-// `node run.mjs all --overflows`.
-//   node overflows.mjs            exit code 1 if anything overflows
+// `bun run.mjs all --overflows`.
+//   bun overflows.mjs            exit code 1 if anything overflows
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

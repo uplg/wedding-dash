@@ -1,7 +1,7 @@
 // Visual sweep: screenshots of every screen and level overlay, in English
 // and French, for a quick look at layout/text problems.
-//   node screens.mjs [out-dir]        (default ./screens)
-// Needs a fresh wasm build in web/pkg and `npm install` here.
+//   bun screens.mjs [out-dir]        (default ./screens)
+// Needs a fresh wasm build in web/pkg and `bun install` here.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

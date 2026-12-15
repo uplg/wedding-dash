@@ -206,3 +206,18 @@ pub fn wd_overflows() -> String {
 pub fn wd_switch() {
     with_level(|app, g| g.switch_server(app));
 }
+
+/// Replace the in-memory save (JSON SaveData) so each bot level starts from
+/// the same profile when a page is reused; cheatmode stays on. Not stored.
+#[wasm_bindgen]
+pub fn wd_set_save(json: &str) -> bool {
+    with_app(|app| match serde_json::from_str::<crate::state::SaveData>(json) {
+        Ok(mut save) => {
+            save.cheatmode = true;
+            app.save = save;
+            true
+        }
+        Err(_) => false,
+    })
+    .unwrap_or(false)
+}

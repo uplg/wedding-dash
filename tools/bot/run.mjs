@@ -14,7 +14,7 @@
 //                        winners are saved to expert-knobs.json)
 //            --best (replay the saved winning variant of each level)
 //
-// Needs a fresh wasm build in web/pkg (see README) and `npm install` here.
+// Needs a fresh wasm build in web/pkg (see README) and `bun install` here.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -89,7 +89,13 @@ const save = {
   arcade_scores: [],
 };
 
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--mute-audio'] });
+// pages run side by side: keep background tabs at full speed (the Endless
+// shop clicks wait for animation frames, which background tabs skip)
+const browser = await puppeteer.launch({
+  executablePath: chrome,
+  headless: true,
+  args: ['--mute-audio', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
+});
 function variants(n) {
   const axes = {
     gatherMs: [6000, 3000, 10000, 0], urgent: [0.12, 0.05, 0.2], holdUrgent: [0.35, 0.2, 0.5],
@@ -108,17 +114,17 @@ function variants(n) {
   return out.slice(0, n);
 }
 
-async function play(job) {
+async function play(job, worker) {
   const key = `${job[0]}-${job[1]}`;
   if (useBest && bestKnobs[key]) {
-    const r = await playOnce(job, { ...knobs, ...bestKnobs[key] });
+    const r = await playOnce(job, { ...knobs, ...bestKnobs[key] }, worker);
     r.knobs = bestKnobs[key];
     return r;
   }
-  if (!search || job[1] === 0) return playOnce(job, knobs);
+  if (!search || job[1] === 0) return playOnce(job, knobs, worker);
   let best = null;
   for (const v of variants(search)) {
-    const r = await playOnce(job, { ...knobs, ...v });
+    const r = await playOnce(job, { ...knobs, ...v }, worker);
     r.knobs = v;
     if (!best || (r.score ?? -1) > (best.score ?? -1) || r.errors.length) best = r;
     if (r.errors.length || (r.expert && r.score >= r.expert)) break;
@@ -126,36 +132,59 @@ async function play(job) {
   return best;
 }
 
-async function playOnce([venue, level], knobs) {
-  const page = await browser.newPage();
+// One page per worker, reused across levels: wd_start resets the level
+// (seed, clock), so only a page that hit a JS error is thrown away.
+async function openPage() {
+  // own browser context = own window: every worker's page stays visible
+  // (a background tab gets no animation frames, which UI clicks need)
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e).split('\n')[0]));
   await page.evaluateOnNewDocument((s) => localStorage.setItem('wedding-dash-wasm-v1', JSON.stringify(s)), save);
   await page.goto(base, { waitUntil: 'load' });
+  await page.evaluate(async () => {
+    window.__m = await import('/pkg/wedding_dash_wasm.js');
+    // wd_state throws until init() resolves, then says 'disabled' until the app exists
+    const ready = () => { try { return JSON.parse(window.__m.wd_state()).screen !== 'disabled'; } catch { return false; } };
+    for (let i = 0; i < 400 && !ready(); i++) await new Promise((r) => setTimeout(r, 25));
+    window.__brain = await import('/__bot/brain.js');
+  });
+  return { page, errors };
+}
+
+async function playOnce([venue, level], knobs, worker) {
+  if (!worker.tab) worker.tab = await openPage();
+  const { page, errors } = worker.tab;
+  errors.length = 0;
   const t0 = Date.now();
   let res;
   try {
-    res = await page.evaluate(async (venue, level, verbose, overflows, knobs) => {
-      const m = await import('/pkg/wedding_dash_wasm.js');
-      // wait for the game to boot (the bot API answers once the app exists)
-      // (wd_state throws until init() resolves, then says 'disabled' until the app exists)
-      const ready = () => { try { return JSON.parse(m.wd_state()).screen !== 'disabled'; } catch { return false; } };
-      for (let i = 0; i < 400 && !ready(); i++) await new Promise((r) => setTimeout(r, 25));
-      const brain = await import('/__bot/brain.js');
-      return brain.playLevel(m, venue, level, { ...knobs, verbose, overflows });
-    }, venue, level, verbose, overflows, knobs);
+    res = await page.evaluate(
+      (venue, level, opts, save) => {
+        window.__m.wd_set_save(save); // same starting profile for every level
+        return window.__brain.playLevel(window.__m, venue, level, opts);
+      },
+      venue, level, { ...knobs, verbose, overflows }, JSON.stringify(save),
+    );
   } catch (e) {
     res = { venue, level, status: 'CRASH', why: String(e.message || e).split('\n')[0] };
   }
-  await page.close();
-  return { ...res, wall: ((Date.now() - t0) / 1000).toFixed(1), errors };
+  const errs = [...errors];
+  if (errs.length || res.status === 'CRASH') {
+    // a panic poisons the wasm instance: start the next level on a fresh page
+    await page.browserContext().close();
+    worker.tab = null;
+  }
+  return { ...res, wall: ((Date.now() - t0) / 1000).toFixed(1), errors: errs };
 }
 
 const results = [];
 const queue = jobs.slice();
 await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async () => {
+  const worker = { tab: null };
   while (queue.length) {
-    const r = await play(queue.shift());
+    const r = await play(queue.shift(), worker);
     results.push(r);
     const name = r.level ? `${r.venue}-${r.level}` : `e${r.venue}`;
     const sc = r.score !== undefined ? ` ${r.score}/${r.pass}${r.level && r.expert && r.score >= r.expert ? ' EXPERT' : ''}` : '';
