@@ -159,7 +159,10 @@ pub fn draw_credits(app: &mut App, dt_ms: f64) {
     if scroll > (text.lines().count() as f64) * 22.0 + 375.0 {
         scroll = 0.0;
     }
-    draw_centered_text(&ctx, &app.t("version"), 400.0, 534.0, &format!("20px {}", FONT_SCRIPT), "#1a1a1a");
+    // credits.lua shows the "version" string, which the extracted string
+    // tables lack (it came from the exe): show the build's own version
+    let version = format!("Version {}", env!("CARGO_PKG_VERSION"));
+    draw_centered_text(&ctx, &version, 400.0, 534.0, &format!("20px {}", FONT_SCRIPT), "#1a1a1a");
     if script_button(&ctx, app, (350.0, 540.0, 100.0, 44.0), &app.t("back"), BtnKind::GoldLong) {
         app.screen = Screen::MainMenu;
         return;
