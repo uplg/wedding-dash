@@ -299,16 +299,16 @@ impl Game {
         for f in &self.floaters {
             let age = (self.time_ms - f.born) / 1300.0;
             ctx.set_global_alpha((1.0 - age).clamp(0.0, 1.0));
-            // score floaters may be two-line ("Entrée\n+20")
-            for (li, line) in f.text.split('\n').enumerate() {
-                draw_centered_text(
-                    ctx,
-                    line,
-                    f.x,
-                    f.y + li as f64 * 19.0,
-                    &format!("700 17px {}", FONT_COMIC),
-                    &f.color,
-                );
+            // score floaters may be two-line ("Entrée\n+20"); keep them on
+            // screen (guests dancing or queueing at the edges score there)
+            let font = format!("700 17px {}", FONT_COMIC);
+            ctx.set_font(&font);
+            let lines: Vec<&str> = f.text.split('\n').collect();
+            let half = lines.iter().map(|l| text_w(ctx, l)).fold(0.0, f64::max) / 2.0 + 4.0;
+            let fx = f.x.clamp(half, 800.0 - half);
+            let fy = f.y.clamp(18.0, 594.0 - (lines.len() as f64 - 1.0) * 19.0);
+            for (li, line) in lines.iter().enumerate() {
+                draw_centered_text(ctx, line, fx, fy + li as f64 * 19.0, &format!("700 17px {}", FONT_COMIC), &f.color);
             }
             ctx.set_global_alpha(1.0);
         }

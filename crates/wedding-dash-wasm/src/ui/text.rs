@@ -16,12 +16,49 @@ pub fn fit_font_size(
     let mut s = size;
     while s > size * 0.6 {
         let (lines, line_h) = wrap_rich_text(ctx, text, max_w, font_family, s);
-        if lines.len() as f64 * line_h <= box_h + line_h * 0.15 {
+        let widest = lines.iter().map(|l| line_width(ctx, l)).fold(0.0, f64::max);
+        if lines.len() as f64 * line_h <= box_h + line_h * 0.15 && widest <= max_w + 1.0 {
             break;
         }
         s -= 0.5;
     }
     s
+}
+
+/// Drawn width of a wrapped line (same measure as rich_text_box).
+fn line_width(ctx: &CanvasRenderingContext2d, line: &[RichWord]) -> f64 {
+    let mut total = 0.0;
+    for w in line {
+        ctx.set_font(&w.font);
+        if w.space_before && total > 0.0 {
+            total += rich_space_measure(ctx, w);
+        }
+        total += rich_word_measure(ctx, w);
+    }
+    total
+}
+
+/// Height of the ascent above the baseline for a line of `line_h`, from
+/// the face's .mvec metrics (ascent / (ascent + descent)), else 3/4.
+pub(super) fn ascent_px(font_family: &str, _size: f64, line_h: f64) -> f64 {
+    let key = if font_family == FONT_SCRIPT {
+        "monotype_corsiva"
+    } else if font_family == FONT_COMIC {
+        "comic_book"
+    } else if font_family == FONT_ARIAL {
+        "arial"
+    } else {
+        ""
+    };
+    let frac = FONT_METRICS
+        .with(|cell| {
+            cell.borrow().get(key).and_then(|fm| {
+                let (a, d) = (fm.ascent_units.abs() as f64, fm.descent_units.abs() as f64);
+                (a + d > 0.0).then(|| a / (a + d))
+            })
+        })
+        .unwrap_or(0.75);
+    line_h * frac
 }
 
 #[derive(Clone, Default)]
@@ -265,7 +302,22 @@ pub fn rich_text_box(
     ctx.set_fill_style_str(color);
     let (lines, line_h) = wrap_rich_text(ctx, text, max_w, font_family, font_size);
     let total_h = lines.len() as f64 * line_h;
-    let mut yy = if valign_center && box_h > 0.0 { y + (box_h - total_h) / 2.0 } else { y };
+    // `y` is the first baseline, except when centring vertically: then the
+    // glyph block (ascent of the first line .. descent of the last) is
+    // centred in the box, so the first baseline sits one ascent below the
+    // block top (it used to sit on it, pushing text up out of bubbles)
+    let mut yy = if valign_center && box_h > 0.0 {
+        y + (box_h - total_h) / 2.0 + ascent_px(font_family, font_size, line_h)
+    } else {
+        y
+    };
+    if box_h > 0.0 && total_h > box_h + 2.0 {
+        report_overflow(
+            "box",
+            text,
+            format!("{} lines = {total_h:.0}px in {box_h:.0}px at ({x:.0},{y:.0})", lines.len()),
+        );
+    }
     let y0 = yy;
     for line in &lines {
         // FUN_0047b1b0: stop drawing lines past the sprite bounds height
@@ -283,8 +335,16 @@ pub fn rich_text_box(
             total += rich_word_measure(ctx, w);
             fonts_seen.push(w.font.clone());
         }
+        if total > max_w + 2.0 && max_w > 0.0 {
+            let words: String = line.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ");
+            report_overflow("line", &words, format!("{total:.0}px in {max_w:.0}px at ({x:.0},{y:.0})"));
+        }
         let line_center = align_center || line.first().map(|w| w.center).unwrap_or(false);
         let mut xx = if line_center { x + ((max_w - total) / 2.0).max(0.0) } else { x };
+        if let Some(first) = line.first() {
+            let words: String = line.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ");
+            record_text(xx, yy, total, first.size, font_family, &words);
+        }
         ctx.set_text_baseline("alphabetic");
         for w in line {
             ctx.set_font(&w.font);
@@ -569,7 +629,11 @@ pub fn draw_text_mvec_left(
     text: &str,
 ) -> bool {
     let font_css = format!("{}px {}", size, fam);
-    draw_mvec_word(ctx, fam, size, &font_css, text, x, y, color)
+    let ok = draw_mvec_word(ctx, fam, size, &font_css, text, x, y, color);
+    if ok && let Some(w) = mvec_width(fam, size, text) {
+        record_text(x, y, w, size, fam, text);
+    }
+    ok
 }
 /// Left-aligned text with .mvec glyphs when available, canvas fallback.
 pub fn draw_text_left(ctx: &CanvasRenderingContext2d, fam: &str, size: f64, color: &str, x: f64, y: f64, text: &str) {
@@ -581,6 +645,7 @@ pub fn draw_text_left(ctx: &CanvasRenderingContext2d, fam: &str, size: f64, colo
     ctx.set_text_align("left");
     ctx.set_text_baseline("alphabetic");
     let _ = ctx.fill_text(text, x, y);
+    record_text(x, y, text_w(ctx, text), size, fam, text);
 }
 /// Right-aligned text with .mvec glyphs when available, canvas fallback.
 pub fn draw_text_right(
@@ -603,6 +668,8 @@ pub fn draw_text_right(
     ctx.set_text_baseline("alphabetic");
     let _ = ctx.fill_text(text, right_x, y);
     ctx.set_text_align("left");
+    let w = text_w(ctx, text);
+    record_text(right_x - w, y, w, size, fam, text);
 }
 pub fn draw_centered_text(
     ctx: &CanvasRenderingContext2d,
@@ -633,6 +700,7 @@ pub fn draw_centered_text(
         && let Some(w) = mvec_width(fam, size, text)
     {
         draw_mvec_word(ctx, fam, size, font, text, cx - w / 2.0, y_baseline, color);
+        record_text(cx - w / 2.0, y_baseline, w, size, fam, text);
         return;
     }
     ctx.set_font(font);
@@ -651,4 +719,6 @@ pub fn draw_centered_text(
     };
     let _ = ctx.fill_text(text, cx - shift, y_baseline);
     ctx.set_text_align("left");
+    let w = text_w(ctx, text);
+    record_text(cx - w / 2.0, y_baseline, w, size, fam, text);
 }

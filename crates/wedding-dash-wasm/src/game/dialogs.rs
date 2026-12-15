@@ -147,10 +147,12 @@ impl Game {
             if !flo.is_empty() && flo != flo_key && flo != "#####" {
                 rich_text_box(ctx, &flo, 140.0, 232.0, 250.0, 0.0, FONT_SCRIPT, 20.0, "#1a1a1a", true, false);
             }
-            score_line(ctx, app, "yourscore", self.score, 160.0, 335.0);
-            score_line(ctx, app, "passscore", self.pass_score(), 160.0, 355.0);
-            score_line(ctx, app, "masterscore", self.high_score(), 160.0, 375.0);
-            score_line(ctx, app, "totalscore", self.score, 160.0, 395.0);
+            // rows from 315 (the binary's 335 puts the 4th line under the
+            // expert badge drawn at y 390)
+            score_line(ctx, app, "yourscore", self.score, 160.0, 315.0);
+            score_line(ctx, app, "passscore", self.pass_score(), 160.0, 335.0);
+            score_line(ctx, app, "masterscore", self.high_score(), 160.0, 355.0);
+            score_line(ctx, app, "totalscore", self.score, 160.0, 375.0);
             // expert badge (208,390) + expert text sprite (141,339) 215x150
             draw_image(ctx, app, "images/expertbadge.png", 208.0, 390.0);
             rich_text_box(ctx, &app.t("expert"), 141.0, 339.0, 230.0, 150.0, FONT_SCRIPT, 20.0, BURGUNDY, true, true);

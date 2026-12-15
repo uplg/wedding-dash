@@ -17,6 +17,92 @@ thread_local! {
         std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
+thread_local! {
+    /// Text-overflow reports, collected only while enabled (bot API
+    /// `wd_overflows`, cheatmode): one line per distinct problem.
+    static OVERFLOWS: std::cell::RefCell<Option<std::collections::BTreeSet<String>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Start (true) or stop collecting text-overflow reports.
+pub fn overflow_check(on: bool) {
+    OVERFLOWS.with(|o| *o.borrow_mut() = if on { Some(Default::default()) } else { None });
+}
+
+/// Record a text that does not fit the area it is drawn in.
+pub fn report_overflow(kind: &str, text: &str, detail: String) {
+    OVERFLOWS.with(|o| {
+        if let Some(set) = o.borrow_mut().as_mut() {
+            let t: String = text.chars().take(60).collect();
+            set.insert(format!("{kind}: \"{}\" {detail}", t.replace('\n', " ")));
+        }
+    });
+}
+
+/// Rectangles of the texts drawn this frame (only while collecting).
+type TextRect = (f64, f64, f64, f64, String);
+thread_local! {
+    static TEXT_RECTS: std::cell::RefCell<Vec<TextRect>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn collecting() -> bool {
+    OVERFLOWS.with(|o| o.borrow().is_some())
+}
+
+/// Note a drawn line of text: left x, baseline, width, size, family.
+pub fn record_text(x: f64, baseline: f64, w: f64, size: f64, fam: &str, text: &str) {
+    if !collecting() || text.trim().is_empty() || w <= 0.0 {
+        return;
+    }
+    let asc = text::ascent_px(fam, size, size * 0.8);
+    let top = baseline - asc;
+    let bottom = top + size * 0.8;
+    TEXT_RECTS.with(|r| r.borrow_mut().push((x, top, x + w, bottom, text.to_string())));
+}
+
+/// Drop the texts recorded so far this frame (covered by a modal dialog).
+pub fn forget_frame_texts() {
+    TEXT_RECTS.with(|r| r.borrow_mut().clear());
+}
+
+/// End of frame: report texts leaving the 800x600 screen, and (when
+/// `overlaps`) texts drawn over each other.
+pub fn check_frame_texts(overlaps: bool) {
+    let rects = TEXT_RECTS.with(|r| std::mem::take(&mut *r.borrow_mut()));
+    if !collecting() {
+        return;
+    }
+    for (x1, y1, x2, y2, t) in &rects {
+        if *x1 < -1.0 || *x2 > W + 1.0 || *y1 < -1.0 || *y2 > H + 1.0 {
+            report_overflow("offscreen", t, format!("[{x1:.0},{y1:.0} - {x2:.0},{y2:.0}]"));
+        }
+    }
+    if !overlaps {
+        return;
+    }
+    for (i, a) in rects.iter().enumerate() {
+        for b in &rects[i + 1..] {
+            let ix = a.2.min(b.2) - a.0.max(b.0);
+            let iy = a.3.min(b.3) - a.1.max(b.1);
+            // ignore touching line boxes: real overlaps cover a good part
+            // of the smaller text's height
+            let small_h = (a.3 - a.1).min(b.3 - b.1);
+            if ix > 2.0 && iy > small_h * 0.3 && a.4 != b.4 {
+                report_overflow(
+                    "overlap",
+                    &a.4,
+                    format!("with \"{}\" at ({:.0},{:.0})", b.4.chars().take(40).collect::<String>(), a.0, a.1),
+                );
+            }
+        }
+    }
+}
+
+/// Reports collected since the last call.
+pub fn take_overflows() -> Vec<String> {
+    OVERFLOWS.with(|o| o.borrow_mut().as_mut().map(|s| std::mem::take(s).into_iter().collect()).unwrap_or_default())
+}
+
 pub fn set_font_metrics(m: std::collections::HashMap<String, crate::assets::FontMetrics>) {
     FONT_METRICS.with(|cell| *cell.borrow_mut() = m);
 }
@@ -364,7 +450,18 @@ pub fn button(
     font_family: &str,
     text_color: &str,
 ) -> bool {
-    let (x, y, w, h) = rect;
+    let (mut x, y, mut w, h) = rect;
+    // a label longer than the art (translations): widen the button around
+    // its centre, up to 130 %, before shrinking the font
+    let natural = mvec_width(font_family, font_size, label).unwrap_or_else(|| {
+        ctx.set_font(&format!("{}px {}", font_size, font_family));
+        text_w(ctx, label)
+    });
+    if natural > w - 14.0 {
+        let grown = (natural + 18.0).min(w * 1.3);
+        x -= (grown - w) / 2.0;
+        w = grown;
+    }
     let hover = in_rect(app.hover, x, y, w, h);
     // pressed visual requires the capture (press started on this button)
     let pressed = app.mouse_down && hover && app.down_pos.map(|d| in_rect(d, x, y, w, h)).unwrap_or(false);
@@ -384,6 +481,13 @@ pub fn button(
     });
     if tw > w - 14.0 && tw > 0.0 {
         fs = (fs * (w - 14.0) / tw).clamp(9.0, font_size);
+    }
+    if fs < font_size * 0.65 {
+        report_overflow(
+            "button",
+            label,
+            format!("{:.0}% of {font_size}px in {w:.0}px at ({x:.0},{y:.0})", fs / font_size * 100.0),
+        );
     }
     let dy = if pressed { 1.0 } else { 0.0 };
     // purple art buttons: original captures (main menu + hiscore view)

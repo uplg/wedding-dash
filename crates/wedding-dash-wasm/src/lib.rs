@@ -189,6 +189,11 @@ fn step(shared: &Shared, ts: f64) {
     if app.options_open && ui::draw_options(&app.ctx.clone(), &mut app) {
         app.options_open = false;
     }
+    // overflow sweep (cheatmode, bot API): texts of this frame; overlaps
+    // only outside live play, where score floaters overlap on purpose
+    let live_play =
+        matches!(&app.screen, Screen::Game(g) if g.overlay.is_none() && g.state == game::LevelState::Playing);
+    ui::check_frame_texts(!live_play);
     if !screens::is_name_screen(&app) {
         screens::hide_name_input(&app);
     }

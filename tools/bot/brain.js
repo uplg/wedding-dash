@@ -103,6 +103,7 @@ export async function playLevel(m, venue, level, opts = {}) {
   const log = [];
   const say = (t, msg) => opts.verbose && log.push(`[${(t / 1000).toFixed(1)}s] ${msg}`);
   m.wd_freeze(true);
+  if (opts.overflows) m.wd_overflow_check(true);
   if (!m.wd_start(venue, level, opts.planning ?? 3, opts.seed ?? venue * 100 + level)) return { venue, level, status: 'NOLEVEL' };
   if (opts.verbose) {
     // log clicks that the active waitress did not queue
@@ -143,6 +144,9 @@ export async function playLevel(m, venue, level, opts = {}) {
     if (it % 4 === 0 && t - lastProgressT > 90000) {
       return { venue, level, status: 'STALL', score: s.score, pass: s.level.pass, t, tut: s.tut?.cur, log };
     }
+
+    // overflow sweep: let the page draw regularly (tutorial boxes, speech)
+    if (opts.overflows && (s.textbox || it % 6 === 0)) await frame();
 
     // 1. dialogs / tutorial text boxes block everything else
     if (s.textbox) { m.wd_click(...s.textbox); m.wd_advance(step); continue; }
@@ -210,7 +214,12 @@ export async function playLevel(m, venue, level, opts = {}) {
 
     m.wd_advance(step);
   }
+  if (opts.overflows) {
+    m.wd_freeze(false);
+    await frame(); await frame(); // the end dialog
+  }
   return {
+    overflows: opts.overflows ? JSON.parse(m.wd_overflows()) : undefined,
     venue, level,
     status: s.state === STATE.WIN ? 'WIN' : 'LOSE',
     score: s.score, pass: s.level.pass, expert: s.level.expert,

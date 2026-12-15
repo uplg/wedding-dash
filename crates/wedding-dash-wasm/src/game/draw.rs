@@ -65,6 +65,10 @@ impl Game {
                 true,
             );
         }
+        // a modal dialog hides the scene: its texts are not on screen
+        if self.overlay.is_some() {
+            crate::ui::forget_frame_texts();
+        }
         match self.overlay {
             Some(Overlay::Pause) => self.draw_pause(app, &ctx),
             Some(Overlay::Shop { from_pause }) => {

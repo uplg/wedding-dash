@@ -150,11 +150,11 @@ pub fn wd_drag(x1: f64, y1: f64, x2: f64, y2: f64) {
 /// menu, players, name, comic (a = page), metamap (a = venue), arcade,
 /// intro / planning (a = venue, b = level), shop (a, b), help (a = page),
 /// credits, scores, gameover, goodbye; in a level: pause, win, lose,
-/// arcadeshop. Returns false for an unknown name.
+/// expert (win at the expert score), arcadeshop. Returns false for an unknown name.
 #[wasm_bindgen]
 pub fn wd_goto(name: &str, a: u32, b: u32) -> bool {
     use crate::state::{ComicAfter, EnterAfter, HelpBack, ShopAfter};
-    if matches!(name, "pause" | "win" | "lose" | "arcadeshop") {
+    if matches!(name, "pause" | "win" | "lose" | "expert" | "arcadeshop") {
         let mut ok = false;
         with_level(|app, g| ok = g.debug_overlay(app, name));
         return ok;
@@ -186,4 +186,17 @@ pub fn wd_goto(name: &str, a: u32, b: u32) -> bool {
         true
     })
     .unwrap_or(false)
+}
+
+/// Start (true) or stop collecting text-overflow reports (ui::report_overflow).
+#[wasm_bindgen]
+pub fn wd_overflow_check(on: bool) {
+    with_app(|_| crate::ui::overflow_check(on));
+}
+
+/// JSON array of the overflow reports collected since the last call.
+#[wasm_bindgen]
+pub fn wd_overflows() -> String {
+    with_app(|_| serde_json::to_string(&crate::ui::take_overflows()).unwrap_or_else(|_| "[]".into()))
+        .unwrap_or_else(|| "[]".into())
 }

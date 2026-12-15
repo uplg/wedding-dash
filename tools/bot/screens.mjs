@@ -22,7 +22,7 @@ const SHOTS = [
   ['shop', 'shop', 2, 3], ['help0', 'help', 0], ['help1', 'help', 1], ['help2', 'help', 2], ['help3', 'help', 3],
   ['credits', 'credits'], ['scores', 'scores'], ['gameover', 'gameover'], ['goodbye', 'goodbye'],
   ['level1-1', 'level', 1, 1, 4000], ['level2-5', 'level', 2, 5, 60000], ['level5-9', 'level', 5, 9, 90000],
-  ['pause', 'level', 3, 4, 20000, 'pause'], ['win', 'level', 2, 2, 30000, 'win'], ['lose', 'level', 4, 3, 30000, 'lose'],
+  ['pause', 'level', 3, 4, 20000, 'pause'], ['win', 'level', 2, 2, 30000, 'win'], ['expert', 'level', 2, 3, 30000, 'expert'], ['lose', 'level', 4, 3, 30000, 'lose'],
   ['endless', 'level', 3, 0, 60000], ['endless-shop', 'level', 3, 0, 20000, 'arcadeshop'],
 ];
 

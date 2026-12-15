@@ -7,6 +7,8 @@
 //   node tools/bot/run.mjs e2               Endless Reception, venue 2
 //   options: --parallel N (default 4)  --verbose  --chrome PATH
 //            --upgrades all|none|N (owned upgrades, default all)
+//            --overflows (report texts that do not fit, see overflows.mjs)
+//            --lang en|fr (game language, default en)
 //
 // Needs a fresh wasm build in web/pkg (see README) and `npm install` here.
 import http from 'node:http';
@@ -33,6 +35,9 @@ const flag = (name) => {
 const parallel = parseInt(opt('--parallel', '4'), 10);
 const chrome = opt('--chrome', process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 const verbose = flag('--verbose');
+// also collect text-overflow reports while playing (slower: real frames)
+const overflows = flag('--overflows');
+const lang = opt('--lang', 'en');
 // upgrades owned by the bot profile: all (default), none, or a count (first N ids)
 const upgradesArg = opt('--upgrades', 'all');
 const upgrades = upgradesArg === 'none' ? [] : Array.from({ length: upgradesArg === 'all' ? 32 : +upgradesArg }, (_, i) => i + 1);
@@ -63,7 +68,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 
 // a profile with every level unlocked, no upgrades, cheatmode (bot API) on
 const save = {
-  lang: 'en', music_volume: 0, sfx_volume: 0, muted: true, current_player: 'Bot', cheatmode: true,
+  lang, music_volume: 0, sfx_volume: 0, muted: true, current_player: 'Bot', cheatmode: true,
   players: [{ name: 'Bot', completed: {}, lifetime_earned: 0, spent: 0, upgrades, seen_intro_comic: true, rules_seen: [] }],
   arcade_scores: [],
 };
@@ -78,15 +83,15 @@ async function play([venue, level]) {
   const t0 = Date.now();
   let res;
   try {
-    res = await page.evaluate(async (venue, level, verbose) => {
+    res = await page.evaluate(async (venue, level, verbose, overflows) => {
       const m = await import('/pkg/wedding_dash_wasm.js');
       // wait for the game to boot (the bot API answers once the app exists)
       // (wd_state throws until init() resolves, then says 'disabled' until the app exists)
       const ready = () => { try { return JSON.parse(m.wd_state()).screen !== 'disabled'; } catch { return false; } };
       for (let i = 0; i < 400 && !ready(); i++) await new Promise((r) => setTimeout(r, 25));
       const brain = await import('/__bot/brain.js');
-      return brain.playLevel(m, venue, level, { verbose });
-    }, venue, level, verbose);
+      return brain.playLevel(m, venue, level, { verbose, overflows });
+    }, venue, level, verbose, overflows);
   } catch (e) {
     res = { venue, level, status: 'CRASH', why: String(e.message || e).split('\n')[0] };
   }
@@ -105,6 +110,7 @@ await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async
     const gt = r.t ? ` game ${(r.t / 1000).toFixed(0)}s` : '';
     const up = r.level === 0 && r.upgrades !== undefined ? ` upgrades ${r.upgrades}` : '';
     console.log(`${name.padEnd(5)} ${r.status.padEnd(7)}${sc}${gt}${up} (wall ${r.wall}s)${r.errors.length ? ` ERRORS: ${r.errors.join(' | ')}` : ''}${r.why ? ` ${r.why}` : ''}${r.tut ? ` tut=${r.tut}` : ''}`);
+    for (const o of r.overflows ?? []) console.log(`    overflow ${o}`);
     if (verbose && r.breakdown) console.log('   ', JSON.stringify(r.breakdown), '\n    chains:', r.chains);
     if (verbose && r.log) console.log(r.log.join('\n'));
   }

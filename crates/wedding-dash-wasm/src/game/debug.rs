@@ -143,6 +143,11 @@ impl Game {
                     self.toggle_pause(app);
                 }
             }
+            "expert" => {
+                self.score = self.score.max(self.high_score());
+                self.state = LevelState::Win;
+                self.end_saved = true;
+            }
             "win" | "lose" => {
                 self.state = if name == "win" { LevelState::Win } else { LevelState::Lose };
                 self.end_saved = true; // a forced end must not touch the save
