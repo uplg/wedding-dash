@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
-use wasm_bindgen_futures::{spawn_local, JsFuture};
+use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{AudioBuffer, AudioBufferSourceNode, AudioContext, GainNode};
 
 pub struct AudioEngine {
@@ -132,9 +132,7 @@ impl AudioEngine {
             Some(b) => b,
             None => return,
         };
-        if let (Ok(src), Some(gain)) =
-            (ctx.create_buffer_source(), self.sfx_gain.borrow().clone())
-        {
+        if let (Ok(src), Some(gain)) = (ctx.create_buffer_source(), self.sfx_gain.borrow().clone()) {
             src.set_buffer(Some(&buf));
             let _ = src.connect_with_audio_node(&gain);
             let _ = src.start();
@@ -180,9 +178,7 @@ impl AudioEngine {
         if let Some(prev) = self.music_source.borrow_mut().take() {
             stop_source(&prev);
         }
-        if let (Ok(src), Some(gain)) =
-            (ctx.create_buffer_source(), self.music_gain.borrow().clone())
-        {
+        if let (Ok(src), Some(gain)) = (ctx.create_buffer_source(), self.music_gain.borrow().clone()) {
             src.set_buffer(Some(&buf));
             src.set_loop(true);
             let _ = src.connect_with_audio_node(&gain);

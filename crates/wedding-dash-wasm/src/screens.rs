@@ -44,11 +44,7 @@ pub fn draw_splash(app: &mut App, dt_ms: f64) {
     };
     t += dt_ms;
     let ctx = app.ctx.clone();
-    let img = if t < 1500.0 {
-        "splash/playfirst_logo.jpg"
-    } else {
-        "splash/IE_fullcolor.jpg"
-    };
+    let img = if t < 1500.0 { "splash/playfirst_logo.jpg" } else { "splash/IE_fullcolor.jpg" };
     draw_image_rect(&ctx, app, img, 0.0, 0.0, 800.0, 600.0);
     if t > 2900.0 || app.press.is_some() {
         app.screen = Screen::MainMenu;
@@ -67,27 +63,81 @@ pub fn draw_main_menu(app: &mut App) {
     let ctx = app.ctx.clone();
     draw_image_rect(&ctx, app, "bitmaps/ui/backgrounds/menu_main.jpg", 0.0, 0.0, 800.0, 600.0);
     draw_text_left(&ctx, FONT_SCRIPT, 40.0, "#4c1736", 112.0, 185.0, &app.t("invited"));
-    if button(&ctx, app, (125.0, 224.0, 158.0, 51.0), &app.t("gamemode1"), BtnKind::PurpleLong, 24.0, FONT_SCRIPT, "#1a1a1a") {
+    if button(
+        &ctx,
+        app,
+        (125.0, 224.0, 158.0, 51.0),
+        &app.t("gamemode1"),
+        BtnKind::PurpleLong,
+        24.0,
+        FONT_SCRIPT,
+        "#1a1a1a",
+    ) {
         app.sfx("audio/sfx/lets_plan_a_wedding_button.ogg");
         start_career(app);
         return;
     }
-    if button(&ctx, app, (125.0, 295.0, 158.0, 51.0), &app.t("gamemode2"), BtnKind::PurpleLong, 24.0, FONT_SCRIPT, "#1a1a1a") {
+    if button(
+        &ctx,
+        app,
+        (125.0, 295.0, 158.0, 51.0),
+        &app.t("gamemode2"),
+        BtnKind::PurpleLong,
+        24.0,
+        FONT_SCRIPT,
+        "#1a1a1a",
+    ) {
         app.screen = Screen::ArcadeSelect { selected: 1 };
         return;
     }
-    if button(&ctx, app, (70.0, 375.0, 130.0, 44.0), &app.t("ui.dialog.options.label"), BtnKind::GoldLong, 24.0, FONT_SCRIPT, BURGUNDY) {
+    if button(
+        &ctx,
+        app,
+        (70.0, 375.0, 130.0, 44.0),
+        &app.t("ui.dialog.options.label"),
+        BtnKind::GoldLong,
+        24.0,
+        FONT_SCRIPT,
+        BURGUNDY,
+    ) {
         app.options_open = true;
     }
-    if button(&ctx, app, (202.0, 375.0, 130.0, 44.0), &app.t("highscores"), BtnKind::GoldLong, 24.0, FONT_SCRIPT, BURGUNDY) {
+    if button(
+        &ctx,
+        app,
+        (202.0, 375.0, 130.0, 44.0),
+        &app.t("highscores"),
+        BtnKind::GoldLong,
+        24.0,
+        FONT_SCRIPT,
+        BURGUNDY,
+    ) {
         app.screen = Screen::HighScores { tab_global: false };
         return;
     }
-    if button(&ctx, app, (70.0, 422.0, 130.0, 44.0), &app.t("ui.dialog.help.title"), BtnKind::GoldLong, 24.0, FONT_SCRIPT, BURGUNDY) {
+    if button(
+        &ctx,
+        app,
+        (70.0, 422.0, 130.0, 44.0),
+        &app.t("ui.dialog.help.title"),
+        BtnKind::GoldLong,
+        24.0,
+        FONT_SCRIPT,
+        BURGUNDY,
+    ) {
         app.screen = Screen::Help { page: 0, back: HelpBack::MainMenu };
         return;
     }
-    if button(&ctx, app, (202.0, 422.0, 130.0, 44.0), &app.t("common.quit.label"), BtnKind::GoldLong, 24.0, FONT_SCRIPT, BURGUNDY) {
+    if button(
+        &ctx,
+        app,
+        (202.0, 422.0, 130.0, 44.0),
+        &app.t("common.quit.label"),
+        BtnKind::GoldLong,
+        24.0,
+        FONT_SCRIPT,
+        BURGUNDY,
+    ) {
         // quit -> DisplayDialog yesno.lua (ui.dialog.quit.title/confirm)
         app.quit_confirm = true;
     }
@@ -104,22 +154,46 @@ pub fn draw_main_menu(app: &mut App) {
         };
         app.apply_lang(next);
     }
-    if button(&ctx, app, (212.0, 469.0, 190.0, 44.0), &app.t("savestate"), BtnKind::GoldLong, 20.0, FONT_SCRIPT, BURGUNDY) {
+    if button(
+        &ctx,
+        app,
+        (212.0, 469.0, 190.0, 44.0),
+        &app.t("savestate"),
+        BtnKind::GoldLong,
+        20.0,
+        FONT_SCRIPT,
+        BURGUNDY,
+    ) {
         let code = app.export_save_code();
         let _ = app.window.prompt_with_message_and_default(&app.t("savestate_code"), &code);
     }
-    if button(&ctx, app, (414.0, 469.0, 190.0, 44.0), &app.t("restorestate"), BtnKind::GoldLong, 20.0, FONT_SCRIPT, BURGUNDY)
-        && let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "")
-            && app.import_save_code(&code) {
-                let loc = app.window.location();
-                let _ = loc.set_search("");
-                let _ = loc.reload();
-            }
+    if button(
+        &ctx,
+        app,
+        (414.0, 469.0, 190.0, 44.0),
+        &app.t("restorestate"),
+        BtnKind::GoldLong,
+        20.0,
+        FONT_SCRIPT,
+        BURGUNDY,
+    ) && let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "")
+        && app.import_save_code(&code)
+    {
+        let loc = app.window.location();
+        let _ = loc.set_search("");
+        let _ = loc.reload();
+    }
     if let Some(p) = app.player() {
         let welcome = app.t_args("ui.dialog.highscores.global.welcome.label", &[&p.name.clone()]);
         draw_text_left(&ctx, FONT_SCRIPT, 20.0, "#000000", 505.0, 527.0, &welcome);
     }
-    if script_button(&ctx, app, (500.0, 535.0, 130.0, 44.0), &app.t("ui.dialog.highscores.global.enter_name.label"), BtnKind::GoldLong) {
+    if script_button(
+        &ctx,
+        app,
+        (500.0, 535.0, 130.0, 44.0),
+        &app.t("ui.dialog.highscores.global.enter_name.label"),
+        BtnKind::GoldLong,
+    ) {
         app.screen = Screen::ChoosePlayer { selected: app.save.current_player.clone(), confirm_delete: false };
         return;
     }
@@ -128,7 +202,13 @@ pub fn draw_main_menu(app: &mut App) {
     // in this build — the ads XML was fetched from the PlayFirst server at
     // runtime), clears button flag 0x100 on the "moregames" button:
     // rendered but disabled, clicks do nothing.
-    draw_button_disabled(&ctx, app, (640.0, 535.0, 130.0, 44.0), &app.t("ui.dialog.highscores.global.more_games.label"), BtnKind::GoldLong);
+    draw_button_disabled(
+        &ctx,
+        app,
+        (640.0, 535.0, 130.0, 44.0),
+        &app.t("ui.dialog.highscores.global.more_games.label"),
+        BtnKind::GoldLong,
+    );
     draw_text_left(&ctx, FONT_SCRIPT, 15.0, "#000000", 495.0, 589.0, &app.t("copyright"));
     if app.quit_confirm {
         draw_yesno_quit(app, &ctx);
@@ -143,7 +223,14 @@ fn draw_yesno_quit(app: &mut App, ctx: &CanvasRenderingContext2d) {
     // body (12,240) Monotype24 black flags18 — centered in the
     // clamped window box (centers x=406, y=200/265)
     draw_centered_text(ctx, &app.t("ui.dialog.quit.title"), 406.0, 209.0, &format!("30px {}", FONT_SCRIPT), "#000000");
-    draw_centered_text(ctx, &app.t("ui.dialog.quit.confirm"), 406.0, 272.0, &format!("24px {}", FONT_SCRIPT), "#000000");
+    draw_centered_text(
+        ctx,
+        &app.t("ui.dialog.quit.confirm"),
+        406.0,
+        272.0,
+        &format!("24px {}", FONT_SCRIPT),
+        "#000000",
+    );
     if script_button(ctx, app, (255.0, 315.0, 100.0, 44.0), &app.t("yes"), BtnKind::GoldLong) {
         app.quit_confirm = false;
         app.screen = Screen::Goodbye;
@@ -184,7 +271,14 @@ pub fn draw_choose_player(app: &mut App) {
     for (i, name) in names.iter().enumerate() {
         let y = 100.0 + i as f64 * 33.0;
         let is_sel = selected.as_deref() == Some(name.as_str());
-        draw_centered_text(&ctx, name, 400.0, y + 22.0, &format!("{} 22px {}", if is_sel { "700" } else { "400" }, FONT_COMIC), if is_sel { "#a02020" } else { "#1a1a1a" });
+        draw_centered_text(
+            &ctx,
+            name,
+            400.0,
+            y + 22.0,
+            &format!("{} 22px {}", if is_sel { "700" } else { "400" }, FONT_COMIC),
+            if is_sel { "#a02020" } else { "#1a1a1a" },
+        );
         if app.release.map(|p| in_rect(p, 280.0, y, 240.0, 30.0)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, 280.0, y, 240.0, 30.0)).unwrap_or(false)
         {
@@ -330,11 +424,7 @@ pub fn submit_name(app: &mut App, raw: &str) -> bool {
         return reject(app);
     }
     if let EnterAfter::Rename(old) = &after {
-        let clash = app
-            .save
-            .players
-            .iter()
-            .any(|p| p.name != *old && p.name.eq_ignore_ascii_case(&name));
+        let clash = app.save.players.iter().any(|p| p.name != *old && p.name.eq_ignore_ascii_case(&name));
         if clash {
             return reject(app);
         }
@@ -380,31 +470,50 @@ const COMIC_IMAGES: [&str; 4] = [
 /// Comic Book black, flags 18 (h-center + v-middle in the box).
 const COMIC_CAPTIONS: [&[(f64, f64, f64, f64, f64, &str)]; 4] = [
     &[
-        (75.0, 48.0, 236.0, 19.0, 18.0, "comic_1_1_a"), (77.0, 82.0, 130.0, 85.0, 15.0, "comic_1_1_b"),
-        (404.0, 40.0, 128.0, 35.0, 18.0, "comic_1_1_c"), (380.0, 90.0, 65.0, 45.0, 14.0, "comic_1_1_d"),
-        (449.0, 97.0, 120.0, 50.0, 22.0, "comic_1_1_e"), (667.0, 50.0, 78.0, 55.0, 14.0, "comic_1_1_f"),
-        (658.0, 255.0, 85.0, 50.0, 16.0, "comic_1_1_g"), (62.0, 383.0, 150.0, 86.0, 14.0, "comic_1_1_h"),
-        (258.0, 381.0, 90.0, 65.0, 16.0, "comic_1_1_i"), (532.0, 360.0, 135.0, 102.0, 20.0, "comic_1_1_j"),
+        (75.0, 48.0, 236.0, 19.0, 18.0, "comic_1_1_a"),
+        (77.0, 82.0, 130.0, 85.0, 15.0, "comic_1_1_b"),
+        (404.0, 40.0, 128.0, 35.0, 18.0, "comic_1_1_c"),
+        (380.0, 90.0, 65.0, 45.0, 14.0, "comic_1_1_d"),
+        (449.0, 97.0, 120.0, 50.0, 22.0, "comic_1_1_e"),
+        (667.0, 50.0, 78.0, 55.0, 14.0, "comic_1_1_f"),
+        (658.0, 255.0, 85.0, 50.0, 16.0, "comic_1_1_g"),
+        (62.0, 383.0, 150.0, 86.0, 14.0, "comic_1_1_h"),
+        (258.0, 381.0, 90.0, 65.0, 16.0, "comic_1_1_i"),
+        (532.0, 360.0, 135.0, 102.0, 20.0, "comic_1_1_j"),
     ],
     &[
-        (57.0, 52.0, 78.0, 46.0, 14.0, "comic_1_2_a"), (223.0, 216.0, 75.0, 44.0, 14.0, "comic_1_2_b"),
-        (320.0, 56.0, 145.0, 49.0, 13.0, "comic_1_2_c"), (455.0, 86.0, 60.0, 40.0, 13.0, "comic_1_2_d"),
-        (528.0, 50.0, 160.0, 58.0, 14.0, "comic_1_2_e"), (704.0, 51.0, 56.0, 75.0, 13.0, "comic_1_2_f"),
-        (705.0, 138.0, 54.0, 45.0, 13.0, "comic_1_2_m"), (83.0, 328.0, 227.0, 33.0, 13.0, "comic_1_2_g"),
-        (72.0, 466.0, 89.0, 55.0, 13.0, "comic_1_2_h"), (244.0, 481.0, 64.0, 35.0, 12.0, "comic_1_2_n"),
-        (318.0, 268.0, 81.0, 55.0, 13.0, "comic_1_2_i"), (436.0, 268.0, 68.0, 49.0, 13.0, "comic_1_2_j"),
-        (510.0, 326.0, 130.0, 50.0, 13.0, "comic_1_2_k"), (666.0, 324.0, 100.0, 50.0, 18.0, "comic_1_2_l"),
+        (57.0, 52.0, 78.0, 46.0, 14.0, "comic_1_2_a"),
+        (223.0, 216.0, 75.0, 44.0, 14.0, "comic_1_2_b"),
+        (320.0, 56.0, 145.0, 49.0, 13.0, "comic_1_2_c"),
+        (455.0, 86.0, 60.0, 40.0, 13.0, "comic_1_2_d"),
+        (528.0, 50.0, 160.0, 58.0, 14.0, "comic_1_2_e"),
+        (704.0, 51.0, 56.0, 75.0, 13.0, "comic_1_2_f"),
+        (705.0, 138.0, 54.0, 45.0, 13.0, "comic_1_2_m"),
+        (83.0, 328.0, 227.0, 33.0, 13.0, "comic_1_2_g"),
+        (72.0, 466.0, 89.0, 55.0, 13.0, "comic_1_2_h"),
+        (244.0, 481.0, 64.0, 35.0, 12.0, "comic_1_2_n"),
+        (318.0, 268.0, 81.0, 55.0, 13.0, "comic_1_2_i"),
+        (436.0, 268.0, 68.0, 49.0, 13.0, "comic_1_2_j"),
+        (510.0, 326.0, 130.0, 50.0, 13.0, "comic_1_2_k"),
+        (666.0, 324.0, 100.0, 50.0, 18.0, "comic_1_2_l"),
     ],
     &[
-        (65.0, 34.0, 163.0, 36.0, 17.0, "comic_2_1_a"), (169.0, 71.0, 105.0, 50.0, 15.0, "comic_2_1_b"),
-        (320.0, 64.0, 105.0, 50.0, 16.0, "comic_2_1_c"), (376.0, 271.0, 44.0, 22.0, 16.0, "comic_2_1_h"),
-        (534.0, 46.0, 195.0, 60.0, 17.0, "comic_2_1_d"), (125.0, 348.0, 177.0, 54.0, 16.0, "comic_2_1_e"),
-        (352.0, 313.0, 126.0, 64.0, 16.0, "comic_2_1_f"), (498.0, 326.0, 180.0, 57.0, 18.0, "comic_2_1_g"),
+        (65.0, 34.0, 163.0, 36.0, 17.0, "comic_2_1_a"),
+        (169.0, 71.0, 105.0, 50.0, 15.0, "comic_2_1_b"),
+        (320.0, 64.0, 105.0, 50.0, 16.0, "comic_2_1_c"),
+        (376.0, 271.0, 44.0, 22.0, 16.0, "comic_2_1_h"),
+        (534.0, 46.0, 195.0, 60.0, 17.0, "comic_2_1_d"),
+        (125.0, 348.0, 177.0, 54.0, 16.0, "comic_2_1_e"),
+        (352.0, 313.0, 126.0, 64.0, 16.0, "comic_2_1_f"),
+        (498.0, 326.0, 180.0, 57.0, 18.0, "comic_2_1_g"),
     ],
     &[
-        (65.0, 35.0, 156.0, 51.0, 20.0, "comic_3_1_a"), (453.0, 47.0, 249.0, 61.0, 18.0, "comic_3_1_b"),
-        (541.0, 113.0, 200.0, 61.0, 18.0, "comic_3_1_c"), (268.0, 368.0, 138.0, 35.0, 20.0, "comic_3_1_d"),
-        (453.0, 339.0, 133.0, 43.0, 18.0, "comic_3_1_e"), (589.0, 341.0, 131.0, 59.0, 14.0, "comic_3_1_f"),
+        (65.0, 35.0, 156.0, 51.0, 20.0, "comic_3_1_a"),
+        (453.0, 47.0, 249.0, 61.0, 18.0, "comic_3_1_b"),
+        (541.0, 113.0, 200.0, 61.0, 18.0, "comic_3_1_c"),
+        (268.0, 368.0, 138.0, 35.0, 20.0, "comic_3_1_d"),
+        (453.0, 339.0, 133.0, 43.0, 18.0, "comic_3_1_e"),
+        (589.0, 341.0, 131.0, 59.0, 14.0, "comic_3_1_f"),
     ],
 ];
 
@@ -442,7 +551,8 @@ pub fn draw_comic(app: &mut App, dt_ms: f64) {
             "buttons/arrowright_up.png"
         };
         draw_image_rect(&ctx, app, img, ax, ay, 84.0, 66.0);
-        if hover && app.release.map(|p| in_rect(p, ax, ay, 84.0, 66.0)).unwrap_or(false)
+        if hover
+            && app.release.map(|p| in_rect(p, ax, ay, 84.0, 66.0)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, ax, ay, 84.0, 66.0)).unwrap_or(false)
         {
             page = 1;
@@ -507,11 +617,66 @@ pub fn draw_metamap(app: &mut App) {
     // executing the script). Venue 5 markers are only 15px apart, so
     // clicks resolve to the nearest marker center.
     const MARKERS: [[(f64, f64); 10]; 5] = [
-        [(75.0, 448.0), (113.0, 453.0), (151.0, 454.0), (189.0, 451.0), (227.0, 448.0), (265.0, 441.0), (303.0, 434.0), (341.0, 425.0), (379.0, 416.0), (417.0, 403.0)],
-        [(97.0, 320.0), (128.0, 306.0), (159.0, 297.0), (190.0, 291.0), (221.0, 287.0), (252.0, 283.0), (283.0, 281.0), (314.0, 282.0), (345.0, 286.0), (376.0, 294.0)],
-        [(130.0, 223.0), (155.0, 216.0), (180.0, 212.0), (205.0, 210.0), (230.0, 210.0), (255.0, 210.0), (280.0, 213.0), (305.0, 217.0), (330.0, 222.0), (355.0, 232.0)],
-        [(150.0, 142.0), (172.0, 139.0), (194.0, 138.0), (216.0, 138.0), (238.0, 138.0), (260.0, 139.0), (282.0, 142.0), (304.0, 146.0), (326.0, 152.0), (348.0, 162.0)],
-        [(200.0, 51.0), (215.0, 49.5), (230.0, 50.0), (245.0, 51.5), (260.0, 53.0), (275.0, 54.5), (290.0, 58.0), (305.0, 61.5), (320.0, 66.0), (335.0, 73.5)],
+        [
+            (75.0, 448.0),
+            (113.0, 453.0),
+            (151.0, 454.0),
+            (189.0, 451.0),
+            (227.0, 448.0),
+            (265.0, 441.0),
+            (303.0, 434.0),
+            (341.0, 425.0),
+            (379.0, 416.0),
+            (417.0, 403.0),
+        ],
+        [
+            (97.0, 320.0),
+            (128.0, 306.0),
+            (159.0, 297.0),
+            (190.0, 291.0),
+            (221.0, 287.0),
+            (252.0, 283.0),
+            (283.0, 281.0),
+            (314.0, 282.0),
+            (345.0, 286.0),
+            (376.0, 294.0),
+        ],
+        [
+            (130.0, 223.0),
+            (155.0, 216.0),
+            (180.0, 212.0),
+            (205.0, 210.0),
+            (230.0, 210.0),
+            (255.0, 210.0),
+            (280.0, 213.0),
+            (305.0, 217.0),
+            (330.0, 222.0),
+            (355.0, 232.0),
+        ],
+        [
+            (150.0, 142.0),
+            (172.0, 139.0),
+            (194.0, 138.0),
+            (216.0, 138.0),
+            (238.0, 138.0),
+            (260.0, 139.0),
+            (282.0, 142.0),
+            (304.0, 146.0),
+            (326.0, 152.0),
+            (348.0, 162.0),
+        ],
+        [
+            (200.0, 51.0),
+            (215.0, 49.5),
+            (230.0, 50.0),
+            (245.0, 51.5),
+            (260.0, 53.0),
+            (275.0, 54.5),
+            (290.0, 58.0),
+            (305.0, 61.5),
+            (320.0, 66.0),
+            (335.0, 73.5),
+        ],
     ];
     // Nearest-marker click resolution (also used for the click sound).
     if let Some(p) = app.release {
@@ -597,14 +762,27 @@ pub fn draw_metamap(app: &mut App) {
         let best_txt = format!("{}: {}", app.t("best_score"), best);
         draw_text_left(&ctx, FONT_SCRIPT, 18.0, "#000000", 509.0, 553.0, &best_txt);
     }
-    let unlocked = app
-        .player()
-        .map(|p| p.level_unlocked(venue, selected))
-        .unwrap_or(selected == 1);
+    let unlocked = app.player().map(|p| p.level_unlocked(venue, selected)).unwrap_or(selected == 1);
     if unlocked
-        && button(&ctx, app, (616.0, 532.0, 158.0, 51.0), &app.t("common.play.label"), BtnKind::PurpleLong, 36.0, FONT_SCRIPT, "#4c1736")
+        && button(
+            &ctx,
+            app,
+            (616.0, 532.0, 158.0, 51.0),
+            &app.t("common.play.label"),
+            BtnKind::PurpleLong,
+            36.0,
+            FONT_SCRIPT,
+            "#4c1736",
+        )
     {
-        app.screen = Screen::LevelIntro { venue, level: selected, planning: false, choices: [None; 3], revealed: false, tip: venue == 1 && selected == 1 };
+        app.screen = Screen::LevelIntro {
+            venue,
+            level: selected,
+            planning: false,
+            choices: [None; 3],
+            revealed: false,
+            tip: venue == 1 && selected == 1,
+        };
         return;
     }
     if script_button(&ctx, app, (20.0, 550.0, 100.0, 44.0), &app.t("common.back.label"), BtnKind::GoldLong) {
@@ -665,7 +843,14 @@ pub fn draw_arcade_select(app: &mut App) {
     ];
     let start_arcade = |app: &mut App, venue: u32| {
         if app.data.arcade.iter().any(|d| d.venue == venue) {
-            app.screen = Screen::Loading { until: app.time_ms + 900.0, venue, level: None, arcade: true, planning_correct: 0, choices: [None; 3] };
+            app.screen = Screen::Loading {
+                until: app.time_ms + 900.0,
+                venue,
+                level: None,
+                arcade: true,
+                planning_correct: 0,
+                choices: [None; 3],
+            };
         }
     };
     for (i, &(x, y, w, h)) in spots.iter().enumerate() {
@@ -765,9 +950,15 @@ pub fn draw_level_intro(app: &mut App) {
         // drawn after the dialog texts (covers overflow at the frame edge)
         draw_image(&ctx, app, "images/Quinn_poor.png", 45.0, 0.0);
         let (bname, gname) = if venue <= 4 {
-            (format!("images/character/Brides and Grooms/bfg{venue}_normal"), format!("images/character/Brides and Grooms/gmg{venue}_normal"))
+            (
+                format!("images/character/Brides and Grooms/bfg{venue}_normal"),
+                format!("images/character/Brides and Grooms/gmg{venue}_normal"),
+            )
         } else {
-            ("images/character/Brides and Grooms/gen_b1_normal".to_string(), "images/character/Brides and Grooms/gen_g1_normal".to_string())
+            (
+                "images/character/Brides and Grooms/gen_b1_normal".to_string(),
+                "images/character/Brides and Grooms/gen_g1_normal".to_string(),
+            )
         };
         let (_, _, brx, bry) = crate::ui::anim_frame_size(app, &bname);
         draw_anim(&ctx, app, &bname, 174.0 + brx, 443.0 + bry, app.time_ms, false);
@@ -796,7 +987,14 @@ pub fn draw_level_intro(app: &mut App) {
             };
             draw_image_rect(&ctx, app, img, bx, by, bw, bh);
             // original capture: label ink centers ~15px right of button center
-            draw_centered_text(&ctx, &app.t("lets_plan_wedding"), bx + bw / 2.0 + 15.0, by + 42.0, &format!("24px {}", FONT_SCRIPT), "#1a1a1a");
+            draw_centered_text(
+                &ctx,
+                &app.t("lets_plan_wedding"),
+                bx + bw / 2.0 + 15.0,
+                by + 42.0,
+                &format!("24px {}", FONT_SCRIPT),
+                "#1a1a1a",
+            );
             if hover
                 && app.release.map(|p| in_rect(p, bx, by, bw, bh)).unwrap_or(false)
                 && app.down_pos.map(|p| in_rect(p, bx, by, bw, bh)).unwrap_or(false)
@@ -922,10 +1120,12 @@ pub fn draw_level_intro(app: &mut App) {
             "buttons/telephone_btn_idle.png"
         };
         draw_image_rect(&ctx, app, img, tx, ty, tw, th);
-        let reveal_animating = revealed && app.planning_reveal_at >= 0.0 && app.time_ms - app.planning_reveal_at < 1900.0;
+        let reveal_animating =
+            revealed && app.planning_reveal_at >= 0.0 && app.time_ms - app.planning_reveal_at < 1900.0;
         let lbl = app.t("telephonebutton");
         draw_centered_text(&ctx, &lbl, tx + tw / 2.0, ty + th / 2.0 + 8.0, &format!("24px {}", FONT_SCRIPT), "#1a1a1a");
-        let clicked = hover && app.release.map(|p| in_rect(p, tx, ty, tw, th)).unwrap_or(false)
+        let clicked = hover
+            && app.release.map(|p| in_rect(p, tx, ty, tw, th)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, tx, ty, tw, th)).unwrap_or(false);
         if clicked {
             if !revealed {
@@ -972,7 +1172,15 @@ pub fn draw_level_intro(app: &mut App) {
             let alpha = if age > 850.0 { ((1150.0 - age) / 300.0).clamp(0.0, 1.0) } else { 1.0 };
             let (cw, ch) = (304.0 * scale, 288.0 * scale);
             ctx.set_global_alpha(alpha);
-            draw_image_rect(&ctx, app, "images/Wedding Panning/planning_end_note.png", 400.0 - cw / 2.0, 300.0 - ch / 2.0, cw, ch);
+            draw_image_rect(
+                &ctx,
+                app,
+                "images/Wedding Panning/planning_end_note.png",
+                400.0 - cw / 2.0,
+                300.0 - ch / 2.0,
+                cw,
+                ch,
+            );
             rich_text(&ctx, &app.t(result_key), 400.0 - 100.0, 268.0, 200.0, FONT_COMIC, 12.5, BURGUNDY, true);
             let msg = crate::screens::strip_tags(&app.t_args("gotPlanningPoints", &[&(100 * correct).to_string()]));
             draw_centered_text(&ctx, &msg, 400.0, 332.0, &format!("700 16px {}", FONT_COMIC), BURGUNDY);
@@ -997,7 +1205,14 @@ pub fn draw_level_intro(app: &mut App) {
             let e = ft * ft;
             let (bx, by) = (sx + (758.0 - sx) * e, sy + (40.0 - sy) * e);
             ctx.set_global_alpha(1.0 - ft * 0.35);
-            draw_centered_text(&ctx, "+100", bx, by, &format!("700 {}px {}", (22.0 - ft * 8.0) as i64, FONT_COMIC), BURGUNDY);
+            draw_centered_text(
+                &ctx,
+                "+100",
+                bx,
+                by,
+                &format!("700 {}px {}", (22.0 - ft * 8.0) as i64, FONT_COMIC),
+                BURGUNDY,
+            );
             ctx.set_global_alpha(1.0);
         }
     }
@@ -1013,11 +1228,24 @@ pub fn start_level(app: &mut App, venue: u32, level: u32, planning_correct: usiz
     start_level_choices(app, venue, level, planning_correct, [None; 3]);
 }
 
-pub fn start_level_choices(app: &mut App, venue: u32, level: u32, planning_correct: usize, choices: [Option<usize>; 3]) {
+pub fn start_level_choices(
+    app: &mut App,
+    venue: u32,
+    level: u32,
+    planning_correct: usize,
+    choices: [Option<usize>; 3],
+) {
     // TGameLevel ctor shows the loading dialog (FUN_00439190:
     // metamap_bg + longdialog + loadscreen_quinn + "loading" text)
     // while the level loads; shown briefly here, click skips.
-    app.screen = Screen::Loading { until: app.time_ms + 900.0, venue, level: Some(level), arcade: false, planning_correct, choices };
+    app.screen = Screen::Loading {
+        until: app.time_ms + 900.0,
+        venue,
+        level: Some(level),
+        arcade: false,
+        planning_correct,
+        choices,
+    };
 }
 
 /// Loading dialog (FUN_00439190): metamap_bg, longdialog frame,
@@ -1069,7 +1297,14 @@ pub fn draw_shop_screen(app: &mut App) {
     if bought || script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
         // the shop only follows odd levels below 10 (see advance_after_win)
         let ShopAfter::ToLevel(v, l) = after;
-        app.screen = Screen::LevelIntro { venue: v, level: l + 1, planning: false, choices: [None; 3], revealed: false, tip: false };
+        app.screen = Screen::LevelIntro {
+            venue: v,
+            level: l + 1,
+            planning: false,
+            choices: [None; 3],
+            revealed: false,
+            tip: false,
+        };
     }
 }
 
@@ -1152,16 +1387,42 @@ pub fn draw_highscores_screen(app: &mut App) {
         let (up, down, over) = match kind {
             "l" => ("buttons/arrowleft_up.png", "buttons/arrowleft_down.png", "buttons/arrowleft_over.png"),
             "r" => ("buttons/arrowright_up.png", "buttons/arrowright_down.png", "buttons/arrowright_over.png"),
-            "bl" => ("buttons/bluearrowleft_up.png", "buttons/bluearrowleft_down.png", "buttons/bluearrowleft_over.png"),
-            "br" => ("buttons/bluearrowright_up.png", "buttons/bluearrowright_down.png", "buttons/bluearrowright_over.png"),
+            "bl" => {
+                ("buttons/bluearrowleft_up.png", "buttons/bluearrowleft_down.png", "buttons/bluearrowleft_over.png")
+            }
+            "br" => {
+                ("buttons/bluearrowright_up.png", "buttons/bluearrowright_down.png", "buttons/bluearrowright_over.png")
+            }
             "u" => ("buttons/arrowup_up.png", "buttons/arrowup_down.png", "buttons/arrowup_over.png"),
             _ => ("buttons/arrowdown_up.png", "buttons/arrowdown_down.png", "buttons/arrowdown_over.png"),
         };
-        let (w, h) = if kind == "l" || kind == "r" { (84.0, 66.0) } else if kind == "u" || kind == "d" { (47.0, 43.0) } else { (43.0, 47.0) };
+        let (w, h) = if kind == "l" || kind == "r" {
+            (84.0, 66.0)
+        } else if kind == "u" || kind == "d" {
+            (47.0, 43.0)
+        } else {
+            (43.0, 47.0)
+        };
         let hover = in_rect(app.hover, x, y, w, h);
         let pressed = hover && app.mouse_down && app.down_pos.map(|p| in_rect(p, x, y, w, h)).unwrap_or(false);
-        draw_image_rect(ctx, app, if pressed { down } else if hover { over } else { up }, x, y, w, h);
-        hover && app.release.map(|p| in_rect(p, x, y, w, h)).unwrap_or(false) && app.down_pos.map(|p| in_rect(p, x, y, w, h)).unwrap_or(false)
+        draw_image_rect(
+            ctx,
+            app,
+            if pressed {
+                down
+            } else if hover {
+                over
+            } else {
+                up
+            },
+            x,
+            y,
+            w,
+            h,
+        );
+        hover
+            && app.release.map(|p| in_rect(p, x, y, w, h)).unwrap_or(false)
+            && app.down_pos.map(|p| in_rect(p, x, y, w, h)).unwrap_or(false)
     };
     if arrow_btn(&ctx, app, 450.0, 92.0, "l") {
         app.hiscore_arcade = !app.hiscore_arcade;
@@ -1189,11 +1450,8 @@ pub fn draw_highscores_screen(app: &mut App) {
                 .players
                 .iter()
                 .map(|p| {
-                    let total: i64 = p
-                        .completed
-                        .get(&venue.to_string())
-                        .map(|lv| lv.values().sum::<i64>())
-                        .unwrap_or(0);
+                    let total: i64 =
+                        p.completed.get(&venue.to_string()).map(|lv| lv.values().sum::<i64>()).unwrap_or(0);
                     (p.name.clone(), total)
                 })
                 .filter(|(_, s)| *s > 0)
@@ -1268,7 +1526,17 @@ pub fn draw_highscores_screen(app: &mut App) {
             draw_centered_text(&ctx, &app.t(key), 602.0, by, &format!("30px {}", FONT_SCRIPT), "#000000");
         }
         if let Some(rank) = my_rank {
-            rich_text(&ctx, &app.t_args("yourrank", &[&rank.to_string()]), 485.0, 175.0, 240.0, FONT_COMIC, 15.0, "#1a1a1a", true);
+            rich_text(
+                &ctx,
+                &app.t_args("yourrank", &[&rank.to_string()]),
+                485.0,
+                175.0,
+                240.0,
+                FONT_COMIC,
+                15.0,
+                "#1a1a1a",
+                true,
+            );
             rich_text(&ctx, &app.t("congratshighscore"), 485.0, 205.0, 240.0, FONT_COMIC, 14.0, "#1a1a1a", true);
         }
     }

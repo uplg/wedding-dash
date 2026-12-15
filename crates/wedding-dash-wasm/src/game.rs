@@ -132,55 +132,55 @@ pub fn queue_slot_pos(slot: usize) -> (f64, f64) {
 pub struct Guest {
     pub id: usize,
     pub def: GuestDef,
-    pub guest_type: i64, // +0x22c Lua "type"
-    pub match_type: i32, // +0x228 transformed (see creation)
-    pub desire: i32,     // +0x21c
-    pub phase: i32,      // +0x224
-    pub course_idx: i32, // +0x220
-    pub wait_ms: f64,    // +0x230
-    pub waits: [f64; 5], // +0x238 waitBeforeSit/Gift/Appetizer/Dinner/Cake
-    pub patience: f64,   // +0x10c
-    pub patience_max: f64, // +0x110
+    pub guest_type: i64,        // +0x22c Lua "type"
+    pub match_type: i32,        // +0x228 transformed (see creation)
+    pub desire: i32,            // +0x21c
+    pub phase: i32,             // +0x224
+    pub course_idx: i32,        // +0x220
+    pub wait_ms: f64,           // +0x230
+    pub waits: [f64; 5],        // +0x238 waitBeforeSit/Gift/Appetizer/Dinner/Cake
+    pub patience: f64,          // +0x10c
+    pub patience_max: f64,      // +0x110
     pub special_threshold: f64, // +0x134
-    pub patience_bonus: f64, // +0x138 (level patienceBonusTime)
-    pub patience_penalty: f64, // +0x13c (level patiencePenaltyTime)
-    pub coffee_time: f64,  // +0x140
-    pub tissue_time: f64,  // +0x144
-    pub music_time: f64,   // +0x148
-    pub drink_time: f64,   // +0x14c
-    pub match_time: f64,   // +0x150
-    pub pct_drink: f64,    // +0x11c
-    pub pct_music: f64,    // +0x120
-    pub pct_resit: f64,    // +0x124
-    pub pct_coffee: f64,   // +0x128
-    pub pct_tissue: f64,   // +0x12c
-    pub gift_wait: f64,    // +0x218 (pre-gift timer / reseat 5000)
-    pub dance_timer: f64,  // +0x154 post-cake wait before dancing, then dance length
+    pub patience_bonus: f64,    // +0x138 (level patienceBonusTime)
+    pub patience_penalty: f64,  // +0x13c (level patiencePenaltyTime)
+    pub coffee_time: f64,       // +0x140
+    pub tissue_time: f64,       // +0x144
+    pub music_time: f64,        // +0x148
+    pub drink_time: f64,        // +0x14c
+    pub match_time: f64,        // +0x150
+    pub pct_drink: f64,         // +0x11c
+    pub pct_music: f64,         // +0x120
+    pub pct_resit: f64,         // +0x124
+    pub pct_coffee: f64,        // +0x128
+    pub pct_tissue: f64,        // +0x12c
+    pub gift_wait: f64,         // +0x218 (pre-gift timer / reseat 5000)
+    pub dance_timer: f64,       // +0x154 post-cake wait before dancing, then dance length
     pub table: Option<usize>,
     pub chair: Option<(usize, usize)>,
     pub match_icon: Option<String>,
-    pub orig_table: Option<usize>, // +0x160
-    pub orig_chair: i32,           // +0x118
+    pub orig_table: Option<usize>,    // +0x160
+    pub orig_chair: i32,              // +0x118
     pub dance_partner: Option<usize>, // +0x164
     pub dance_spot: Option<usize>,
     pub pos: (f64, f64),
-    pub saved_pos: (f64, f64), // +0xc0/+0xc4
-    pub anim: i32,             // +0xa0 (0 stand,1 stand_angry,2 eat,3 dance,4 seated_angry,5 seated_happy,6 seated,7 special)
-    pub prev_stage: i32,       // +0x1e4
-    pub prev_anim: i32,        // +0x1e8
-    pub highlight: bool,       // +0x214
-    pub angry_cd: f64,         // +0x274
+    pub saved_pos: (f64, f64),                     // +0xc0/+0xc4
+    pub anim: i32, // +0xa0 (0 stand,1 stand_angry,2 eat,3 dance,4 seated_angry,5 seated_happy,6 seated,7 special)
+    pub prev_stage: i32, // +0x1e4
+    pub prev_anim: i32, // +0x1e8
+    pub highlight: bool, // +0x214
+    pub angry_cd: f64, // +0x274
     pub pushed: Option<(i32, i32, i32, f64, i32)>, // +0x24c..+0x25c stack
     pub reseat_scheduled: bool, // +0x158 a level-scheduled reseat fires at the next course
-    pub reseat_pending: bool,   // +0x159 next update switches the guest to DESIRE_RESEAT
-    pub reseat_blocked: bool,   // +0x15a no reseat request allowed (never set in the port)
-    pub dance_fx_shown: bool,   // +0x260 hearts burst shown before going to dance
+    pub reseat_pending: bool, // +0x159 next update switches the guest to DESIRE_RESEAT
+    pub reseat_blocked: bool, // +0x15a no reseat request allowed (never set in the port)
+    pub dance_fx_shown: bool, // +0x260 hearts burst shown before going to dance
     pub refresh_desire_fx: bool, // +0x268 replay the desire effect on the next patience tick
-    pub special_uid: i32,      // +0x264 registry uid (-1 none)
+    pub special_uid: i32, // +0x264 registry uid (-1 none)
     pub food_images: [String; 9], // +0xd4.. bubble icon strings (planning variants)
     pub eat_until: f64,
-    pub visible: bool,      // +0x10 byte (SetVisible)
-    pub spawned: bool,      // SIT activated (450580 code 0)
+    pub visible: bool, // +0x10 byte (SetVisible)
+    pub spawned: bool, // SIT activated (450580 code 0)
     pub queue_slot: Option<usize>,
     pub delivered_flags: [bool; 10], // bytes at +0xc8+itemType (FUN_00429380)
     pub anim_off: f64,
@@ -286,7 +286,7 @@ impl CarryKind {
 pub enum TaskDest {
     Station(StationKind),
     Guest(usize),
-    Alert(i32), // registry uid (Quinn fix tasks)
+    Alert(i32),               // registry uid (Quinn fix tasks)
     Plate(usize, (f64, f64)), // course + slot center (rel. serving origin)
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -323,7 +323,9 @@ impl StationKind {
             // 1308: wine table rect (716,250,84x90) -> (x1+5, bottom+5)
             StationKind::WineTable => (WINE_TABLE.0 + 5.0, WINE_TABLE.1 + 90.0 + 5.0),
             // 1303: headtable rect (237,57,206x124) -> (centerX, bottom+5)
-            StationKind::CoupleTable => (center(HEADTABLE_RECT.0, HEADTABLE_RECT.2), HEADTABLE_RECT.1 + HEADTABLE_RECT.3 + 5.0),
+            StationKind::CoupleTable => {
+                (center(HEADTABLE_RECT.0, HEADTABLE_RECT.2), HEADTABLE_RECT.1 + HEADTABLE_RECT.3 + 5.0)
+            }
             // 1302 DJ: handled in task_target (needs App for the band tier);
             // unreachable through arrive_point.
             StationKind::MusicTable => {
@@ -360,12 +362,12 @@ pub struct Server {
     pub target: (f64, f64),
     pub walking: bool,
     pub flip: bool,
-    pub anim: i32,        // +0x108
-    pub just_fixed: bool, // byte +0x10c
-    pub idle_wait: bool,  // byte +0x1cc
-    pub idle_timer: f64,  // +0x1c0
+    pub anim: i32,             // +0x108
+    pub just_fixed: bool,      // byte +0x10c
+    pub idle_wait: bool,       // byte +0x1cc
+    pub idle_timer: f64,       // +0x1c0
     pub idle_home: (f64, f64), // +0x1c4/+0x1c8
-    pub work_until: f64,  // Quinn fix timer (waitress update work)
+    pub work_until: f64,       // Quinn fix timer (waitress update work)
     pub work_alert: Option<i32>,
     pub active_tasks_for_guest: i32, // not used (guest+0x200 counter instead)
     pub path: Vec<(f64, f64)>,       // FUN_00430440 waypoint deque
@@ -408,7 +410,6 @@ impl Server {
         }
         false
     }
-
 }
 
 // ---------------------------------------------------------------------------
@@ -419,8 +420,8 @@ pub struct TableState {
     pub occupied: Vec<Option<usize>>,
     pub w: f64,
     pub h: f64,
-    pub coffee_count: i32,  // +0xd0
-    pub tissue_count: i32,  // +0xd4
+    pub coffee_count: i32, // +0xd0
+    pub tissue_count: i32, // +0xd4
 }
 impl TableState {
     /// FUN_0043cc00: spacing = (width - 22) / numChairs - 1 (int division).
@@ -460,11 +461,7 @@ impl TableState {
     }
     /// FUN_0043b5c0: 1 at either end chair, else 2.
     pub fn edge_count(&self, idx: usize) -> i32 {
-        if idx == 0 || idx as i32 == self.def.num_chairs as i32 - 1 {
-            1
-        } else {
-            2
-        }
+        if idx == 0 || idx as i32 == self.def.num_chairs as i32 - 1 { 1 } else { 2 }
     }
 }
 
@@ -487,12 +484,12 @@ pub struct Alert {
     pub category: i32,
     pub uid: i32,
     pub pos: (f64, f64),
-    pub active: bool,       // byte +8 (1 after activation delay)
-    pub delay_left: f64,    // +0xc countdown to activation
-    pub penalty_acc: f64,   // +0x38
+    pub active: bool,     // byte +8 (1 after activation delay)
+    pub delay_left: f64,  // +0xc countdown to activation
+    pub penalty_acc: f64, // +0x38
     pub guest: Option<usize>,
     pub kind: AlertKind,
-    pub active_since: f64,  // activation time (enter-anim phase)
+    pub active_since: f64, // activation time (enter-anim phase)
 }
 
 // ---------------------------------------------------------------------------
@@ -509,16 +506,16 @@ pub struct TutMgr {
     pub steps: BTreeMap<String, crate::data::TutStep>,
     pub current: String,
     pub done: bool,
-    pub pause_requests: bool,  // +0x10
-    pub pause_seating: bool,   // +0x11
-    pub seating_delay_pending: bool, // +0x12
-    pub seating_delay_ms: f64, // +0x14
-    pub pause_cook: bool,      // +0x18
-    pub pause_waitress: bool,  // +0x19
-    pub pause_dishbin: bool,   // +0x1a
-    pub pause_server_pickup: bool, // +0x1b
-    pub restrict_chair: i32,   // +0x1c (-1 off)
-    pub restrict_pickup: i32,  // +0x20 item type (-1 any)
+    pub pause_requests: bool,                          // +0x10
+    pub pause_seating: bool,                           // +0x11
+    pub seating_delay_pending: bool,                   // +0x12
+    pub seating_delay_ms: f64,                         // +0x14
+    pub pause_cook: bool,                              // +0x18
+    pub pause_waitress: bool,                          // +0x19
+    pub pause_dishbin: bool,                           // +0x1a
+    pub pause_server_pickup: bool,                     // +0x1b
+    pub restrict_chair: i32,                           // +0x1c (-1 off)
+    pub restrict_pickup: i32,                          // +0x20 item type (-1 any)
     pub textbox: Option<(f64, f64, String, f64, f64)>, // x,y,text,elapsed,dur
     pub arrow: Option<(f64, f64)>,
 }
@@ -538,13 +535,14 @@ impl TutMgr {
     pub fn tick(&mut self, dt_ms: f64) {
         // FUN_0041eb80
         if let Some(t) = &mut self.textbox
-            && t.4 > 0.0 {
-                t.3 += dt_ms;
-                if t.3 > t.4 {
-                    self.textbox = None;
-                    return;
-                }
+            && t.4 > 0.0
+        {
+            t.3 += dt_ms;
+            if t.3 > t.4 {
+                self.textbox = None;
+                return;
             }
+        }
         if self.seating_delay_pending {
             self.seating_delay_ms -= dt_ms;
             if self.seating_delay_ms <= 0.0 {
@@ -648,42 +646,42 @@ pub struct Game {
     pub arcade: bool,
     pub def: LevelDef,
     pub state: i32,
-    pub saved_state: i32, // +0xa4c
+    pub saved_state: i32,       // +0xa4c
     pub pending_end_state: i32, // +0xa50 (3/4)
     pub celebrate_timer: f64,   // +0x1438
     pub time_ms: f64,
     pub guests: Vec<Guest>,
     pub queue_slots: [Option<usize>; 56], // +0x1524 slot array (guest indices)
-    pub grid_blocked: [bool; 1200], // pathfinding grid 40x30 @20px (FUN_00429000)
+    pub grid_blocked: [bool; 1200],       // pathfinding grid 40x30 @20px (FUN_00429000)
     pub tables: Vec<TableState>,
     pub servers: Vec<Server>,
     pub quinn: Server,
     pub active_server: usize,
     pub score: i64, // scoreboard +0xbc
     pub breakdown: BTreeMap<String, i64>,
-    pub happiness: f64,       // displayed value (+0x170), lerps toward target
-    pub happiness_target: f64, // +0x174 (score adds land here)
-    pub happy_accum: f64,     // +0x17c step accumulator (seconds)
-    pub mood_kiss_count: i32, // +0x194 (stage-0 kiss counter)
-    pub debug_dance_until: f64, // debug 'd' genericdance celebration FX
-    pub mood_steam_shown: bool, // +0x18d latch (cleared by FUN_00439bb0)
-    pub arcade_upgrades_taken: i32, // +0x94c (arcade upgrade gate)
-    pub happiness_max: f64,   // maxCoupleHappiness
-    pub mood: i32,            // scoreboard +0x180 (0..3)
-    pub mood_timer: f64,      // +0x188
-    pub chain_kind: Option<i32>, // +0x1424 item type
-    pub chain_count: i32,        // +0x1428
-    pub seating_chain: i32,      // +0x142c
-    pub total_created: i32,      // +0xc90
-    pub last_request_done: i32,  // +0xc94
-    pub dance_counter: i32,      // +0xc5c
+    pub happiness: f64,                     // displayed value (+0x170), lerps toward target
+    pub happiness_target: f64,              // +0x174 (score adds land here)
+    pub happy_accum: f64,                   // +0x17c step accumulator (seconds)
+    pub mood_kiss_count: i32,               // +0x194 (stage-0 kiss counter)
+    pub debug_dance_until: f64,             // debug 'd' genericdance celebration FX
+    pub mood_steam_shown: bool,             // +0x18d latch (cleared by FUN_00439bb0)
+    pub arcade_upgrades_taken: i32,         // +0x94c (arcade upgrade gate)
+    pub happiness_max: f64,                 // maxCoupleHappiness
+    pub mood: i32,                          // scoreboard +0x180 (0..3)
+    pub mood_timer: f64,                    // +0x188
+    pub chain_kind: Option<i32>,            // +0x1424 item type
+    pub chain_count: i32,                   // +0x1428
+    pub seating_chain: i32,                 // +0x142c
+    pub total_created: i32,                 // +0xc90
+    pub last_request_done: i32,             // +0xc94
+    pub dance_counter: i32,                 // +0xc5c
     pub dance_occupied: Vec<Option<usize>>, // +0xc60
-    pub guests_remaining: i32,   // +0x938
-    pub level_end_shown: bool,   // +0x14e0 goal / +0x96e expert flags in goal tick
+    pub guests_remaining: i32,              // +0x938
+    pub level_end_shown: bool,              // +0x14e0 goal / +0x96e expert flags in goal tick
     pub expert_shown: bool,
     // chef
-    pub chef_ready: [i32; 3],      // appetizer, dinner, cake plate counts
-    pub chef_caps: [i32; 3],       // by chef table tier (FUN_00432d20)
+    pub chef_ready: [i32; 3], // appetizer, dinner, cake plate counts
+    pub chef_caps: [i32; 3],  // by chef table tier (FUN_00432d20)
     pub chef_table_tier: i64,
     pub chef_refills: VecDeque<(i32, f64)>, // FIFO (foodCode, remainingMs) serial
     pub chef_delay_ms: f64,
@@ -699,29 +697,29 @@ pub struct Game {
     pub cake_delay: f64,
     pub cake_chance: f64,
     pub cake_elapsed: f64,
-    pub speaker_chance: f64, // +0xdd4 (also gates bridezilla roll at dance)
-    pub music_level: i64,    // +0x14a4 musiclevel global
-    pub music_step: i64,     // +0x14a8
-    pub music_counter: i64,  // +0x14ac
-    pub music_armed: bool,   // +0x14a0 == 0 means armed (inverted storage below)
-    pub music_init: bool,    // +0x1484
-    pub bridezilla_timer: f64, // +0x14e4 arcade lose timer
+    pub speaker_chance: f64,    // +0xdd4 (also gates bridezilla roll at dance)
+    pub music_level: i64,       // +0x14a4 musiclevel global
+    pub music_step: i64,        // +0x14a8
+    pub music_counter: i64,     // +0x14ac
+    pub music_armed: bool,      // +0x14a0 == 0 means armed (inverted storage below)
+    pub music_init: bool,       // +0x1484
+    pub bridezilla_timer: f64,  // +0x14e4 arcade lose timer
     pub mood_fix_pending: bool, // bridezilla-mood fix task en route
     // couple (bride/groom match items)
-    pub bride: Option<usize>,  // +0xb84
-    pub groom: Option<usize>,  // +0xb88
-    pub couple_timer1: f64,    // +0xdbc
-    pub couple_timer2: f64,    // +0xdc0
-    pub couple_limit1: f64,    // +0xdb8
-    pub couple_limit2: f64,    // +0xdc4
-    pub couple_held: bool,     // +0xdd0
-    pub mood_boosts: i64,      // +0xaf0
+    pub bride: Option<usize>,     // +0xb84
+    pub groom: Option<usize>,     // +0xb88
+    pub couple_timer1: f64,       // +0xdbc
+    pub couple_timer2: f64,       // +0xdc0
+    pub couple_limit1: f64,       // +0xdb8
+    pub couple_limit2: f64,       // +0xdc4
+    pub couple_held: bool,        // +0xdd0
+    pub mood_boosts: i64,         // +0xaf0
     pub mood_boosts_initial: i64, // level numMoodBoosts (station sprite choice)
     pub quinn_selected: bool,     // active server is Quinn (game +0xb6c)
     pub quinn_idle_ms: f64,       // game +0xdd8 (FUN_0042c8e0 idle-ambient timer)
     pub anim_jitter_counter: i32, // DAT_00580b4c (FUN_00462790 delay jitter cycle)
     // interaction
-    pub dragged: Option<usize>,        // +0xb78
+    pub dragged: Option<usize>,                  // +0xb78
     pub drag_orig_chair: Option<(usize, usize)>, // +0xb8c
     pub drag_orig_pos: (f64, f64),
     pub hovered_chair: Option<(usize, usize)>, // +0xb90
@@ -731,17 +729,17 @@ pub struct Game {
     pub end_saved: bool,
     // tutorial / note bubble
     pub tut: Option<TutMgr>,
-    pub note_bubble_open: bool, // +0x1520
+    pub note_bubble_open: bool,            // +0x1520
     pub textbox_click: Option<(f64, f64)>, // debug dump: tutorial textbox center
-    pub note_bubble_timer: f64, // +0x151c
+    pub note_bubble_timer: f64,            // +0x151c
     pub note_text: String,
-    pub hint_enabled: bool,  // +0x1500
-    pub hint_timer: f64,     // +0x14f0
-    pub hint_flash: f64,     // +0x14fc
-    pub last_guest_fx: bool, // +0x1509
+    pub hint_enabled: bool,            // +0x1500
+    pub hint_timer: f64,               // +0x14f0
+    pub hint_flash: f64,               // +0x14fc
+    pub last_guest_fx: bool,           // +0x1509
     pub planning_reward_pending: bool, // +0x14e9
     pub planning_bonus_points: i64,    // +0x14ec
-    pub food_images: [String; 9], // game +0x1458 planning food images
+    pub food_images: [String; 9],      // game +0x1458 planning food images
     pub couple_speech: Option<(String, f64)>,
     pub last_couple_speech_at: f64,
     pub scheduled: Vec<(f64, i64)>, // reseat schedule (time, guestType)
@@ -770,14 +768,14 @@ pub struct Game {
 
 #[derive(Clone, Copy)]
 pub struct ScoreFields {
-    pub seating: i64,     // +0xa1c 30
-    pub appetizer: i64,   // +0xa20 20 (+10 per upgrade 1/2)
-    pub dinner: i64,      // +0xa24 20 (+10 per upgrade 3/4) — also cake (bug)
-    pub gift: i64,        // +0xa2c 10
-    pub reseat: i64,      // +0xa30 100
-    pub music: i64,       // +0xa34 200 (+20 per upgrade 11/12)
-    pub drink: i64,       // +0xa38 200 (+20 per upgrade 13/14)
-    pub dance: i64,       // +0xa3c 20 (+10 per upgrade 17/18)
+    pub seating: i64,   // +0xa1c 30
+    pub appetizer: i64, // +0xa20 20 (+10 per upgrade 1/2)
+    pub dinner: i64,    // +0xa24 20 (+10 per upgrade 3/4) — also cake (bug)
+    pub gift: i64,      // +0xa2c 10
+    pub reseat: i64,    // +0xa30 100
+    pub music: i64,     // +0xa34 200 (+20 per upgrade 11/12)
+    pub drink: i64,     // +0xa38 200 (+20 per upgrade 13/14)
+    pub dance: i64,     // +0xa3c 20 (+10 per upgrade 17/18)
 }
 
 pub struct Particle {
@@ -818,9 +816,10 @@ pub struct Floater {
 pub fn table_dims_from_anim(app: &App, image: &str, num_chairs: i64) -> (f64, f64) {
     if let Some(a) = app.assets.anim(image)
         && let Some(f) = a.frames.first()
-            && f.w > 0 {
-                return (f.w as f64, f.h as f64);
-            }
+        && f.w > 0
+    {
+        return (f.w as f64, f.h as f64);
+    }
     // Tables are plain PNGs (no anim entry): use the loaded image's
     // natural size, else the sprite-variant widths (all 87 tall:
     // base 205, _2 135, _6 283, _8 378). Falling back to 205 for
@@ -844,7 +843,13 @@ pub fn table_dims_from_anim(app: &App, image: &str, num_chairs: i64) -> (f64, f6
 
 impl Game {
     #[allow(clippy::too_many_arguments)]
-    pub fn new(app: &mut App, def: LevelDef, arcade: bool, planning_correct: usize, planning_choices: [Option<usize>; 3]) -> Game {
+    pub fn new(
+        app: &mut App,
+        def: LevelDef,
+        arcade: bool,
+        planning_correct: usize,
+        planning_choices: [Option<usize>; 3],
+    ) -> Game {
         let venue = def.venue;
         let level = def.level;
         // --- score fields from upgrades (FUN_0044c170) ---
@@ -871,11 +876,7 @@ impl Game {
             _ => 500.0,
         };
         let chef_table_tier = tier(&[9, 10]);
-        let chef_caps = [
-            if chef_table_tier >= 2 { 3 } else { 2 },
-            if chef_table_tier >= 1 { 3 } else { 2 },
-            2,
-        ];
+        let chef_caps = [if chef_table_tier >= 2 { 3 } else { 2 }, if chef_table_tier >= 1 { 3 } else { 2 }, 2];
         // --- tables (FUN_00450960) ---
         let mut tables = Vec::new();
         for td in &def.tables {
@@ -890,16 +891,10 @@ impl Game {
             });
         }
         // --- servers (FUN_00450df0 loop) + Quinn (FUN_0042d380) ---
-        let waitress_speeds = [
-            app.data.basic.setting.waitress1,
-            app.data.basic.setting.waitress2,
-            app.data.basic.setting.waitress3,
-        ];
-        let quinn_speeds = [
-            app.data.basic.setting.quinn1,
-            app.data.basic.setting.quinn2,
-            app.data.basic.setting.quinn3,
-        ];
+        let waitress_speeds =
+            [app.data.basic.setting.waitress1, app.data.basic.setting.waitress2, app.data.basic.setting.waitress3];
+        let quinn_speeds =
+            [app.data.basic.setting.quinn1, app.data.basic.setting.quinn2, app.data.basic.setting.quinn3];
         let wspeed = waitress_speeds[tier(&[24, 25]).clamp(0, 2) as usize];
         let qspeed = quinn_speeds[tier(&[31, 32]).clamp(0, 2) as usize];
         let use_flo = def.extra.use_flo_as_server.unwrap_or(0.0) > 0.5;
@@ -944,7 +939,14 @@ impl Game {
         if use_flo {
             servers.push(mk_server(ServerKind::Flo, "images/character/flo/flo", 'R', server_home(0), wspeed, 0));
         } else {
-            servers.push(mk_server(ServerKind::WaitressRed, "images/character/Red/waitress_red", 'R', server_home(0), wspeed, 0));
+            servers.push(mk_server(
+                ServerKind::WaitressRed,
+                "images/character/Red/waitress_red",
+                'R',
+                server_home(0),
+                wspeed,
+                0,
+            ));
         }
         let mut extra_kinds = [
             (ServerKind::WaitressBlue, "images/character/Blue/waitress_blue", 'B'),
@@ -972,38 +974,37 @@ impl Game {
         let mut cake_normal = "assets/images/Wedding Panning/cake6.xml".to_string();
         let mut cake_tipped = "assets/images/Problems/cake6_tipped.xml".to_string();
         let mut flowers_img = "assets/images/Wedding Panning/small_PLANNER_Flowers04".to_string();
-        if !arcade
-            && let Some(sel) = app.data.selection.iter().find(|s| s.venue == venue && Some(s.level) == level) {
-                for (ci, cat) in sel.categories.iter().enumerate() {
-                    let Some(choice_idx) = planning_choices.get(ci).copied().flatten() else { continue };
-                    let Some(opt) = cat.options.get(choice_idx) else { continue };
-                    let serial = opt.serial;
-                    match cat.cat_type {
-                        0 => {
-                            food_images[0] = format!("assets/images/food/app{}full", serial + 1);
-                            food_images[1] = format!("assets/images/food/App{}Empty", serial + 1);
-                            food_images[2] = format!("assets/images/food/item_app{}", serial + 1);
-                        }
-                        1 => {
-                            food_images[3] = format!("assets/images/food/Dinner{}Full", serial + 1);
-                            food_images[4] = format!("assets/images/food/Dinner{}Empty", serial + 1);
-                            food_images[5] = format!("assets/images/food/item_dinner{}", serial + 1);
-                        }
-                        2 => {
-                            let (n, t) = cake_images(serial);
-                            cake_normal = n;
-                            cake_tipped = t;
-                            food_images[6] = "assets/images/food/Cake1Full".into();
-                            food_images[7] = "assets/images/food/Cake1Empty".into();
-                            food_images[8] = "assets/images/food/item_cake".into();
-                        }
-                        3 => {
-                            flowers_img = format!("assets/images/Wedding Panning/small_PLANNER_Flowers0{}", serial + 1);
-                        }
-                        _ => {}
+        if !arcade && let Some(sel) = app.data.selection.iter().find(|s| s.venue == venue && Some(s.level) == level) {
+            for (ci, cat) in sel.categories.iter().enumerate() {
+                let Some(choice_idx) = planning_choices.get(ci).copied().flatten() else { continue };
+                let Some(opt) = cat.options.get(choice_idx) else { continue };
+                let serial = opt.serial;
+                match cat.cat_type {
+                    0 => {
+                        food_images[0] = format!("assets/images/food/app{}full", serial + 1);
+                        food_images[1] = format!("assets/images/food/App{}Empty", serial + 1);
+                        food_images[2] = format!("assets/images/food/item_app{}", serial + 1);
                     }
+                    1 => {
+                        food_images[3] = format!("assets/images/food/Dinner{}Full", serial + 1);
+                        food_images[4] = format!("assets/images/food/Dinner{}Empty", serial + 1);
+                        food_images[5] = format!("assets/images/food/item_dinner{}", serial + 1);
+                    }
+                    2 => {
+                        let (n, t) = cake_images(serial);
+                        cake_normal = n;
+                        cake_tipped = t;
+                        food_images[6] = "assets/images/food/Cake1Full".into();
+                        food_images[7] = "assets/images/food/Cake1Empty".into();
+                        food_images[8] = "assets/images/food/item_cake".into();
+                    }
+                    3 => {
+                        flowers_img = format!("assets/images/Wedding Panning/small_PLANNER_Flowers0{}", serial + 1);
+                    }
+                    _ => {}
                 }
             }
+        }
         // --- guests (FUN_00457070) ---
         let s = &def.settings;
         let patience_bonus = s.f("patienceBonusTime", 5000.0);
@@ -1354,7 +1355,6 @@ impl Game {
         self.def.settings.f("lastRequest", 4.0) as i32
     }
 
-
     /// FUN_004143a0 = FUN_00437810 (scoreboard) + FUN_0043abb0 (happiness).
     pub fn add_score(&mut self, category: &str, points: i64, x: f64, y: f64, app: &mut App) {
         self.add_score_labeled(category, points, x, y, app, None);
@@ -1362,7 +1362,15 @@ impl Game {
 
     /// Score floater with category label line ("Entrée" over "+20"),
     /// per FUN_00443560 effect 2 (label string + points).
-    pub fn add_score_labeled(&mut self, category: &str, points: i64, x: f64, y: f64, app: &mut App, label: Option<&str>) {
+    pub fn add_score_labeled(
+        &mut self,
+        category: &str,
+        points: i64,
+        x: f64,
+        y: f64,
+        app: &mut App,
+        label: Option<&str>,
+    ) {
         if points == 0 {
             return;
         }
@@ -1377,13 +1385,7 @@ impl Game {
             Some(key) => format!("{}\n{}", crate::screens::strip_tags(&app.t(key)).trim(), pts),
             None => pts,
         };
-        self.floaters.push(Floater {
-            x,
-            y,
-            text: label,
-            born: self.time_ms,
-            color: col.to_string(),
-        });
+        self.floaters.push(Floater { x, y, text: label, born: self.time_ms, color: col.to_string() });
         let _ = app;
     }
     pub fn couple_say(&mut self, app: &App, key: &str) {
@@ -1526,9 +1528,10 @@ impl Game {
             self.apply_tut_call(app, call);
         }
         if step.triggers.is_empty()
-            && let Some(t) = &mut self.tut {
-                t.done = true;
-            }
+            && let Some(t) = &mut self.tut
+        {
+            t.done = true;
+        }
     }
     fn apply_tut_call(&mut self, app: &mut App, call: &TutCall) {
         let a = &call.args;
@@ -1748,8 +1751,6 @@ pub fn cake_images(serial: i64) -> (String, String) {
 }
 
 impl Game {
-
-
     /// FUN_0045cf30 dispatcher equivalent: called every frame from lib step.
     pub fn update(&mut self, app: &mut App, dt_ms: f64) {
         app.audio.tick(&app.assets);
@@ -1826,10 +1827,11 @@ impl Game {
         self.cake_tick(app, dt_ms);
         // scheduled reseat events (list at +0xc34)
         if let Some((time, gtype)) = self.scheduled.first().copied()
-            && t >= time {
-                self.scheduled.remove(0);
-                self.trigger_scheduled_reseat(app, gtype);
-            }
+            && t >= time
+        {
+            self.scheduled.remove(0);
+            self.trigger_scheduled_reseat(app, gtype);
+        }
         // tutorial timers (FUN_0041eb80)
         if let Some(tut) = &mut self.tut {
             tut.tick(dt_ms);
@@ -1970,7 +1972,14 @@ impl Game {
         }
     }
 
-    fn create_alert(&mut self, category: i32, kind: AlertKind, pos: (f64, f64), guest: Option<usize>, active: bool) -> i32 {
+    fn create_alert(
+        &mut self,
+        category: i32,
+        kind: AlertKind,
+        pos: (f64, f64),
+        guest: Option<usize>,
+        active: bool,
+    ) -> i32 {
         let uid = self.next_alert_uid;
         self.next_alert_uid += 1;
         self.alerts.push(Alert {
@@ -2012,12 +2021,8 @@ impl Game {
             self.add_score("bonus", pts, x, y, app);
         }
         // dynamic alert FX (chef fire flames / bees hover while active)
-        let dyn_pos: Vec<(AlertKind, (f64, f64))> = self
-            .alerts
-            .iter()
-            .filter(|a| a.active && a.category == ALERT_DYNAMIC)
-            .map(|a| (a.kind, a.pos))
-            .collect();
+        let dyn_pos: Vec<(AlertKind, (f64, f64))> =
+            self.alerts.iter().filter(|a| a.active && a.category == ALERT_DYNAMIC).map(|a| (a.kind, a.pos)).collect();
         for (kind, pos) in dyn_pos {
             match kind {
                 AlertKind::ChefFire => {
@@ -2025,10 +2030,9 @@ impl Game {
                         self.particles_burst(ParticleKind::Flame, pos.0, pos.1, 1, app);
                     }
                 }
-                AlertKind::Bees
-                    if (self.time_ms as i64) % 3 == 0 => {
-                        self.particles_burst(ParticleKind::Bee, pos.0, pos.1, 1, app);
-                    }
+                AlertKind::Bees if (self.time_ms as i64) % 3 == 0 => {
+                    self.particles_burst(ParticleKind::Bee, pos.0, pos.1, 1, app);
+                }
                 _ => {}
             }
         }
@@ -2087,11 +2091,7 @@ impl Game {
                 }
             }
         }
-        let ratio = if self.happiness_max > 0.0 {
-            self.happiness / self.happiness_max
-        } else {
-            1.0
-        };
+        let ratio = if self.happiness_max > 0.0 { self.happiness / self.happiness_max } else { 1.0 };
         let new_mood = if ratio > 0.6666 {
             0
         } else if ratio > 0.3333 {
@@ -2293,9 +2293,10 @@ impl Game {
         if g.wait_ms > 0.0 && phase != PHASE_ACTIVE {
             g.wait_ms -= dt_ms;
             if let Some(ti) = g.table
-                && (self.tables[ti].coffee_count > 0 || self.tables[ti].tissue_count > 0) {
-                    self.guests[gi].patience -= dt_ms / 10.0;
-                }
+                && (self.tables[ti].coffee_count > 0 || self.tables[ti].tissue_count > 0)
+            {
+                self.guests[gi].patience -= dt_ms / 10.0;
+            }
             return -3;
         }
         if phase == PHASE_BETWEEN {
@@ -2388,7 +2389,11 @@ impl Game {
                         g.anim = 7;
                     }
                     g.pct_tissue = 0.0;
-                } else if self.arcade && self.guests[gi].table.is_some() && roll(app, self.guests[gi].pct_resit) && !self.guests[gi].reseat_blocked {
+                } else if self.arcade
+                    && self.guests[gi].table.is_some()
+                    && roll(app, self.guests[gi].pct_resit)
+                    && !self.guests[gi].reseat_blocked
+                {
                     self.guest_push(gi);
                     self.guests[gi].reseat_pending = true;
                     self.guests[gi].pct_resit = 0.0;
@@ -2456,17 +2461,18 @@ impl Game {
                     let mt = self.guests[gi].match_type;
                     let mut bonus_done = false;
                     if (19..100).contains(&mt)
-                        && let (Some(ti), Some(ci)) = (ti_opt, ci_opt) {
-                            let left = self.guest_at_chair(ti, ci - 1);
-                            let right = self.guest_at_chair(ti, ci + 1);
-                            let lv = self.match_eval(gi, left);
-                            let rv = self.match_eval(gi, right);
-                            let edge = self.tables[ti].edge_count(ci as usize);
-                            if lv + rv == edge - empty_adj {
-                                self.seating_bonus(app, gi);
-                                bonus_done = true;
-                            }
+                        && let (Some(ti), Some(ci)) = (ti_opt, ci_opt)
+                    {
+                        let left = self.guest_at_chair(ti, ci - 1);
+                        let right = self.guest_at_chair(ti, ci + 1);
+                        let lv = self.match_eval(gi, left);
+                        let rv = self.match_eval(gi, right);
+                        let edge = self.tables[ti].edge_count(ci as usize);
+                        if lv + rv == edge - empty_adj {
+                            self.seating_bonus(app, gi);
+                            bonus_done = true;
                         }
+                    }
                     if !bonus_done {
                         self.guest_patience_penalty_third(gi);
                         self.guest_mark_angry(gi);
@@ -2589,10 +2595,9 @@ impl Game {
                         if self.tables[ti].coffee_count > 0 {
                             self.tables[ti].coffee_count -= 1;
                         }
-                    } else if desire == DESIRE_TISSUE
-                        && self.tables[ti].tissue_count > 0 {
-                            self.tables[ti].tissue_count -= 1;
-                        }
+                    } else if desire == DESIRE_TISSUE && self.tables[ti].tissue_count > 0 {
+                        self.tables[ti].tissue_count -= 1;
+                    }
                 }
                 if self.guests[gi].angry_cd < 1.0 {
                     self.guests[gi].angry_cd = 8000.0;
@@ -2632,7 +2637,13 @@ impl Game {
                 } else {
                     if self.guests[gi].dance_timer < 1000.0 && !self.guests[gi].dance_fx_shown {
                         self.guests[gi].dance_fx_shown = true;
-                        self.particles_burst(ParticleKind::Heart, self.guests[gi].pos.0, self.guests[gi].pos.1 - 60.0, 3, app);
+                        self.particles_burst(
+                            ParticleKind::Heart,
+                            self.guests[gi].pos.0,
+                            self.guests[gi].pos.1 - 60.0,
+                            3,
+                            app,
+                        );
                     }
                     self.guests[gi].dance_timer -= dt_ms;
                 }
@@ -2644,7 +2655,10 @@ impl Game {
             if self.guests[gi].desire == DESIRE_DANCE {
                 let partner_ok = match self.guests[gi].dance_partner {
                     None => true,
-                    Some(p) => self.guests[p].desire == DESIRE_DANCE || (self.guests[p].guest_type == 7 && self.guests[p].course_idx == 10),
+                    Some(p) => {
+                        self.guests[p].desire == DESIRE_DANCE
+                            || (self.guests[p].guest_type == 7 && self.guests[p].course_idx == 10)
+                    }
                 };
                 if partner_ok {
                     self.send_to_dance(app, gi);
@@ -2784,18 +2798,19 @@ impl Game {
         }
         self.end_saved = true;
         if self.state == STATE_WIN
-            && let Some(level) = self.level {
-                let venue = self.venue;
-                let score = self.score;
-                if let Some(p) = app.player_mut() {
-                    let entry = p.completed.entry(venue.to_string()).or_default();
-                    let best = entry.entry(level.to_string()).or_insert(0);
-                    let gained = (score - *best).max(0);
-                    *best = (*best).max(score);
-                    p.lifetime_earned += gained;
-                }
-                app.store_save();
+            && let Some(level) = self.level
+        {
+            let venue = self.venue;
+            let score = self.score;
+            if let Some(p) = app.player_mut() {
+                let entry = p.completed.entry(venue.to_string()).or_default();
+                let best = entry.entry(level.to_string()).or_insert(0);
+                let gained = (score - *best).max(0);
+                *best = (*best).max(score);
+                p.lifetime_earned += gained;
             }
+            app.store_save();
+        }
     }
 }
 
@@ -2839,9 +2854,10 @@ impl Game {
             return false;
         }
         if let Some(TaskDest::Guest(last)) = srv.queue.back()
-            && *last == gi {
-                return false;
-            }
+            && *last == gi
+        {
+            return false;
+        }
         let current_is_same = matches!(srv.current, Some(TaskDest::Guest(g)) if g == gi);
         if current_is_same && srv.queue.is_empty() {
             return false;
@@ -2858,9 +2874,10 @@ impl Game {
         let srv = &mut self.quinn;
         let maxq = self.def.settings.f("waitressMaxQueue", 6.0) as usize;
         if let Some(TaskDest::Guest(last)) = srv.queue.back()
-            && *last == gi {
-                return false;
-            }
+            && *last == gi
+        {
+            return false;
+        }
         let current_is_same = matches!(srv.current, Some(TaskDest::Guest(g)) if g == gi);
         if current_is_same && srv.queue.is_empty() {
             return false;
@@ -2883,14 +2900,18 @@ impl Game {
         // EXCEPT wine (id 1308) which always enqueues
         if dest != TaskDest::Station(StationKind::WineTable) {
             if let Some(last) = srv.queue.back()
-                && *last == dest {
-                    return false;
-                }
+                && *last == dest
+            {
+                return false;
+            }
             if srv.current == Some(dest) && srv.queue.is_empty() {
                 return false;
             }
         }
-        if srv.queue.len() + usize::from(srv.current.is_some()) >= maxq.max(1) && srv.current.is_some() && srv.queue.len() >= maxq.saturating_sub(1) {
+        if srv.queue.len() + usize::from(srv.current.is_some()) >= maxq.max(1)
+            && srv.current.is_some()
+            && srv.queue.len() >= maxq.saturating_sub(1)
+        {
             // original: queueCount < maxQueue-1 required (see 30950 line 103)
             if srv.queue.len() >= maxq.saturating_sub(1).max(1) {
                 return false;
@@ -2959,13 +2980,15 @@ impl Game {
     /// `delay_override` > 0 applies the DoAnim jittered delay.
     fn frame_dims_at(app: &App, anim_name: &str, t_ms: f64, delay_override: f64) -> (f64, f64, f64, f64) {
         if let Some(a) = app.assets.anim(anim_name)
-            && !a.frames.is_empty() && !a.seq.is_empty() {
-                let delay = if delay_override > 0.0 { delay_override } else { a.delay.max(1) as f64 };
-                let step = ((t_ms / delay) as i64).rem_euclid(a.seq.len() as i64) as usize;
-                let idx = (a.seq[step] - 1).clamp(0, a.frames.len() as i64 - 1) as usize;
-                let f = &a.frames[idx];
-                return (f.w as f64, f.h as f64, f.regx as f64, f.regy as f64);
-            }
+            && !a.frames.is_empty()
+            && !a.seq.is_empty()
+        {
+            let delay = if delay_override > 0.0 { delay_override } else { a.delay.max(1) as f64 };
+            let step = ((t_ms / delay) as i64).rem_euclid(a.seq.len() as i64) as usize;
+            let idx = (a.seq[step] - 1).clamp(0, a.frames.len() as i64 - 1) as usize;
+            let f = &a.frames[idx];
+            return (f.w as f64, f.h as f64, f.regx as f64, f.regy as f64);
+        }
         (0.0, 0.0, 0.0, 0.0)
     }
 
@@ -3298,11 +3321,7 @@ impl Game {
                 amb_action = Some(app.rand_range(500, 5000) as f64);
             }
         }
-        let new_jitter = if new_logical != logical || force_restart {
-            Some(self.next_anim_jitter())
-        } else {
-            None
-        };
+        let new_jitter = if new_logical != logical || force_restart { Some(self.next_anim_jitter()) } else { None };
         let srv = if is_quinn { &mut self.quinn } else { &mut self.servers[si] };
         if stype != 1 {
             if front.is_some() {
@@ -3582,12 +3601,13 @@ impl Game {
             if matches!(item.item_type(), 0..=3) {
                 self.guests[gi].anim = 2; // eat anim (vslot13)
             }
-            self.guests[gi].eat_until = self.time_ms + match item {
-                CarryKind::Appetizer => self.guests[gi].def.wait_before_dinner,
-                CarryKind::Dinner => self.guests[gi].def.wait_before_cake,
-                CarryKind::Cake => 3500.0,
-                _ => 0.0,
-            };
+            self.guests[gi].eat_until = self.time_ms
+                + match item {
+                    CarryKind::Appetizer => self.guests[gi].def.wait_before_dinner,
+                    CarryKind::Dinner => self.guests[gi].def.wait_before_cake,
+                    CarryKind::Cake => 3500.0,
+                    _ => 0.0,
+                };
             // last-request bookkeeping (before desire changes)
             if desire == self.last_request() {
                 self.guest_set_phase(gi, 12);
@@ -3642,20 +3662,25 @@ impl Game {
         }
         if !delivered && self.tut_pickup_allowed(ITEM_GIFT) {
             // gift pickup (FUN_0043f670: desire==1 && bubble visible)
-            if self.guests[gi].desire == DESIRE_GIFT && self.guests[gi].phase == PHASE_ACTIVE
-                && self.servers[si].add_item(CarryKind::Gift) {
-                    app.sfx("audio/sfx/pickup_up_gift.ogg");
-                    self.tut_emit(app, "ITEM_PICKEDUP", ITEM_GIFT);
-                    self.gift_giver.push_back(gi);
-                    self.guest_patience_bonus(gi);
-                    delivered = true;
-                }
-            if !delivered && self.guests[gi].desire == DESIRE_MUSIC && self.guests[gi].phase == PHASE_ACTIVE
-                && self.servers[si].add_item(CarryKind::MusicSheet) {
-                    self.tut_emit(app, "ITEM_PICKEDUP", ITEM_MUSIC);
-                    self.guest_patience_bonus(gi);
-                    delivered = true;
-                }
+            if self.guests[gi].desire == DESIRE_GIFT
+                && self.guests[gi].phase == PHASE_ACTIVE
+                && self.servers[si].add_item(CarryKind::Gift)
+            {
+                app.sfx("audio/sfx/pickup_up_gift.ogg");
+                self.tut_emit(app, "ITEM_PICKEDUP", ITEM_GIFT);
+                self.gift_giver.push_back(gi);
+                self.guest_patience_bonus(gi);
+                delivered = true;
+            }
+            if !delivered
+                && self.guests[gi].desire == DESIRE_MUSIC
+                && self.guests[gi].phase == PHASE_ACTIVE
+                && self.servers[si].add_item(CarryKind::MusicSheet)
+            {
+                self.tut_emit(app, "ITEM_PICKEDUP", ITEM_MUSIC);
+                self.guest_patience_bonus(gi);
+                delivered = true;
+            }
         }
         if !delivered {
             self.servers[si].queue.clear();
@@ -3672,11 +3697,8 @@ impl Game {
             self.chain_kind = Some(item_type);
             self.chain_count = 1;
         }
-        let amount = if self.chain_count >= 2 && item_type != ITEM_DRINK {
-            base * self.chain_count as i64
-        } else {
-            base
-        };
+        let amount =
+            if self.chain_count >= 2 && item_type != ITEM_DRINK { base * self.chain_count as i64 } else { base };
         (self.chain_count, amount)
     }
 
@@ -3690,11 +3712,9 @@ impl Game {
         if self.servers[si].hands_full() {
             return;
         }
-        for (idx, code, item) in [
-            (0usize, 2i32, CarryKind::Appetizer),
-            (1, 3, CarryKind::Dinner),
-            (2, 4, CarryKind::Cake),
-        ] {
+        for (idx, code, item) in
+            [(0usize, 2i32, CarryKind::Appetizer), (1, 3, CarryKind::Dinner), (2, 4, CarryKind::Cake)]
+        {
             if self.chef_ready[idx] > 0 && self.tut_pickup_allowed(item.item_type()) {
                 self.chef_ready[idx] -= 1;
                 self.servers[si].add_item(item);
@@ -3783,13 +3803,7 @@ impl Game {
             if count >= 2 {
                 self.combo_mood_boost();
                 let txt = app.t_args("giftCombo", &[&count.to_string()]);
-                self.floaters.push(Floater {
-                    x: gx,
-                    y: 132.0,
-                    text: txt,
-                    born: self.time_ms,
-                    color: "#a0206a".into(),
-                });
+                self.floaters.push(Floater { x: gx, y: 132.0, text: txt, born: self.time_ms, color: "#a0206a".into() });
             }
             app.sfx("audio/sfx/deliver_gift.ogg");
             self.tut_emit(app, "ITEM_DELIVERED", ITEM_GIFT);
@@ -3937,13 +3951,7 @@ impl Game {
         let chain = self.seating_chain.min(10) as i64;
         let (gx, gy) = (self.guests[gi].pos.0, self.guests[gi].pos.1 - 84.0);
         let txt = app.t_args("seatingCombo", &[&self.seating_chain.to_string()]);
-        self.floaters.push(Floater {
-            x: gx,
-            y: gy - 18.0,
-            text: txt,
-            born: self.time_ms,
-            color: "#a0206a".into(),
-        });
+        self.floaters.push(Floater { x: gx, y: gy - 18.0, text: txt, born: self.time_ms, color: "#a0206a".into() });
         self.add_score("seating", base * chain, gx, gy, app);
     }
 
@@ -3951,9 +3959,11 @@ impl Game {
         // detach from old chair (only clear if we still own the slot —
         // during a swap the slot may already belong to the other guest)
         if let Some((oti, oci)) = self.guests[gi].chair
-            && (oti != ti || oci != ci) && self.tables[oti].occupied[oci] == Some(gi) {
-                self.tables[oti].occupied[oci] = None;
-            }
+            && (oti != ti || oci != ci)
+            && self.tables[oti].occupied[oci] == Some(gi)
+        {
+            self.tables[oti].occupied[oci] = None;
+        }
         let was_seated = self.guests[gi].table.is_some();
         let left = if ci > 0 { self.guest_at_chair(ti, ci as i32 - 1) } else { None };
         let right = self.guest_at_chair(ti, ci as i32 + 1);
@@ -3978,11 +3988,8 @@ impl Game {
             (s, b)
         } else {
             let tid = self.tables[ti].def.table_id as i32;
-            let v = if match_type < 150 {
-                i32::from(match_type - 100 == tid)
-            } else {
-                i32::from(match_type - 150 != tid)
-            };
+            let v =
+                if match_type < 150 { i32::from(match_type - 100 == tid) } else { i32::from(match_type - 150 != tid) };
             (v, false)
         };
         let empty_adj = self.tables[ti].empty_neighbors(ci as i32);
@@ -4242,19 +4249,17 @@ impl Game {
         self.tut_emit(app, "REQUEST_DESIRE", DESIRE_DANCE);
         self.dance_one(app, gi, false);
         if let Some(p) = self.guests[gi].dance_partner
-            && self.guests[p].phase != PHASE_DONE {
-                // partner takes the next dance counter (FUN_00446490)
-                self.dance_one(app, p, true);
-            }
+            && self.guests[p].phase != PHASE_DONE
+        {
+            // partner takes the next dance counter (FUN_00446490)
+            self.dance_one(app, p, true);
+        }
         // FUN_00446490: guest_elated.ogg (+0xedc) once per send
         app.sfx("audio/sfx/guest_elated.ogg");
         // all-done check (FUN_00446490 tail): celebration sounds
         // (+0xef4/+0xf0c/+0xdfc), end FX only if score >= pass
-        let all_done = !self.guests.is_empty()
-            && self
-                .guests
-                .iter()
-                .all(|g| g.phase == PHASE_DONE || g.desire == DESIRE_DANCE);
+        let all_done =
+            !self.guests.is_empty() && self.guests.iter().all(|g| g.phase == PHASE_DONE || g.desire == DESIRE_DANCE);
         if all_done && !self.arcade {
             app.sfx("audio/sfx/bride_groom_to_dancefloor.ogg");
             app.sfx("audio/sfx/crowd_cheer.ogg");
@@ -4371,9 +4376,16 @@ impl Game {
         let ls1 = self.def.extra.level_setting1.clone().unwrap_or(serde_json::Value::Null);
         let perc = ls1.get("guestListPercentage").cloned().unwrap_or(serde_json::Value::Null);
         let type_names = [
-            "female01Percent", "female02Percent", "female03Percent", "female04Percent",
-            "male01Percent", "male02Percent", "male03Percent", "male04Percent",
-            "unclePercent", "auntPercent",
+            "female01Percent",
+            "female02Percent",
+            "female03Percent",
+            "female04Percent",
+            "male01Percent",
+            "male02Percent",
+            "male03Percent",
+            "male04Percent",
+            "unclePercent",
+            "auntPercent",
         ];
         let mut weights = Vec::new();
         for (i, name) in type_names.iter().enumerate() {
@@ -4389,29 +4401,23 @@ impl Game {
             }
             roll -= w;
         }
-        let mut gd = self
-            .def
-            .guests
-            .iter()
-            .find(|g| g.guest_type as usize == gtype)
-            .cloned()
-            .unwrap_or(GuestDef {
-                guest_type: gtype as i64,
-                match_type: None,
-                tolerance: 60000.0,
-                wait_before_sit: 1000.0,
-                wait_before_gift: 1000.0,
-                wait_before_appetizer: 1000.0,
-                wait_before_dinner: 8000.0,
-                wait_before_cake: 12000.0,
-                percent_request_drink: 0.0,
-                percent_request_music: 0.0,
-                percent_request_resit: 0.0,
-                percent_request_coffee: 0.0,
-                percent_request_tissue: 0.0,
-                likes: vec![],
-                dislikes: vec![],
-            });
+        let mut gd = self.def.guests.iter().find(|g| g.guest_type as usize == gtype).cloned().unwrap_or(GuestDef {
+            guest_type: gtype as i64,
+            match_type: None,
+            tolerance: 60000.0,
+            wait_before_sit: 1000.0,
+            wait_before_gift: 1000.0,
+            wait_before_appetizer: 1000.0,
+            wait_before_dinner: 8000.0,
+            wait_before_cake: 12000.0,
+            percent_request_drink: 0.0,
+            percent_request_music: 0.0,
+            percent_request_resit: 0.0,
+            percent_request_coffee: 0.0,
+            percent_request_tissue: 0.0,
+            likes: vec![],
+            dislikes: vec![],
+        });
         if let Some(attrs) = ls1.get("guestAttributes") {
             let range = |key: &str, app: &mut App| -> Option<f64> {
                 let v = attrs.get(key)?;
@@ -4422,16 +4428,36 @@ impl Game {
                     arr.first().and_then(|x| x.as_f64())
                 }
             };
-            if let Some(v) = range("tolerance", app) { gd.tolerance = v; }
-            if let Some(v) = range("waitBeforeGift", app) { gd.wait_before_gift = v; }
-            if let Some(v) = range("waitBeforeAppetizer", app) { gd.wait_before_appetizer = v; }
-            if let Some(v) = range("waitBeforeDinner", app) { gd.wait_before_dinner = v; }
-            if let Some(v) = range("waitBeforeCake", app) { gd.wait_before_cake = v; }
-            if let Some(v) = range("percentRequestDrink", app) { gd.percent_request_drink = v; }
-            if let Some(v) = range("percentRequestMusic", app) { gd.percent_request_music = v; }
-            if let Some(v) = range("percentRequestResit", app) { gd.percent_request_resit = v; }
-            if let Some(v) = range("percentRequestCoffee", app) { gd.percent_request_coffee = v; }
-            if let Some(v) = range("percentRequestTissue", app) { gd.percent_request_tissue = v; }
+            if let Some(v) = range("tolerance", app) {
+                gd.tolerance = v;
+            }
+            if let Some(v) = range("waitBeforeGift", app) {
+                gd.wait_before_gift = v;
+            }
+            if let Some(v) = range("waitBeforeAppetizer", app) {
+                gd.wait_before_appetizer = v;
+            }
+            if let Some(v) = range("waitBeforeDinner", app) {
+                gd.wait_before_dinner = v;
+            }
+            if let Some(v) = range("waitBeforeCake", app) {
+                gd.wait_before_cake = v;
+            }
+            if let Some(v) = range("percentRequestDrink", app) {
+                gd.percent_request_drink = v;
+            }
+            if let Some(v) = range("percentRequestMusic", app) {
+                gd.percent_request_music = v;
+            }
+            if let Some(v) = range("percentRequestResit", app) {
+                gd.percent_request_resit = v;
+            }
+            if let Some(v) = range("percentRequestCoffee", app) {
+                gd.percent_request_coffee = v;
+            }
+            if let Some(v) = range("percentRequestTissue", app) {
+                gd.percent_request_tissue = v;
+            }
         }
         // match request by difficulty (FUN_0045c4a0 tail + guestRequestTablePercent)
         let difficulty = self.def.settings.f("seatingDifficultyLevel", 0.0) as usize;
@@ -4456,7 +4482,13 @@ impl Game {
             phase: PHASE_BETWEEN,
             course_idx: 0,
             wait_ms: gd.wait_before_sit,
-            waits: [gd.wait_before_sit, gd.wait_before_gift, gd.wait_before_appetizer, gd.wait_before_dinner, gd.wait_before_cake],
+            waits: [
+                gd.wait_before_sit,
+                gd.wait_before_gift,
+                gd.wait_before_appetizer,
+                gd.wait_before_dinner,
+                gd.wait_before_cake,
+            ],
             patience: tol,
             patience_max: tol,
             special_threshold: 0.0,
@@ -4624,11 +4656,7 @@ impl Game {
         if dancing {
             let fast = self.def.settings.s("fastMusic", "");
             let fast2 = self.def.settings.s("fastMusic2", "");
-            if (self.time_ms / 45000.0) as i64 % 2 == 0 && !fast2.is_empty() {
-                fast2
-            } else {
-                fast
-            }
+            if (self.time_ms / 45000.0) as i64 % 2 == 0 && !fast2.is_empty() { fast2 } else { fast }
         } else {
             self.def.settings.s("slowMusic", "")
         }
@@ -4686,9 +4714,10 @@ impl Game {
         for (ti, t) in self.tables.iter().enumerate() {
             for ci in 0..t.occupied.len() {
                 if let Some(tut) = &self.tut
-                    && !tut.chair_allowed(ci as i32) {
-                        continue;
-                    }
+                    && !tut.chair_allowed(ci as i32)
+                {
+                    continue;
+                }
                 let (cp, _) = (t.chair_pos(ci), ());
                 // slot14 chair rect (FUN_0044ae30 disasm): chair bounds
                 // (x1,y1,x2,y2) expanded x[-10,+10], y[-15,+70], inclusive
@@ -4702,8 +4731,6 @@ impl Game {
         }
         None
     }
-
-
 
     pub fn slot_centers(tier: i64) -> &'static [(usize, (f64, f64))] {
         // FUN_00432910 plate slot centers relative to serving table origin.
@@ -4743,11 +4770,7 @@ impl Game {
     /// Drink/champagne station rect (+0xad0): champagnetable sprite when the
     /// level has mood boosts, QuinnsTable otherwise (ctor stage 8).
     pub fn drink_station_rect(&self) -> (f64, f64, f64, f64) {
-        if self.mood_boosts_initial >= 1 {
-            CHAMPAGNE_TABLE_RECT
-        } else {
-            QUINN_TABLE_RECT
-        }
+        if self.mood_boosts_initial >= 1 { CHAMPAGNE_TABLE_RECT } else { QUINN_TABLE_RECT }
     }
 
     fn plate_at(&self, pos: (f64, f64)) -> Option<(usize, (f64, f64))> {
@@ -4794,16 +4817,17 @@ impl Game {
         // tutorial textbox (THintBox 300x200 at its step position):
         // clicking it dismisses it ("click to continue" steps)
         if let Some(t) = &self.tut
-            && let Some((tx, ty, _, _, _)) = t.textbox {
-                let dx = tx.clamp(0.0, 500.0);
-                let dy = ty.clamp(0.0, 400.0);
-                if Self::in_rect(pos, dx, dy, 300.0, 200.0) {
-                    if let Some(t2) = &mut self.tut {
-                        t2.textbox = None;
-                    }
-                    return;
+            && let Some((tx, ty, _, _, _)) = t.textbox
+        {
+            let dx = tx.clamp(0.0, 500.0);
+            let dy = ty.clamp(0.0, 400.0);
+            if Self::in_rect(pos, dx, dy, 300.0, 200.0) {
+                if let Some(t2) = &mut self.tut {
+                    t2.textbox = None;
                 }
+                return;
             }
+        }
         // hint icon (after 60s idle)
         if self.hint_enabled && self.hint_timer > 59999.0 && Self::in_rect(pos, 140.0, 470.0, 45.0, 90.0) {
             self.show_hint(app);
@@ -4811,7 +4835,7 @@ impl Game {
         }
         // Quinn alerts (registry items by category / sprite bounds)
         if self.alert_click(app, pos) {
-                        return;
+            return;
         }
         // Table gifts / music sheets: hit the item sprite itself
         // (topmost, last guest wins — as in the original sprite hit
@@ -4829,16 +4853,17 @@ impl Game {
             };
             if Self::in_rect(pos, rx - 6.0, ry - 6.0, w + 12.0, h + 12.0) {
                 if self.guest_click(app, gi) {
-                                        return;
+                    return;
                 }
                 break;
             }
         }
         // guests
         if let Some(gi) = self.guest_at_point(app, pos)
-            && self.guest_click(app, gi) {
-                                return;
-            }
+            && self.guest_click(app, gi)
+        {
+            return;
+        }
         // stations
         self.station_click(app, pos);
     }
@@ -4867,8 +4892,7 @@ impl Game {
                 ALERT_DOG => {
                     let (fw, fh, frx, fry) = crate::ui::anim_frame_size(app, "images/Problems/dog/dogbarkloop");
                     let (bcx, bcy) = (x - frx + fw / 2.0, y - fry + fh / 2.0);
-                    in_rect(bcx - 45.0, bcy - 45.0, 90.0, 90.0)
-                        || (fw > 0.0 && in_rect(x - frx, y - fry, fw, fh))
+                    in_rect(bcx - 45.0, bcy - 45.0, 90.0, 90.0) || (fw > 0.0 && in_rect(x - frx, y - fry, fw, fh))
                 }
                 ALERT_CAKE_TIP => balloon || in_rect(CAKE_TABLE.0, CAKE_TABLE.1, 90.0, 81.0),
                 ALERT_SPEAKER => {
@@ -4913,10 +4937,7 @@ impl Game {
         let (p, max) = (self.guests[gi].patience, self.guests[gi].patience_max);
         self.guests[gi].patience = (p + max / 2.0).min(max);
         self.guests[gi].refresh_desire_fx = true;
-        if self.guests[gi].anim_seated_range()
-            && self.guests[gi].patience >= max
-            && self.guests[gi].anim != 2
-        {
+        if self.guests[gi].anim_seated_range() && self.guests[gi].patience >= max && self.guests[gi].anim != 2 {
             self.guests[gi].anim = 4;
         }
     }
@@ -4998,15 +5019,14 @@ impl Game {
                     return;
                 }
             }
-            if self.servers[si].server_type == 0
-                && !self.tut_pause_waitress() {
-                    if desire == DESIRE_GIFT && !self.tut_pickup_allowed(ITEM_GIFT) {
-                        app.sfx("audio/sfx/planning_wrong_choice.ogg");
-                        return;
-                    }
-                    self.enqueue_guest_task(si, gi);
+            if self.servers[si].server_type == 0 && !self.tut_pause_waitress() {
+                if desire == DESIRE_GIFT && !self.tut_pickup_allowed(ITEM_GIFT) {
+                    app.sfx("audio/sfx/planning_wrong_choice.ogg");
                     return;
                 }
+                self.enqueue_guest_task(si, gi);
+                return;
+            }
             app.sfx("audio/sfx/planning_wrong_choice.ogg");
             return;
         }
@@ -5030,17 +5050,20 @@ impl Game {
                 }
                 self.quinn_selected = false;
                 self.tut_emit(app, "WAITRESS_SELECTED", 0);
-                                return;
+                return;
             }
         }
-        if (pos.0 - self.quinn.pos.0).abs() < 36.0 && (pos.1 - self.quinn.pos.1).abs() < 62.0 && pos.1 <= self.quinn.pos.1 + 8.0 {
+        if (pos.0 - self.quinn.pos.0).abs() < 36.0
+            && (pos.1 - self.quinn.pos.1).abs() < 62.0
+            && pos.1 <= self.quinn.pos.1 + 8.0
+        {
             self.quinn_selected = true;
             // FUN_00442e30 Quinn-select FX: heart effects at the couple
             if self.bride.is_some() && self.groom.is_some() {
                 self.particles_burst(ParticleKind::Heart, 340.0, 105.0, 8, app);
             }
             self.tut_emit(app, "WAITRESS_SELECTED", 1);
-                        return;
+            return;
         }
         // menu panel (topmost sprite over the serving counter): its
         // course icons enqueue that course's first plate; clicks on
@@ -5051,9 +5074,12 @@ impl Game {
                 if Self::in_rect(pos, MENU_POS.0 + ix, MENU_POS.1 + iy, 32.0, 23.0) {
                     if let Some(&(_, center)) = Self::slot_centers(self.chef_table_tier).iter().find(|(c, _)| *c == i) {
                         let course = i;
-                        if self.tut_pickup_allowed(match course { 0 => ITEM_APPETIZER, 1 => ITEM_DINNER, _ => ITEM_CAKE })
-                            && self.enqueue_station_active(TaskDest::Plate(course, center)) {
-                                                            }
+                        if self.tut_pickup_allowed(match course {
+                            0 => ITEM_APPETIZER,
+                            1 => ITEM_DINNER,
+                            _ => ITEM_CAKE,
+                        }) && self.enqueue_station_active(TaskDest::Plate(course, center))
+                        {}
                     }
                     return;
                 }
@@ -5062,7 +5088,11 @@ impl Game {
         }
         // plates on chef table (specific plate pickup): enqueue walk to plate
         if let Some((course, center)) = self.plate_at(pos) {
-            let item = match course { 0 => ITEM_APPETIZER, 1 => ITEM_DINNER, _ => ITEM_CAKE };
+            let item = match course {
+                0 => ITEM_APPETIZER,
+                1 => ITEM_DINNER,
+                _ => ITEM_CAKE,
+            };
             if self.tut_pickup_allowed(item) {
                 self.enqueue_station_active(TaskDest::Plate(course, center));
             }
@@ -5114,8 +5144,7 @@ impl Game {
                 // FUN_00458070 case 1306: gate is the CURRENT boost count
                 // (*(game+0xaf0) < 1 -> wrong-choice sound), enqueue Quinn
                 if self.mood_boosts >= 1 {
-                    if self.enqueue_alert_task_quinn_station_champagne() {
-                                            }
+                    if self.enqueue_alert_task_quinn_station_champagne() {}
                 } else {
                     app.sfx("audio/sfx/planning_wrong_choice.ogg");
                 }
@@ -5211,17 +5240,18 @@ impl Game {
             // attaches to the target chair
             let other = self.guest_at_chair(ti, ci as i32);
             if let (Some(o), Some((oti, oci))) = (other, orig)
-                && o != gi {
-                    self.guest_push(o);
-                    self.attach_guest(o, oti, oci);
-                    self.guests[o].pos = self.tables[oti].guest_anchor(oci);
-                    self.guest_pop(o);
-                    match self.guests[o].desire {
-                        DESIRE_RESEAT => self.reseat_eval(app, Some(o), true),
-                        DESIRE_MATCH => self.match_couple_eval(app, o),
-                        _ => {}
-                    }
+                && o != gi
+            {
+                self.guest_push(o);
+                self.attach_guest(o, oti, oci);
+                self.guests[o].pos = self.tables[oti].guest_anchor(oci);
+                self.guest_pop(o);
+                match self.guests[o].desire {
+                    DESIRE_RESEAT => self.reseat_eval(app, Some(o), true),
+                    DESIRE_MATCH => self.match_couple_eval(app, o),
+                    _ => {}
                 }
+            }
             self.attach_guest(gi, ti, ci);
             self.drag_orig_chair = None;
             match self.guests[gi].desire {
@@ -5229,7 +5259,7 @@ impl Game {
                 DESIRE_MATCH => self.match_couple_eval(app, gi),
                 _ => self.seat_evaluate(app, gi, ti, ci),
             }
-                        return;
+            return;
         }
         // return to original chair/queue
         if let Some((oti, oci)) = orig {
@@ -5251,9 +5281,11 @@ impl Game {
         // during swaps the occupant of the target chair is moved first,
         // FUN_00457cb0 order, so its slot must not be wiped here)
         if let Some((oti, oci)) = self.guests[gi].chair
-            && (oti != ti || oci != ci) && self.tables[oti].occupied[oci] == Some(gi) {
-                self.tables[oti].occupied[oci] = None;
-            }
+            && (oti != ti || oci != ci)
+            && self.tables[oti].occupied[oci] == Some(gi)
+        {
+            self.tables[oti].occupied[oci] = None;
+        }
         self.guests[gi].orig_table = Some(ti);
         self.guests[gi].orig_chair = ci as i32;
         self.tables[ti].occupied[ci] = Some(gi);
@@ -5311,11 +5343,7 @@ impl Game {
     /// (FUN_0042c950 / Quinn ctor) are: 0 idle, 3/6/9/12 + carry =
     /// west/south/north/east{0,1,2}, 15 + carry = ambient variants.
     fn server_anim(&self, srv: &Server) -> String {
-        let carry = if srv.server_type == 1 {
-            0
-        } else {
-            srv.carrying.iter().filter(|c| c.is_some()).count()
-        };
+        let carry = if srv.server_type == 1 { 0 } else { srv.carrying.iter().filter(|c| c.is_some()).count() };
         match srv.kind {
             ServerKind::QuinnKind => match srv.anim_logical {
                 18 => "images/character/Quinn/quinn_fix".to_string(),
@@ -5422,7 +5450,19 @@ impl Game {
                 (280.0, false)
             };
             let _ = has_intro;
-            rich_text_box(&ctx, &self.note_text.clone(), 215.0, 435.0, text_w, 130.0, FONT_ARIAL, 16.0, "#1a1a1a", true, true);
+            rich_text_box(
+                &ctx,
+                &self.note_text.clone(),
+                215.0,
+                435.0,
+                text_w,
+                130.0,
+                FONT_ARIAL,
+                16.0,
+                "#1a1a1a",
+                true,
+                true,
+            );
         }
         match self.overlay {
             Some(Overlay::Pause) => self.draw_pause(app, &ctx),
@@ -5431,7 +5471,15 @@ impl Game {
                 // One click buys and closes the shop (original flow)
                 let bought = draw_shop(&ctx, app, venue, true).map(|id| buy_upgrade(app, id)).unwrap_or(false);
                 // upgrade1.lua chooseok button at (800,600) BR anchor
-                if bought || script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
+                if bought
+                    || script_button(
+                        &ctx,
+                        app,
+                        (700.0, 556.0, 100.0, 44.0),
+                        &app.t("common.ok.label"),
+                        BtnKind::GoldLong,
+                    )
+                {
                     self.overlay = if from_pause { Some(Overlay::Pause) } else { None };
                 }
             }
@@ -5454,7 +5502,15 @@ impl Game {
 
     fn draw_stations(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
         // couple head table (TScoreTable setPos(340,180,7)) + cake display table
-        draw_image_rect(ctx, app, "images/table/headtable1.png", HEADTABLE_RECT.0, HEADTABLE_RECT.1, HEADTABLE_RECT.2, HEADTABLE_RECT.3);
+        draw_image_rect(
+            ctx,
+            app,
+            "images/table/headtable1.png",
+            HEADTABLE_RECT.0,
+            HEADTABLE_RECT.1,
+            HEADTABLE_RECT.2,
+            HEADTABLE_RECT.3,
+        );
         // (cake display table is drawn after the serving counter
         // below — TCakeTable is created after it in the ctor, so the
         // cake draws on top of the counter's left edge)
@@ -5535,18 +5591,50 @@ impl Game {
         // level's numMoodBoosts at load; glasses at (28+i*15, 407+8i),
         // visible for i < numMoodBoosts (ctor loop, max 3 sprites)
         if self.mood_boosts_initial >= 1 {
-            draw_image_rect(ctx, app, "images/table/champagnetable.png", CHAMPAGNE_TABLE_RECT.0, CHAMPAGNE_TABLE_RECT.1, CHAMPAGNE_TABLE_RECT.2, CHAMPAGNE_TABLE_RECT.3);
+            draw_image_rect(
+                ctx,
+                app,
+                "images/table/champagnetable.png",
+                CHAMPAGNE_TABLE_RECT.0,
+                CHAMPAGNE_TABLE_RECT.1,
+                CHAMPAGNE_TABLE_RECT.2,
+                CHAMPAGNE_TABLE_RECT.3,
+            );
             let n = self.mood_boosts.min(3);
             for i in 0..n {
-                draw_image_rect(ctx, app, "images/food/champagneglass.png", 28.0 + i as f64 * 15.0, 407.0 + i as f64 * 8.0, 20.0, 50.0);
+                draw_image_rect(
+                    ctx,
+                    app,
+                    "images/food/champagneglass.png",
+                    28.0 + i as f64 * 15.0,
+                    407.0 + i as f64 * 8.0,
+                    20.0,
+                    50.0,
+                );
             }
         } else {
-            draw_image_rect(ctx, app, "images/table/QuinnsTable.png", QUINN_TABLE_RECT.0, QUINN_TABLE_RECT.1, QUINN_TABLE_RECT.2, QUINN_TABLE_RECT.3);
+            draw_image_rect(
+                ctx,
+                app,
+                "images/table/QuinnsTable.png",
+                QUINN_TABLE_RECT.0,
+                QUINN_TABLE_RECT.1,
+                QUINN_TABLE_RECT.2,
+                QUINN_TABLE_RECT.3,
+            );
         }
         // speaker idle sprite (+0xb2c) setPos(780,490,-1)
         draw_anim(ctx, app, "images/speaker_idle", SPEAKER_POS.0, SPEAKER_POS.1, app.time_ms, false);
         // music table (+0xa64) anchor3 (814,603)
-        draw_image_rect(ctx, app, "images/table/musicTable.png", MUSIC_TABLE_RECT.0, MUSIC_TABLE_RECT.1, MUSIC_TABLE_RECT.2, MUSIC_TABLE_RECT.3);
+        draw_image_rect(
+            ctx,
+            app,
+            "images/table/musicTable.png",
+            MUSIC_TABLE_RECT.0,
+            MUSIC_TABLE_RECT.1,
+            MUSIC_TABLE_RECT.2,
+            MUSIC_TABLE_RECT.3,
+        );
         // DJ/band sprite (+0xb24) setPos(805,605,-1)
         let band_tier = Game::tier_of(app, &[11, 12]);
         if band_tier > 0 {
@@ -5593,7 +5681,15 @@ impl Game {
         // garland oval, NOT at the bitmap center)
         for t in &self.tables {
             draw_image_rect(ctx, app, &t.def.table_image, t.def.x, t.def.y, t.w, t.h);
-            draw_image_rect(ctx, app, &t.def.mark_image, t.def.x + (t.w / 2.0).floor() - 12.0, t.def.y + (t.h / 2.0).floor() + 3.0, 24.0, 24.0);
+            draw_image_rect(
+                ctx,
+                app,
+                &t.def.mark_image,
+                t.def.x + (t.w / 2.0).floor() - 12.0,
+                t.def.y + (t.h / 2.0).floor() + 3.0,
+                24.0,
+                24.0,
+            );
         }
         // seated guests drawn AFTER tables (guests are game-root children
         // added at creation, after the tables from the ctor): anchor
@@ -5612,7 +5708,13 @@ impl Game {
                 // does NOT appear at desire time, only in the bubble.
                 let (desire, anim, phase, pos, food) = {
                     let g = &self.guests[gi];
-                    (g.desire, g.anim, g.phase, g.pos, [g.food_images[0].clone(), g.food_images[3].clone(), g.food_images[6].clone()])
+                    (
+                        g.desire,
+                        g.anim,
+                        g.phase,
+                        g.pos,
+                        [g.food_images[0].clone(), g.food_images[3].clone(), g.food_images[6].clone()],
+                    )
                 };
                 let table_item_visible = match desire {
                     DESIRE_GIFT | DESIRE_MUSIC => phase == PHASE_ACTIVE,
@@ -5636,7 +5738,15 @@ impl Game {
                             DESIRE_MUSIC => 20.0,
                             _ => 32.0,
                         });
-                        draw_image_rect(ctx, app, &img, pos.0 - iw / 2.0 + 2.0, pos.1 - 13.0, iw, app.assets.image(&img).map(|im| im.height() as f64).unwrap_or(28.0));
+                        draw_image_rect(
+                            ctx,
+                            app,
+                            &img,
+                            pos.0 - iw / 2.0 + 2.0,
+                            pos.1 - 13.0,
+                            iw,
+                            app.assets.image(&img).map(|im| im.height() as f64).unwrap_or(28.0),
+                        );
                     }
                 }
             }
@@ -5645,7 +5755,9 @@ impl Game {
         let mut others: Vec<usize> = (0..self.guests.len())
             .filter(|&gi| Some(gi) != dragging && self.guests[gi].visible && self.guests[gi].table.is_none())
             .collect();
-        others.sort_by(|a, b| self.guests[*a].pos.1.partial_cmp(&self.guests[*b].pos.1).unwrap_or(std::cmp::Ordering::Equal));
+        others.sort_by(|a, b| {
+            self.guests[*a].pos.1.partial_cmp(&self.guests[*b].pos.1).unwrap_or(std::cmp::Ordering::Equal)
+        });
         for gi in others {
             self.draw_guest(app, ctx, gi, 0.0);
         }
@@ -5664,11 +5776,7 @@ impl Game {
             // seated pose (anim 6) the guest will have after the drop,
             // instead of towering standing between seated guests
             let snapped = self.dragged == Some(gi) && self.hovered_chair.is_some();
-            let anim = if snapped {
-                self.char_anim_state(app, g, 6, false)
-            } else {
-                self.char_anim(app, g)
-            };
+            let anim = if snapped { self.char_anim_state(app, g, 6, false) } else { self.char_anim(app, g) };
             (true, anim)
         };
         let _ = vis;
@@ -5705,8 +5813,10 @@ impl Game {
         // (+0x108: 0 west, 1 south, 2 north, 3 east, 4 default), dumped
         // from DAT_0057e8c0 (single item) / DAT_0057e8e8 + DAT_0057e910.
         const CARRY_ONE: [(f64, f64); 5] = [(25.0, -74.0), (28.0, -74.0), (-28.0, -72.0), (30.0, -76.0), (25.0, -74.0)];
-        const CARRY_TWO_A: [(f64, f64); 5] = [(25.0, -74.0), (28.0, -74.0), (-28.0, -72.0), (32.0, -80.0), (25.0, -74.0)];
-        const CARRY_TWO_B: [(f64, f64); 5] = [(-26.0, -80.0), (-25.0, -74.0), (34.0, -74.0), (-20.0, -74.0), (-28.0, -74.0)];
+        const CARRY_TWO_A: [(f64, f64); 5] =
+            [(25.0, -74.0), (28.0, -74.0), (-28.0, -72.0), (32.0, -80.0), (25.0, -74.0)];
+        const CARRY_TWO_B: [(f64, f64); 5] =
+            [(-26.0, -80.0), (-25.0, -74.0), (34.0, -74.0), (-20.0, -74.0), (-28.0, -74.0)];
         for (i, srv) in self.servers.iter().enumerate() {
             let anim = self.server_anim(srv);
             let (sx, sy) = srv.pos;
@@ -5724,11 +5834,8 @@ impl Game {
                 if let Some(c) = carry {
                     // FUN_0042d410 only positions items when slot 0 is held;
                     // slot 0 always fills first here, so ci matches.
-                    let (ox, oy) = if both {
-                        if ci == 0 { CARRY_TWO_A[dc] } else { CARRY_TWO_B[dc] }
-                    } else {
-                        CARRY_ONE[dc]
-                    };
+                    let (ox, oy) =
+                        if both { if ci == 0 { CARRY_TWO_A[dc] } else { CARRY_TWO_B[dc] } } else { CARRY_ONE[dc] };
                     // carried item sprite keeps the full planning image
                     // it was created with (FUN_00434700), not a generic icon.
                     // FUN_0042d410 offsets are the item sprite's CENTER
@@ -5818,12 +5925,28 @@ impl Game {
                 if cat == ALERT_DYNAMIC {
                     // centered on the problem itself (chef fire / bees),
                     // not offset to the right of it
-                    draw_image_rect(ctx, app, "images/quinn_alert_balloon.png", x - 45.0 + wx, y - 45.0 + wy, 90.0, 90.0);
+                    draw_image_rect(
+                        ctx,
+                        app,
+                        "images/quinn_alert_balloon.png",
+                        x - 45.0 + wx,
+                        y - 45.0 + wy,
+                        90.0,
+                        90.0,
+                    );
                 } else if kind == AlertKind::Dog {
                     // centered on the dog sprite bounds
                     let (fw, fh, frx, fry) = crate::ui::anim_frame_size(app, "images/Problems/dog/dogbarkloop");
                     let (cx, cy) = (x - frx + fw / 2.0, y - fry + fh / 2.0);
-                    draw_image_rect(ctx, app, "images/quinn_alert_balloon.png", cx - 45.0 + wx, cy - 45.0 + wy, 90.0, 90.0);
+                    draw_image_rect(
+                        ctx,
+                        app,
+                        "images/quinn_alert_balloon.png",
+                        cx - 45.0 + wx,
+                        cy - 45.0 + wy,
+                        90.0,
+                        90.0,
+                    );
                 } else {
                     draw_image_rect(ctx, app, "images/quinn_alert_balloon.png", x + wx, y + wy, 90.0, 90.0);
                 }
@@ -5857,23 +5980,50 @@ impl Game {
         // FUN_00446490's tail when the LAST guest is sent to dance —
         // not at celebrate-state entry (last cake delivery), while the
         // last guest is still eating.
-        let all_dancing = !self.arcade
-            && !self.guests.is_empty()
-            && self.guests.iter().all(|g| g.phase == PHASE_DONE);
+        let all_dancing = !self.arcade && !self.guests.is_empty() && self.guests.iter().all(|g| g.phase == PHASE_DONE);
         if all_dancing || t < self.debug_dance_until {
             draw_anim(ctx, app, "images/character/Brides and Grooms/bg_genericdance", 490.0, 520.0, t, false);
             return;
         }
-        draw_anim(ctx, app, &format!("images/character/Brides and Grooms/bfg{v}_{mood}"), COUPLE_BRIDE_POS.0 + bjx, COUPLE_BRIDE_POS.1 + bjy, t, false);
-        draw_anim(ctx, app, &format!("images/character/Brides and Grooms/gmg{v}_{mood}"), COUPLE_GROOM_POS.0, COUPLE_GROOM_POS.1, t, false);
+        draw_anim(
+            ctx,
+            app,
+            &format!("images/character/Brides and Grooms/bfg{v}_{mood}"),
+            COUPLE_BRIDE_POS.0 + bjx,
+            COUPLE_BRIDE_POS.1 + bjy,
+            t,
+            false,
+        );
+        draw_anim(
+            ctx,
+            app,
+            &format!("images/character/Brides and Grooms/gmg{v}_{mood}"),
+            COUPLE_GROOM_POS.0,
+            COUPLE_GROOM_POS.1,
+            t,
+            false,
+        );
         // couple speech THintBox (+0x118, FUN_00437c20): thoughtballoon
         // 238x82 at scoreboard rel (-70,0) => abs (167,57); Arial12 text
         // child rel (60,-4) size 198x42 align center+middle
         if let Some((text, until)) = self.couple_speech.clone()
-            && t < until {
-                draw_image(ctx, app, "backgrounds/thoughtballoon.png", HEADTABLE_RECT.0 - 70.0, HEADTABLE_RECT.1);
-                rich_text_box(ctx, &text, HEADTABLE_RECT.0 - 70.0 + 60.0, HEADTABLE_RECT.1 - 4.0, 198.0, 42.0, FONT_ARIAL, 12.0, "#1a1a1a", true, true);
-            }
+            && t < until
+        {
+            draw_image(ctx, app, "backgrounds/thoughtballoon.png", HEADTABLE_RECT.0 - 70.0, HEADTABLE_RECT.1);
+            rich_text_box(
+                ctx,
+                &text,
+                HEADTABLE_RECT.0 - 70.0 + 60.0,
+                HEADTABLE_RECT.1 - 4.0,
+                198.0,
+                42.0,
+                FONT_ARIAL,
+                12.0,
+                "#1a1a1a",
+                true,
+                true,
+            );
+        }
     }
 
     fn draw_balloons(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
@@ -5892,19 +6042,42 @@ impl Game {
             let anim_name = self.char_anim(app, g);
             let (_fw, _fh, regx, regy) = crate::ui::anim_frame_size(app, &anim_name);
             let seated_range = g.anim_seated_range();
-            let (mut bx, by) = if seated_range {
-                (gx - regx - 6.0, gy - regy - 37.0)
-            } else {
-                (gx - regx - 2.0, gy - regy - 42.0)
-            };
+            let (mut bx, by) =
+                if seated_range { (gx - regx - 6.0, gy - regy - 37.0) } else { (gx - regx - 2.0, gy - regy - 42.0) };
             let seated = g.table.is_some();
             let stage0 = g.patience_max > 0.0 && g.patience < g.patience_max / 3.0;
             bx += match g.guest_type {
-                2 => if seated { 0.0 } else { 6.0 },
-                5 => if seated { 1.0 } else if stage0 { 13.0 } else { 1.0 },
-                7 => if seated { 0.0 } else { 2.0 },
-                8 => if seated { 18.0 } else { 6.0 },
-                9 if seated => { 1.0 },
+                2 => {
+                    if seated {
+                        0.0
+                    } else {
+                        6.0
+                    }
+                }
+                5 => {
+                    if seated {
+                        1.0
+                    } else if stage0 {
+                        13.0
+                    } else {
+                        1.0
+                    }
+                }
+                7 => {
+                    if seated {
+                        0.0
+                    } else {
+                        2.0
+                    }
+                }
+                8 => {
+                    if seated {
+                        18.0
+                    } else {
+                        6.0
+                    }
+                }
+                9 if seated => 1.0,
                 _ => 0.0,
             };
             let lift = 0.0;
@@ -5942,45 +6115,66 @@ impl Game {
                     _ => None,
                 };
                 if let Some(icon) = icon_opt
-                    && g.phase == PHASE_ACTIVE {
-                        // The bubble is only shown once its icon can
-                        // actually be drawn (never an empty white bubble),
-                        // and the icon is centered inside the balloon
-                        // (scaled to fit: tissue/coffee icons are bigger
-                        // than the 42x42 balloon at natural size).
-                        let icon_anim = app.assets.anim(&icon).is_some();
-                        let icon_img = if icon_anim { None } else { app.assets.image(&icon) };
-                        let icon_ready = if icon_anim {
-                            app.assets.anim(&icon).and_then(|a| a.sheet.as_deref().map(|s| app.assets.image(s).is_some())).unwrap_or(false)
-                        } else {
-                            icon_img.is_some()
-                        };
-                        if !icon_ready {
-                            app.assets.request(&icon);
-                        } else {
-                            let frac = if g.patience_max > 0.0 { (g.patience / g.patience_max).clamp(0.0, 1.0) } else { 1.0 };
-                            let reseat = matches!(g.desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
-                            let balloon = if frac < 1.0 / 3.0 {
-                                if reseat { "images/guestbubble_alert_reseat.png" } else { "images/guestbubble_alert0003.png" }
-                            } else if frac < 2.0 / 3.0 {
-                                if reseat { "images/guestbubble_warning_reseat.png" } else { "images/guestbubble_warning.png" }
-                            } else if reseat {
-                                "images/guestbubble_normal_reseat.png"
+                    && g.phase == PHASE_ACTIVE
+                {
+                    // The bubble is only shown once its icon can
+                    // actually be drawn (never an empty white bubble),
+                    // and the icon is centered inside the balloon
+                    // (scaled to fit: tissue/coffee icons are bigger
+                    // than the 42x42 balloon at natural size).
+                    let icon_anim = app.assets.anim(&icon).is_some();
+                    let icon_img = if icon_anim { None } else { app.assets.image(&icon) };
+                    let icon_ready = if icon_anim {
+                        app.assets
+                            .anim(&icon)
+                            .and_then(|a| a.sheet.as_deref().map(|s| app.assets.image(s).is_some()))
+                            .unwrap_or(false)
+                    } else {
+                        icon_img.is_some()
+                    };
+                    if !icon_ready {
+                        app.assets.request(&icon);
+                    } else {
+                        let frac =
+                            if g.patience_max > 0.0 { (g.patience / g.patience_max).clamp(0.0, 1.0) } else { 1.0 };
+                        let reseat = matches!(g.desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
+                        let balloon = if frac < 1.0 / 3.0 {
+                            if reseat {
+                                "images/guestbubble_alert_reseat.png"
                             } else {
-                                "images/guestbubble_normal.png"
-                            };
-                            let (ball_x, ball_y) = (gx - regx - 10.0, gy - regy - 45.0);
-                            draw_image(ctx, app, balloon, ball_x, ball_y);
-                            let (bcx, bcy) = (ball_x + 21.0, ball_y + 21.0);
-                            if icon_anim {
-                                draw_anim(ctx, app, &icon, bcx, bcy, app.time_ms + g.anim_off, false);
-                            } else if let Some(img) = icon_img {
-                                let (iw, ih) = (img.width() as f64, img.height() as f64);
-                                let scale = (36.0 / iw).min(36.0 / ih).min(1.0);
-                                draw_image_rect(ctx, app, &icon, bcx - iw * scale / 2.0, bcy - ih * scale / 2.0, iw * scale, ih * scale);
+                                "images/guestbubble_alert0003.png"
                             }
+                        } else if frac < 2.0 / 3.0 {
+                            if reseat {
+                                "images/guestbubble_warning_reseat.png"
+                            } else {
+                                "images/guestbubble_warning.png"
+                            }
+                        } else if reseat {
+                            "images/guestbubble_normal_reseat.png"
+                        } else {
+                            "images/guestbubble_normal.png"
+                        };
+                        let (ball_x, ball_y) = (gx - regx - 10.0, gy - regy - 45.0);
+                        draw_image(ctx, app, balloon, ball_x, ball_y);
+                        let (bcx, bcy) = (ball_x + 21.0, ball_y + 21.0);
+                        if icon_anim {
+                            draw_anim(ctx, app, &icon, bcx, bcy, app.time_ms + g.anim_off, false);
+                        } else if let Some(img) = icon_img {
+                            let (iw, ih) = (img.width() as f64, img.height() as f64);
+                            let scale = (36.0 / iw).min(36.0 / ih).min(1.0);
+                            draw_image_rect(
+                                ctx,
+                                app,
+                                &icon,
+                                bcx - iw * scale / 2.0,
+                                bcy - ih * scale / 2.0,
+                                iw * scale,
+                                ih * scale,
+                            );
                         }
                     }
+                }
             } else if g.spawned {
                 // queue balloon (FUN_00429680): stage = patience/(max/3)
                 // 0 alert / 1 warning / 2 normal; reseat variants when the
@@ -6024,13 +6218,15 @@ impl Game {
                 } else if let Some(mt) = Some(g.match_type) {
                     if (0..=9).contains(&mt) {
                         if let Some(icon) = app.data.basic.char_img.get(mt as usize).and_then(|v| v.first())
-                            && let Some(anim) = app.assets.anim(icon) {
-                                let sheet_ready = anim.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false);
-                                if sheet_ready {
-                                    draw_balloon(ctx, app);
-                                    draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
-                                }
+                            && let Some(anim) = app.assets.anim(icon)
+                        {
+                            let sheet_ready =
+                                anim.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false);
+                            if sheet_ready {
+                                draw_balloon(ctx, app);
+                                draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
                             }
+                        }
                     } else if app.assets.image("images/heart.png").is_some() {
                         draw_balloon(ctx, app);
                         draw_image_rect(ctx, app, "images/heart.png", bx + 21.0 - 15.0, by + 21.0 - 15.0, 30.0, 30.0);
@@ -6065,7 +6261,15 @@ impl Game {
             ctx.set_global_alpha(alpha);
             match p.kind {
                 ParticleKind::Heart => {
-                    draw_image_rect(ctx, app, "images/heart.png", p.x - p.size, p.y - p.size, p.size * 2.0, p.size * 2.0);
+                    draw_image_rect(
+                        ctx,
+                        app,
+                        "images/heart.png",
+                        p.x - p.size,
+                        p.y - p.size,
+                        p.size * 2.0,
+                        p.size * 2.0,
+                    );
                 }
                 ParticleKind::Bee => {
                     draw_image_rect(ctx, app, "fx/bee.png", p.x - 8.0, p.y - 8.0, 16.0, 16.0);
@@ -6120,7 +6324,14 @@ impl Game {
             ctx.set_global_alpha((1.0 - age).clamp(0.0, 1.0));
             // score floaters may be two-line ("Entrée\n+20")
             for (li, line) in f.text.split('\n').enumerate() {
-                draw_centered_text(ctx, line, f.x, f.y + li as f64 * 19.0, &format!("700 17px {}", FONT_COMIC), &f.color);
+                draw_centered_text(
+                    ctx,
+                    line,
+                    f.x,
+                    f.y + li as f64 * 19.0,
+                    &format!("700 17px {}", FONT_COMIC),
+                    &f.color,
+                );
             }
             ctx.set_global_alpha(1.0);
         }
@@ -6147,7 +6358,9 @@ impl Game {
             self.quinn_selected as i32
         ));
         for (i, g) in self.guests.iter().enumerate() {
-            if i > 0 { s.push(','); }
+            if i > 0 {
+                s.push(',');
+            }
             let (bx1, by1, bx2, by2) = self.guest_bounds(app, i);
             let (hw, hh, hrx, hry) = Self::frame_dims_at(app, &self.char_anim(app, g), app.time_ms, 0.0);
             let (hx1, hy1, hx2, hy2) = (g.pos.0 - hrx, g.pos.1 - hry, g.pos.0 - hrx + hw, g.pos.1 - hry + hh);
@@ -6167,25 +6380,39 @@ impl Game {
         s.push_str("],\"servers\":[");
         let mut first = true;
         let mut push_srv = |s: &mut String, srv: &Server| {
-            if !first { s.push(','); }
+            if !first {
+                s.push(',');
+            }
             first = false;
             s.push_str(&format!(
                 "{{\"carry\":[{},{}],\"q\":{},\"x\":{},\"y\":{}}}",
-                carry_name(srv.carrying[0]), carry_name(srv.carrying[1]),
-                srv.queue.len(), srv.pos.0 as i64, srv.pos.1 as i64
+                carry_name(srv.carrying[0]),
+                carry_name(srv.carrying[1]),
+                srv.queue.len(),
+                srv.pos.0 as i64,
+                srv.pos.1 as i64
             ));
         };
-        for srv in &self.servers { push_srv(&mut s, srv); }
+        for srv in &self.servers {
+            push_srv(&mut s, srv);
+        }
         push_srv(&mut s, &self.quinn);
         s.push_str("],\"alerts\":[");
         for (i, a) in self.alerts.iter().enumerate() {
-            if i > 0 { s.push(','); }
+            if i > 0 {
+                s.push(',');
+            }
             let (cx, cy) = if a.category == ALERT_DYNAMIC { a.pos } else { (a.pos.0 + 45.0, a.pos.1 + 45.0) };
-            s.push_str(&format!("{{\"cat\":{},\"active\":{},\"click\":[{:.0},{:.0}]}}", a.category, a.active as i32, cx, cy));
+            s.push_str(&format!(
+                "{{\"cat\":{},\"active\":{},\"click\":[{:.0},{:.0}]}}",
+                a.category, a.active as i32, cx, cy
+            ));
         }
         s.push_str("],\"slots\":[");
         for (i, (c, (cx, cy))) in Self::slot_centers(self.chef_table_tier).iter().enumerate() {
-            if i > 0 { s.push(','); }
+            if i > 0 {
+                s.push(',');
+            }
             s.push_str(&format!("{{\"c\":{},\"x\":{:.0},\"y\":{:.0}}}", c, 518.0 + cx, 30.0 + cy - 20.0));
         }
         let tb = self.textbox_click.or(if self.note_bubble_open { Some((325.0, 500.0)) } else { None });
@@ -6198,9 +6425,14 @@ impl Game {
                 let _ = ti;
                 for ci in 0..t.occupied.len() {
                     let (ax, ay) = t.guest_anchor(ci);
-                    if !first_ch { s.push(','); }
+                    if !first_ch {
+                        s.push(',');
+                    }
                     first_ch = false;
-                    s.push_str(&format!("{{\"ti\":{},\"ci\":{},\"ax\":{:.0},\"ay\":{:.0},\"tid\":{}}}", ti, ci, ax, ay, t.def.table_id));
+                    s.push_str(&format!(
+                        "{{\"ti\":{},\"ci\":{},\"ax\":{:.0},\"ay\":{:.0},\"tid\":{}}}",
+                        ti, ci, ax, ay, t.def.table_id
+                    ));
                 }
             }
         }
@@ -6314,39 +6546,56 @@ impl Game {
             draw_anim_ex(ctx, app, "images/boostmeter", 162.0, 515.0, stage as f64 * delay, false, 0.0);
         }
         if self.chain_count >= 2
-            && let Some(kind) = self.chain_kind {
-                let key = match kind {
-                    ITEM_APPETIZER => Some("appetizerCombo"),
-                    ITEM_DINNER => Some("dinnerCombo"),
-                    ITEM_CAKE => Some("cakeCombo"),
-                    ITEM_GIFT => Some("giftCombo"),
-                    ITEM_DRINK => None,
-                    _ => None,
-                };
-                if let Some(key) = key {
-                    let txt = app.t_args(key, &[&self.chain_count.to_string()]);
-                    draw_text_left(ctx, FONT_COMIC, 15.0, "#a0206a", 10.0, 130.0, &txt);
-                }
+            && let Some(kind) = self.chain_kind
+        {
+            let key = match kind {
+                ITEM_APPETIZER => Some("appetizerCombo"),
+                ITEM_DINNER => Some("dinnerCombo"),
+                ITEM_CAKE => Some("cakeCombo"),
+                ITEM_GIFT => Some("giftCombo"),
+                ITEM_DRINK => None,
+                _ => None,
+            };
+            if let Some(key) = key {
+                let txt = app.t_args(key, &[&self.chain_count.to_string()]);
+                draw_text_left(ctx, FONT_COMIC, 15.0, "#a0206a", 10.0, 130.0, &txt);
             }
+        }
         if script_button(ctx, app, (20.0, 550.0, 86.0, 36.0), &app.t("ui.dialog.pause.title"), BtnKind::GoldLong) {
             self.toggle_pause(app);
         }
         // arcade "upgrade" button: hidden until the first goal
         // (FUN_00440310 shows it at (140,550) while goals+upgrades < 8)
-        if self.arcade && self.arcade_level_counter > 0 && self.arcade_level_counter + self.arcade_upgrades_taken < 8
-            && script_button(ctx, app, (140.0, 550.0, 130.0, 44.0), &app.t("upgrade_available"), BtnKind::GoldLong) {
-                self.overlay = Some(Overlay::Shop { from_pause: false });
-            }
+        if self.arcade
+            && self.arcade_level_counter > 0
+            && self.arcade_level_counter + self.arcade_upgrades_taken < 8
+            && script_button(ctx, app, (140.0, 550.0, 130.0, 44.0), &app.t("upgrade_available"), BtnKind::GoldLong)
+        {
+            self.overlay = Some(Overlay::Shop { from_pause: false });
+        }
     }
 
     fn draw_pause(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
         draw_dialog_frame(ctx, app, "dialog");
         // pausemenu recording: Monotype48 black at y150 (baseline ~180)
-        draw_centered_text(ctx, &app.t("ui.dialog.pause.title"), 400.0, 180.0, &format!("48px {}", FONT_SCRIPT), "#000000");
+        draw_centered_text(
+            ctx,
+            &app.t("ui.dialog.pause.title"),
+            400.0,
+            180.0,
+            &format!("48px {}", FONT_SCRIPT),
+            "#000000",
+        );
         // pausemenu recording: buttons at (280,210)/(410,210)/(280,288)/
         // (410,288)/(280,365)/(410,365) with StandardButtonGraphics
         // natural size 100x44 (150-wide rects overlapped by 20px)
-        if script_button(ctx, app, (280.0, 210.0, 100.0, 44.0), &app.t("ui.dialog.pause.resume.label"), BtnKind::GoldLong) {
+        if script_button(
+            ctx,
+            app,
+            (280.0, 210.0, 100.0, 44.0),
+            &app.t("ui.dialog.pause.resume.label"),
+            BtnKind::GoldLong,
+        ) {
             self.toggle_pause(app);
         }
         if script_button(ctx, app, (410.0, 210.0, 100.0, 44.0), &app.t("ui.dialog.options.label"), BtnKind::GoldLong) {
@@ -6355,14 +6604,27 @@ impl Game {
         if script_button(ctx, app, (280.0, 288.0, 100.0, 44.0), &app.t("ui.dialog.help.title"), BtnKind::GoldLong) {
             self.overlay = Some(Overlay::Help { page: 0 });
         }
-        if script_button(ctx, app, (410.0, 288.0, 100.0, 44.0), &app.t("ui.dialog.restartlevel.title"), BtnKind::GoldLong) {
+        if script_button(
+            ctx,
+            app,
+            (410.0, 288.0, 100.0, 44.0),
+            &app.t("ui.dialog.restartlevel.title"),
+            BtnKind::GoldLong,
+        ) {
             // slot9 restartlevel: pop and reload game script -> LevelIntro
             // (career) / reload arcade level (arcade)
             let (v, l) = (self.venue, self.level.unwrap_or(1));
             if self.arcade {
                 self.restart_arcade(app);
             } else {
-                app.screen = Screen::LevelIntro { venue: v, level: l, planning: false, choices: [None; 3], revealed: false, tip: v == 1 && l == 1 };
+                app.screen = Screen::LevelIntro {
+                    venue: v,
+                    level: l,
+                    planning: false,
+                    choices: [None; 3],
+                    revealed: false,
+                    tip: v == 1 && l == 1,
+                };
             }
             return;
         }
@@ -6492,15 +6754,34 @@ impl Game {
             // mode 2: yourscore (160,290) + passscore (160,310) + Restart (350,351) + LevelMap (350,400)
             score_line(ctx, app, "yourscore", self.score, 160.0, 290.0);
             score_line(ctx, app, "passscore", self.pass_score(), 160.0, 310.0);
-            if script_button(ctx, app, (350.0, 351.0, 100.0, 44.0), &app.t("ui.dialog.restartlevel.title"), BtnKind::GoldLong) {
+            if script_button(
+                ctx,
+                app,
+                (350.0, 351.0, 100.0, 44.0),
+                &app.t("ui.dialog.restartlevel.title"),
+                BtnKind::GoldLong,
+            ) {
                 if self.arcade {
                     self.restart_arcade(app);
                 } else {
-                    app.screen = Screen::LevelIntro { venue, level, planning: false, choices: [None; 3], revealed: false, tip: venue == 1 && level == 1 };
+                    app.screen = Screen::LevelIntro {
+                        venue,
+                        level,
+                        planning: false,
+                        choices: [None; 3],
+                        revealed: false,
+                        tip: venue == 1 && level == 1,
+                    };
                 }
                 return;
             }
-            if script_button(ctx, app, (350.0, 400.0, 100.0, 44.0), &app.t("ui.dialog.metamap.title"), BtnKind::GoldLong) {
+            if script_button(
+                ctx,
+                app,
+                (350.0, 400.0, 100.0, 44.0),
+                &app.t("ui.dialog.metamap.title"),
+                BtnKind::GoldLong,
+            ) {
                 if self.arcade {
                     self.arcade_record(app);
                     app.screen = Screen::ArcadeSelect { selected: venue };
@@ -6521,11 +6802,19 @@ impl Game {
             if odd_beyond_first {
                 app.screen = Screen::Shop { venue, after: crate::state::ShopAfter::ToLevel(venue, level) };
             } else {
-                app.screen = Screen::LevelIntro { venue, level: level + 1, planning: false, choices: [None; 3], revealed: false, tip: venue == 1 && level + 1 == 1 };
+                app.screen = Screen::LevelIntro {
+                    venue,
+                    level: level + 1,
+                    planning: false,
+                    choices: [None; 3],
+                    revealed: false,
+                    tip: venue == 1 && level + 1 == 1,
+                };
             }
         } else if venue == 1 {
             // slot9: old venue1/level10 -> comic2.lua (Done pops to album)
-            app.screen = Screen::Comic { page: 2, caption: 0, caption_t: 0.0, after: crate::state::ComicAfter::ToVenue(2) };
+            app.screen =
+                Screen::Comic { page: 2, caption: 0, caption_t: 0.0, after: crate::state::ComicAfter::ToVenue(2) };
         } else if venue >= 5 {
             // old venue5/level10 -> comic3.lua -> game_over.lua -> album
             app.screen = Screen::Comic { page: 3, caption: 0, caption_t: 0.0, after: crate::state::ComicAfter::Ending };
@@ -6539,13 +6828,7 @@ impl Game {
         // Restart from the pristine level data: self.def has been mutated
         // during play (arcade_goal_check doubles passScore at each goal).
         let venue = self.venue;
-        let def = app
-            .data
-            .arcade
-            .iter()
-            .find(|l| l.venue == venue)
-            .cloned()
-            .unwrap_or_else(|| self.def.clone());
+        let def = app.data.arcade.iter().find(|l| l.venue == venue).cloned().unwrap_or_else(|| self.def.clone());
         *self = Game::new(app, def, true, 0, [None; 3]);
     }
 }
@@ -6558,13 +6841,4 @@ impl Game {
     pub fn on_release(&mut self, app: &mut App, pos: (f64, f64)) {
         self.on_mouse_up(app, pos);
     }
-
-
-
 }
-
-
-
-
-
-

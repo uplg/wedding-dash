@@ -31,15 +31,9 @@ pub struct I18n {
 }
 impl I18n {
     pub fn new(fr_preferred: bool) -> Self {
-        let en: HashMap<String, String> =
-            serde_json::from_str(crate::data::STRINGS_EN_JSON).unwrap_or_default();
-        let fr: HashMap<String, String> =
-            serde_json::from_str(crate::data::STRINGS_FR_JSON).unwrap_or_default();
-        I18n {
-            en,
-            fr,
-            lang: if fr_preferred { Lang::Fr } else { Lang::En },
-        }
+        let en: HashMap<String, String> = serde_json::from_str(crate::data::STRINGS_EN_JSON).unwrap_or_default();
+        let fr: HashMap<String, String> = serde_json::from_str(crate::data::STRINGS_FR_JSON).unwrap_or_default();
+        I18n { en, fr, lang: if fr_preferred { Lang::Fr } else { Lang::En } }
     }
     pub fn t(&self, key: &str) -> String {
         let primary = match self.lang {
@@ -53,9 +47,7 @@ impl I18n {
     }
     ///%d / %%d placeholders (original strings use printf style)
     pub fn t_fmt(&self, key: &str, value: i64) -> String {
-        self.t(key)
-            .replace("%%d", &value.to_string())
-            .replace("%d", &value.to_string())
+        self.t(key).replace("%%d", &value.to_string()).replace("%d", &value.to_string())
     }
     /// %1% %2% placeholders
     pub fn t_args(&self, key: &str, args: &[&str]) -> String {
@@ -83,19 +75,13 @@ pub struct Player {
 }
 impl Player {
     pub fn new(name: String) -> Self {
-        Player {
-            name,
-            ..Default::default()
-        }
+        Player { name, ..Default::default() }
     }
     pub fn balance(&self) -> i64 {
         self.lifetime_earned - self.spent
     }
     pub fn best(&self, venue: u32, level: u32) -> Option<i64> {
-        self.completed
-            .get(&venue.to_string())
-            .and_then(|m| m.get(&level.to_string()))
-            .copied()
+        self.completed.get(&venue.to_string()).and_then(|m| m.get(&level.to_string())).copied()
     }
     pub fn level_done(&self, venue: u32, level: u32) -> bool {
         self.best(venue, level).is_some()
@@ -104,11 +90,7 @@ impl Player {
         venue <= 1 || self.level_done(venue - 1, 10)
     }
     pub fn level_unlocked(&self, venue: u32, level: u32) -> bool {
-        if level <= 1 {
-            self.venue_unlocked(venue)
-        } else {
-            self.level_done(venue, level - 1)
-        }
+        if level <= 1 { self.venue_unlocked(venue) } else { self.level_done(venue, level - 1) }
     }
 
     pub fn upgrade_tier(&self, ids: &[i64]) -> i64 {
@@ -146,21 +128,63 @@ impl Default for SaveData {
 
 pub enum Screen {
     Taken,
-    Splash { t: f64 },
+    Splash {
+        t: f64,
+    },
     MainMenu,
-    ChoosePlayer { selected: Option<String>, confirm_delete: bool },
-    EnterName { after: EnterAfter, error: Option<String> },
-    Comic { page: usize, caption: usize, caption_t: f64, after: ComicAfter },
-    Metamap { venue: u32, selected: u32 },
-    ArcadeSelect { selected: u32 },
-    LevelIntro { venue: u32, level: u32, planning: bool, choices: [Option<usize>; 3], revealed: bool, tip: bool },
-    Shop { venue: u32, after: ShopAfter },
+    ChoosePlayer {
+        selected: Option<String>,
+        confirm_delete: bool,
+    },
+    EnterName {
+        after: EnterAfter,
+        error: Option<String>,
+    },
+    Comic {
+        page: usize,
+        caption: usize,
+        caption_t: f64,
+        after: ComicAfter,
+    },
+    Metamap {
+        venue: u32,
+        selected: u32,
+    },
+    ArcadeSelect {
+        selected: u32,
+    },
+    LevelIntro {
+        venue: u32,
+        level: u32,
+        planning: bool,
+        choices: [Option<usize>; 3],
+        revealed: bool,
+        tip: bool,
+    },
+    Shop {
+        venue: u32,
+        after: ShopAfter,
+    },
     Game(Box<crate::game::Game>),
-    Help { page: usize, back: HelpBack },
-    Credits { scroll: f64 },
-    HighScores { tab_global: bool },
+    Help {
+        page: usize,
+        back: HelpBack,
+    },
+    Credits {
+        scroll: f64,
+    },
+    HighScores {
+        tab_global: bool,
+    },
     GameOver,
-    Loading { until: f64, venue: u32, level: Option<u32>, arcade: bool, planning_correct: usize, choices: [Option<usize>; 3] },
+    Loading {
+        until: f64,
+        venue: u32,
+        level: Option<u32>,
+        arcade: bool,
+        planning_correct: usize,
+        choices: [Option<usize>; 3],
+    },
     Goodbye,
 }
 
@@ -271,18 +295,10 @@ impl App {
     /// real progression. Seeded once (all levels done at expert score,
     /// all upgrades, cheat keys on), then persisted separately.
     pub fn test_mode(&self) -> bool {
-        self.window
-            .location()
-            .search()
-            .map(|s| s.contains("test=1"))
-            .unwrap_or(false)
+        self.window.location().search().map(|s| s.contains("test=1")).unwrap_or(false)
     }
     fn save_key(&self) -> &'static str {
-        if self.test_mode() {
-            "wedding-dash-test-v1"
-        } else {
-            "wedding-dash-wasm-v1"
-        }
+        if self.test_mode() { "wedding-dash-test-v1" } else { "wedding-dash-wasm-v1" }
     }
     fn test_seed(&self) -> SaveData {
         let mut completed: std::collections::BTreeMap<String, std::collections::BTreeMap<String, i64>> =
@@ -292,10 +308,7 @@ impl App {
             if let Some(level) = l.level {
                 let high = l.settings.f("highScore", 0.0) as i64;
                 lifetime += high;
-                completed
-                    .entry(l.venue.to_string())
-                    .or_default()
-                    .insert(level.to_string(), high);
+                completed.entry(l.venue.to_string()).or_default().insert(level.to_string(), high);
             }
         }
         let player = Player {
@@ -330,10 +343,11 @@ impl App {
             return false;
         }
         if let Some(storage) = self.window.local_storage().ok().flatten()
-            && let Ok(s) = serde_json::to_string(&data) {
-                let _ = storage.set_item("wedding-dash-wasm-v1", &s);
-                return true;
-            }
+            && let Ok(s) = serde_json::to_string(&data)
+        {
+            let _ = storage.set_item("wedding-dash-wasm-v1", &s);
+            return true;
+        }
         false
     }
     pub fn load_save(&self) -> SaveData {
@@ -342,16 +356,18 @@ impl App {
         if let Ok(search) = self.window.location().search() {
             for part in search.trim_start_matches('?').split('&') {
                 if let Some(code) = part.strip_prefix("save=")
-                    && self.import_save_code(code) {
-                        let clean = if self.test_mode() { "?test=1" } else { "" };
-                        let loc = self.window.location();
-                        let _ = loc.set_search(clean);
-                        if let Some(storage) = self.window.local_storage().ok().flatten()
-                            && let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1")
-                                && let Ok(d) = serde_json::from_str::<SaveData>(&s) {
-                                    return d;
-                                }
+                    && self.import_save_code(code)
+                {
+                    let clean = if self.test_mode() { "?test=1" } else { "" };
+                    let loc = self.window.location();
+                    let _ = loc.set_search(clean);
+                    if let Some(storage) = self.window.local_storage().ok().flatten()
+                        && let Ok(Some(s)) = storage.get_item("wedding-dash-wasm-v1")
+                        && let Ok(d) = serde_json::from_str::<SaveData>(&s)
+                    {
+                        return d;
                     }
+                }
             }
         }
         let key = self.save_key();
@@ -376,9 +392,10 @@ impl App {
     }
     pub fn store_save(&self) {
         if let Some(storage) = self.window.local_storage().ok().flatten()
-            && let Ok(s) = serde_json::to_string(&self.save) {
-                let _ = storage.set_item(self.save_key(), &s);
-            }
+            && let Ok(s) = serde_json::to_string(&self.save)
+        {
+            let _ = storage.set_item(self.save_key(), &s);
+        }
     }
     pub fn apply_lang(&mut self, lang: Lang) {
         self.i18n.lang = lang;

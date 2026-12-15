@@ -1,6 +1,6 @@
 //! Canvas drawing helpers + shared screens (options, shop, help, scores).
 
-use crate::state::{App, Screen, W, H};
+use crate::state::{App, H, Screen, W};
 use web_sys::CanvasRenderingContext2d;
 
 pub const FONT_SCRIPT: &str = "'Allura','Monotype Corsiva',cursive";
@@ -42,10 +42,12 @@ fn mvec_width(family: &str, size: f64, s: &str) -> Option<f64> {
             // advance is the base letter's
             if let Some((base, _, _, _)) = decompose_accent(cp)
                 && (!fm.placeholder.contains(&cp) || !fm.adv.contains_key(&cp))
-                    && fm.adv.contains_key(&base) && !fm.placeholder.contains(&base) {
-                        total += fm.adv[&base] as f64 * fm.glyph_scale(size);
-                        continue;
-                    }
+                && fm.adv.contains_key(&base)
+                && !fm.placeholder.contains(&base)
+            {
+                total += fm.adv[&base] as f64 * fm.glyph_scale(size);
+                continue;
+            }
             // per-face run scale (FUN_0047d690): fallback glyphs use the
             // default face's own (ascent+descent) normalization
             let (adv, scale) = if fm.adv.contains_key(&cp) && !fm.placeholder.contains(&cp) {
@@ -71,12 +73,30 @@ pub enum BtnKind {
 impl BtnKind {
     fn images(&self, state: BtnState) -> [&'static str; 3] {
         match (self, state) {
-            (BtnKind::GoldLong, BtnState::Normal) => ["buttons/buttonup.png", "buttons/buttondown.png", "buttons/buttonrollover.png"],
-            (BtnKind::GoldLong, BtnState::Pressed) => ["buttons/buttondown.png", "buttons/buttondown.png", "buttons/buttonrollover.png"],
-            (BtnKind::GoldLong, BtnState::Hover) => ["buttons/buttonrollover.png", "buttons/buttondown.png", "buttons/buttonrollover.png"],
-            (BtnKind::PurpleLong, BtnState::Normal) => ["buttons/highscores_btn_purp_idle.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
-            (BtnKind::PurpleLong, BtnState::Pressed) => ["buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
-            (BtnKind::PurpleLong, BtnState::Hover) => ["buttons/highscores_btn_purp_hl.png", "buttons/highscores_btn_purp_down.png", "buttons/highscores_btn_purp_hl.png"],
+            (BtnKind::GoldLong, BtnState::Normal) => {
+                ["buttons/buttonup.png", "buttons/buttondown.png", "buttons/buttonrollover.png"]
+            }
+            (BtnKind::GoldLong, BtnState::Pressed) => {
+                ["buttons/buttondown.png", "buttons/buttondown.png", "buttons/buttonrollover.png"]
+            }
+            (BtnKind::GoldLong, BtnState::Hover) => {
+                ["buttons/buttonrollover.png", "buttons/buttondown.png", "buttons/buttonrollover.png"]
+            }
+            (BtnKind::PurpleLong, BtnState::Normal) => [
+                "buttons/highscores_btn_purp_idle.png",
+                "buttons/highscores_btn_purp_down.png",
+                "buttons/highscores_btn_purp_hl.png",
+            ],
+            (BtnKind::PurpleLong, BtnState::Pressed) => [
+                "buttons/highscores_btn_purp_down.png",
+                "buttons/highscores_btn_purp_down.png",
+                "buttons/highscores_btn_purp_hl.png",
+            ],
+            (BtnKind::PurpleLong, BtnState::Hover) => [
+                "buttons/highscores_btn_purp_hl.png",
+                "buttons/highscores_btn_purp_down.png",
+                "buttons/highscores_btn_purp_hl.png",
+            ],
         }
     }
 }
@@ -102,15 +122,7 @@ pub fn draw_image(ctx: &CanvasRenderingContext2d, app: &App, path: &str, x: f64,
     }
 }
 
-pub fn draw_image_rect(
-    ctx: &CanvasRenderingContext2d,
-    app: &App,
-    path: &str,
-    x: f64,
-    y: f64,
-    w: f64,
-    h: f64,
-) {
+pub fn draw_image_rect(ctx: &CanvasRenderingContext2d, app: &App, path: &str, x: f64, y: f64, w: f64, h: f64) {
     if let Some(img) = app.assets.image(path) {
         let _ = ctx.draw_image_with_image_bitmap_and_dw_and_dh(&img, x, y, w, h);
     } else {
@@ -201,17 +213,33 @@ pub fn draw_anim_ex(
         ctx.translate(x, y).ok()?;
         ctx.scale(-1.0, 1.0).ok()?;
         draw_image_src(
-            ctx, app, &sheet,
-            fr.x as f64, fr.y as f64, sw, sh,
-            -(fr.w - fr.regx) as f64 * clamp_s, -(fr.regy) as f64 * clamp_s, sw, sh,
+            ctx,
+            app,
+            &sheet,
+            fr.x as f64,
+            fr.y as f64,
+            sw,
+            sh,
+            -(fr.w - fr.regx) as f64 * clamp_s,
+            -(fr.regy) as f64 * clamp_s,
+            sw,
+            sh,
         );
         ctx.restore();
         Some((fr.w as f64, fr.h as f64))
     } else {
         draw_image_src(
-            ctx, app, &sheet,
-            fr.x as f64, fr.y as f64, sw, sh,
-            x - fr.regx as f64 * clamp_s, y - fr.regy as f64 * clamp_s, sw, sh,
+            ctx,
+            app,
+            &sheet,
+            fr.x as f64,
+            fr.y as f64,
+            sw,
+            sh,
+            x - fr.regx as f64 * clamp_s,
+            y - fr.regy as f64 * clamp_s,
+            sw,
+            sh,
         );
         Some((fr.w as f64, fr.h as f64))
     }
@@ -220,9 +248,10 @@ pub fn draw_anim_ex(
 pub fn anim_frame_size(app: &App, anim_path: &str) -> (f64, f64, f64, f64) {
     // (w, h, regx, regy) of first frame
     if let Some(a) = app.assets.anim(anim_path)
-        && let Some(f) = a.frames.first() {
-            return (f.w as f64, f.h as f64, f.regx as f64, f.regy as f64);
-        }
+        && let Some(f) = a.frames.first()
+    {
+        return (f.w as f64, f.h as f64, f.regx as f64, f.regy as f64);
+    }
     (0.0, 0.0, 0.0, 0.0)
 }
 
@@ -251,10 +280,26 @@ fn draw_button_image(
             &img, 0.0, 0.0, src_cap, ih, x, y, cap, h,
         );
         let _ = ctx.draw_image_with_image_bitmap_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
-            &img, src_cap, 0.0, iw - 2.0 * src_cap, ih, x + cap, y, (w - 2.0 * cap).max(1.0), h,
+            &img,
+            src_cap,
+            0.0,
+            iw - 2.0 * src_cap,
+            ih,
+            x + cap,
+            y,
+            (w - 2.0 * cap).max(1.0),
+            h,
         );
         let _ = ctx.draw_image_with_image_bitmap_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
-            &img, iw - src_cap, 0.0, src_cap, ih, x + w - cap, y, cap, h,
+            &img,
+            iw - src_cap,
+            0.0,
+            src_cap,
+            ih,
+            x + w - cap,
+            y,
+            cap,
+            h,
         );
     } else {
         app.assets.request(path);
@@ -283,7 +328,16 @@ pub fn draw_button_disabled(
     };
     let tw = mvec_width(FONT_SCRIPT, 24.0, label).unwrap_or(0.0);
     if tw > 0.0 {
-        draw_mvec_word(ctx, FONT_SCRIPT, 24.0, &format!("24px {}", FONT_SCRIPT), label, x + (w - tw) / 2.0, y + h / 2.0 + 24.0 * 0.35 + vbonus, "#6a5a52");
+        draw_mvec_word(
+            ctx,
+            FONT_SCRIPT,
+            24.0,
+            &format!("24px {}", FONT_SCRIPT),
+            label,
+            x + (w - tw) / 2.0,
+            y + h / 2.0 + 24.0 * 0.35 + vbonus,
+            "#6a5a52",
+        );
     } else {
         ctx.set_font(&format!("24px {}", FONT_SCRIPT));
         ctx.set_text_align("center");
@@ -336,7 +390,16 @@ pub fn button(
     };
     let tw2 = mvec_width(font_family, fs, label).unwrap_or(tw * fs / font_size);
     let font_css = format!("{}px {}", fs, font_family);
-    if !draw_mvec_word(ctx, font_family, fs, &font_css, label, x + (w - tw2) / 2.0, y + h / 2.0 + dy + fs * 0.35 + vbonus, text_color) {
+    if !draw_mvec_word(
+        ctx,
+        font_family,
+        fs,
+        &font_css,
+        label,
+        x + (w - tw2) / 2.0,
+        y + h / 2.0 + dy + fs * 0.35 + vbonus,
+        text_color,
+    ) {
         ctx.set_font(&font_css);
         ctx.set_text_align("center");
         ctx.set_text_baseline("middle");
@@ -389,14 +452,7 @@ fn parse_rich(text: &str) -> Vec<Seg> {
     let mut chars = text.chars().peekable();
     let push = |segs: &mut Vec<Seg>, cur: &mut String, bold: bool, italic: bool, size: Option<f64>, center: bool| {
         if !cur.is_empty() {
-            segs.push(Seg {
-                text: std::mem::take(cur),
-                bold,
-                italic,
-                size,
-                br: false,
-                center,
-            });
+            segs.push(Seg { text: std::mem::take(cur), bold, italic, size, br: false, center });
         }
     };
     while let Some(c) = chars.next() {
@@ -497,11 +553,25 @@ fn wrap_rich_text(
 ) -> (Vec<Vec<RichWord>>, f64) {
     let segs = parse_rich(text);
     let mut words: Vec<RichWord> = Vec::new();
-    words.push(RichWord { text: String::new(), font: String::new(), fam: String::new(), size: font_size, space_before: false, center: false });
+    words.push(RichWord {
+        text: String::new(),
+        font: String::new(),
+        fam: String::new(),
+        size: font_size,
+        space_before: false,
+        center: false,
+    });
     let mut pending_space = false;
     for seg in &segs {
         if seg.br {
-            words.push(RichWord { text: "\n".into(), font: String::new(), fam: String::new(), size: font_size, space_before: false, center: seg.center });
+            words.push(RichWord {
+                text: "\n".into(),
+                font: String::new(),
+                fam: String::new(),
+                size: font_size,
+                space_before: false,
+                center: seg.center,
+            });
             pending_space = false;
             continue;
         }
@@ -511,11 +581,32 @@ fn wrap_rich_text(
         let font = format!("{}{}{}px {}", style, weight, sz, font_family);
         for (i, part) in seg.text.split_whitespace().enumerate() {
             if i > 0 || pending_space {
-                words.push(RichWord { text: part.to_string(), font: font.clone(), fam: font_family.to_string(), size: sz, space_before: true, center: seg.center });
+                words.push(RichWord {
+                    text: part.to_string(),
+                    font: font.clone(),
+                    fam: font_family.to_string(),
+                    size: sz,
+                    space_before: true,
+                    center: seg.center,
+                });
             } else if words.last().map(|w| w.text.is_empty()).unwrap_or(false) && words.len() == 1 {
-                words.push(RichWord { text: part.to_string(), font: font.clone(), fam: font_family.to_string(), size: sz, space_before: false, center: seg.center });
+                words.push(RichWord {
+                    text: part.to_string(),
+                    font: font.clone(),
+                    fam: font_family.to_string(),
+                    size: sz,
+                    space_before: false,
+                    center: seg.center,
+                });
             } else {
-                words.push(RichWord { text: part.to_string(), font: font.clone(), fam: font_family.to_string(), size: sz, space_before: true, center: seg.center });
+                words.push(RichWord {
+                    text: part.to_string(),
+                    font: font.clone(),
+                    fam: font_family.to_string(),
+                    size: sz,
+                    space_before: true,
+                    center: seg.center,
+                });
             }
             pending_space = false;
         }
@@ -535,11 +626,8 @@ fn wrap_rich_text(
         } else {
             ""
         };
-        let em = if key.is_empty() {
-            None
-        } else {
-            FONT_METRICS.with(|cell| cell.borrow().get(key).map(|fm| fm.line_em))
-        };
+        let em =
+            if key.is_empty() { None } else { FONT_METRICS.with(|cell| cell.borrow().get(key).map(|fm| fm.line_em)) };
         match em {
             // run scale normalizes (ascent+descent) to 0.8·size px, so
             // the line height is 0.8·size for every .mvec face
@@ -559,20 +647,12 @@ fn wrap_rich_text(
             continue;
         }
         let tw = rich_word_measure(ctx, w);
-        let sp = if w.space_before && !lines.last().unwrap().is_empty() {
-            rich_space_measure(ctx, w)
-        } else {
-            0.0
-        };
+        let sp = if w.space_before && !lines.last().unwrap().is_empty() { rich_space_measure(ctx, w) } else { 0.0 };
         if line_w + sp + tw > max_w && !lines.last().unwrap().is_empty() {
             lines.push(Vec::new());
             line_w = 0.0;
         }
-        let sp2 = if w.space_before && !lines.last().unwrap().is_empty() {
-            rich_space_measure(ctx, w)
-        } else {
-            0.0
-        };
+        let sp2 = if w.space_before && !lines.last().unwrap().is_empty() { rich_space_measure(ctx, w) } else { 0.0 };
         line_w += sp2 + tw;
         lines.last_mut().unwrap().push(w.clone());
     }
@@ -600,11 +680,7 @@ pub fn rich_text_box(
     ctx.set_fill_style_str(color);
     let (lines, line_h) = wrap_rich_text(ctx, text, max_w, font_family, font_size);
     let total_h = lines.len() as f64 * line_h;
-    let mut yy = if valign_center && box_h > 0.0 {
-        y + (box_h - total_h) / 2.0
-    } else {
-        y
-    };
+    let mut yy = if valign_center && box_h > 0.0 { y + (box_h - total_h) / 2.0 } else { y };
     let y0 = yy;
     for line in &lines {
         // FUN_0047b1b0: stop drawing lines past the sprite bounds height
@@ -658,34 +734,55 @@ fn decompose_accent(cp: u32) -> Option<(u32, u32, bool, f64)> {
     const T: u32 = 0x7e;
     const D: u32 = 0x22;
     let (base, acc, below, xs) = match cp {
-        0xC0 => (0x41, G, false, 1.0), 0xC1 => (0x41, A, false, 1.0),
-        0xC2 => (0x41, C, false, 0.55), 0xC3 => (0x41, T, false, 1.0),
+        0xC0 => (0x41, G, false, 1.0),
+        0xC1 => (0x41, A, false, 1.0),
+        0xC2 => (0x41, C, false, 0.55),
+        0xC3 => (0x41, T, false, 1.0),
         0xC4 => (0x41, D, false, 1.0),
-        0xC8 => (0x45, G, false, 1.0), 0xC9 => (0x45, A, false, 1.0),
-        0xCA => (0x45, C, false, 0.55), 0xCB => (0x45, D, false, 1.0),
-        0xCC => (0x49, G, false, 1.0), 0xCD => (0x49, A, false, 1.0),
-        0xCE => (0x49, C, false, 0.55), 0xCF => (0x49, D, false, 1.0),
-        0xD2 => (0x4f, G, false, 1.0), 0xD3 => (0x4f, A, false, 1.0),
-        0xD4 => (0x4f, C, false, 0.55), 0xD5 => (0x4f, T, false, 1.0),
+        0xC8 => (0x45, G, false, 1.0),
+        0xC9 => (0x45, A, false, 1.0),
+        0xCA => (0x45, C, false, 0.55),
+        0xCB => (0x45, D, false, 1.0),
+        0xCC => (0x49, G, false, 1.0),
+        0xCD => (0x49, A, false, 1.0),
+        0xCE => (0x49, C, false, 0.55),
+        0xCF => (0x49, D, false, 1.0),
+        0xD2 => (0x4f, G, false, 1.0),
+        0xD3 => (0x4f, A, false, 1.0),
+        0xD4 => (0x4f, C, false, 0.55),
+        0xD5 => (0x4f, T, false, 1.0),
         0xD6 => (0x4f, D, false, 1.0),
-        0xD9 => (0x55, G, false, 1.0), 0xDA => (0x55, A, false, 1.0),
-        0xDB => (0x55, C, false, 0.55), 0xDC => (0x55, D, false, 1.0),
+        0xD9 => (0x55, G, false, 1.0),
+        0xDA => (0x55, A, false, 1.0),
+        0xDB => (0x55, C, false, 0.55),
+        0xDC => (0x55, D, false, 1.0),
         0xDD => (0x59, A, false, 1.0),
         0xD1 => (0x4e, T, false, 1.0),
         0xC7 => (0x43, 0x2c, true, 1.0),
-        0xE0 => (0x61, G, false, 1.0), 0xE1 => (0x61, A, false, 1.0),
-        0xE2 => (0x61, C, false, 0.55), 0xE3 => (0x61, T, false, 1.0),
+        0xE0 => (0x61, G, false, 1.0),
+        0xE1 => (0x61, A, false, 1.0),
+        0xE2 => (0x61, C, false, 0.55),
+        0xE3 => (0x61, T, false, 1.0),
         0xE4 => (0x61, D, false, 1.0),
-        0xE8 => (0x65, G, false, 1.0), 0xE9 => (0x65, A, false, 1.0),
-        0xEA => (0x65, C, false, 0.55), 0xEB => (0x65, D, false, 1.0),
-        0xEC => (0x69, G, false, 1.0), 0xED => (0x69, A, false, 1.0),
-        0xEE => (0x69, C, false, 0.55), 0xEF => (0x69, D, false, 1.0),
-        0xF2 => (0x6f, G, false, 1.0), 0xF3 => (0x6f, A, false, 1.0),
-        0xF4 => (0x6f, C, false, 0.55), 0xF5 => (0x6f, T, false, 1.0),
+        0xE8 => (0x65, G, false, 1.0),
+        0xE9 => (0x65, A, false, 1.0),
+        0xEA => (0x65, C, false, 0.55),
+        0xEB => (0x65, D, false, 1.0),
+        0xEC => (0x69, G, false, 1.0),
+        0xED => (0x69, A, false, 1.0),
+        0xEE => (0x69, C, false, 0.55),
+        0xEF => (0x69, D, false, 1.0),
+        0xF2 => (0x6f, G, false, 1.0),
+        0xF3 => (0x6f, A, false, 1.0),
+        0xF4 => (0x6f, C, false, 0.55),
+        0xF5 => (0x6f, T, false, 1.0),
         0xF6 => (0x6f, D, false, 1.0),
-        0xF9 => (0x75, G, false, 1.0), 0xFA => (0x75, A, false, 1.0),
-        0xFB => (0x75, C, false, 0.55), 0xFC => (0x75, D, false, 1.0),
-        0xFD => (0x79, A, false, 1.0), 0xFF => (0x79, D, false, 1.0),
+        0xF9 => (0x75, G, false, 1.0),
+        0xFA => (0x75, A, false, 1.0),
+        0xFB => (0x75, C, false, 0.55),
+        0xFC => (0x75, D, false, 1.0),
+        0xFD => (0x79, A, false, 1.0),
+        0xFF => (0x79, D, false, 1.0),
         0xF1 => (0x6e, T, false, 1.0),
         0xE7 => (0x63, 0x2c, true, 1.0),
         _ => return None,
@@ -717,11 +814,7 @@ fn glyph_bbox(fm: &crate::assets::FontMetrics, cp: u32) -> Option<(f64, f64, f64
             }
         }
     }
-    if minx.is_finite() {
-        Some((minx, maxx, miny, maxy))
-    } else {
-        None
-    }
+    if minx.is_finite() { Some((minx, maxx, miny, maxy)) } else { None }
 }
 
 /// Draw one word with .mvec glyph outlines (Path2D fill, nonzero winding),
@@ -761,65 +854,73 @@ fn draw_mvec_word(
             let lacking = fm.placeholder.contains(&cp) || !fm.adv.contains_key(&cp);
             if lacking
                 && let Some((base_cp, acc_cp, below, acc_xs)) = decompose_accent(cp)
-                    && fm.has_glyph(base_cp) && fm.has_glyph(acc_cp) {
-                        let scale = fm.glyph_scale(size);
-                        let base_sy = scale * fm.glyph_scale_map(base_cp);
-                        let acc_sy = scale * fm.glyph_scale_map(acc_cp);
-                        let adv = fm.adv.get(&base_cp).copied().unwrap_or(fm.space_adv) as f64 * scale;
-                        let draw_groups = |ctx: &CanvasRenderingContext2d, groups: &Vec<(Option<[u8; 3]>, Vec<crate::assets::OutlineSeg>)>, ox: f64, oy: f64, accent: Option<(f64, f64, f64)>| {
-                            for (color, segs) in groups {
-                                let Ok(path) = web_sys::Path2d::new() else { continue };
-                                let pt = |px: f32, py: f32| -> (f64, f64) {
-                                    match accent {
-                                        // ox holds the base-ink center (design units)
-                                        Some((acx, shift_y, xs)) => (
-                                            x + (ox + (px as f64 - acx) * xs) * scale,
-                                            baseline + (py as f64 + shift_y) * acc_sy,
-                                        ),
-                                        None => (x + ox + px as f64 * scale, baseline + oy + py as f64 * base_sy),
-                                    }
-                                };
-                                for seg in segs {
-                                    match *seg {
-                                        crate::assets::OutlineSeg::Move(px, py) => { let (sx, sy) = pt(px, py); path.move_to(sx, sy); }
-                                        crate::assets::OutlineSeg::Line(px, py) => { let (sx, sy) = pt(px, py); path.line_to(sx, sy); }
-                                        crate::assets::OutlineSeg::Quad(cx, cy, px, py) => {
-                                            let (scx, scy) = pt(cx, cy);
-                                            let (sx, sy) = pt(px, py);
-                                            path.quadratic_curve_to(scx, scy, sx, sy);
-                                        }
-                                    }
-                                }
-                                match color {
-                                    Some([r, g, b]) => ctx.set_fill_style_str(&format!("rgb({r},{g},{b})")),
-                                    None => ctx.set_fill_style_str(text_color),
-                                }
-                                ctx.fill_with_path_2d(&path);
+                && fm.has_glyph(base_cp)
+                && fm.has_glyph(acc_cp)
+            {
+                let scale = fm.glyph_scale(size);
+                let base_sy = scale * fm.glyph_scale_map(base_cp);
+                let acc_sy = scale * fm.glyph_scale_map(acc_cp);
+                let adv = fm.adv.get(&base_cp).copied().unwrap_or(fm.space_adv) as f64 * scale;
+                let draw_groups = |ctx: &CanvasRenderingContext2d,
+                                   groups: &Vec<(Option<[u8; 3]>, Vec<crate::assets::OutlineSeg>)>,
+                                   ox: f64,
+                                   oy: f64,
+                                   accent: Option<(f64, f64, f64)>| {
+                    for (color, segs) in groups {
+                        let Ok(path) = web_sys::Path2d::new() else { continue };
+                        let pt = |px: f32, py: f32| -> (f64, f64) {
+                            match accent {
+                                // ox holds the base-ink center (design units)
+                                Some((acx, shift_y, xs)) => (
+                                    x + (ox + (px as f64 - acx) * xs) * scale,
+                                    baseline + (py as f64 + shift_y) * acc_sy,
+                                ),
+                                None => (x + ox + px as f64 * scale, baseline + oy + py as f64 * base_sy),
                             }
-                            ctx.set_fill_style_str(text_color);
                         };
-                        if let Some(groups) = fm.outlines.get(&base_cp) {
-                            draw_groups(ctx, groups, 0.0, 0.0, None);
-                        }
-                        if let (Some((bx0, bx1, by0, by1)), Some((ax0, ax1, ay0, ay1))) =
-                            (glyph_bbox(fm, base_cp), glyph_bbox(fm, acc_cp))
-                        {
-                            let bcx = (bx0 + bx1) / 2.0;
-                            let acx = (ax0 + ax1) / 2.0;
-                            let shift_y = if below {
-                                by1 - ay0 + 400.0
-                            } else {
-                                by0 - ay1 - 600.0
-                            };
-                            let _ = acx;
-                            if let Some(groups) = fm.outlines.get(&acc_cp) {
-                                draw_groups(ctx, groups, bcx, 0.0, Some((acx, shift_y, acc_xs)));
+                        for seg in segs {
+                            match *seg {
+                                crate::assets::OutlineSeg::Move(px, py) => {
+                                    let (sx, sy) = pt(px, py);
+                                    path.move_to(sx, sy);
+                                }
+                                crate::assets::OutlineSeg::Line(px, py) => {
+                                    let (sx, sy) = pt(px, py);
+                                    path.line_to(sx, sy);
+                                }
+                                crate::assets::OutlineSeg::Quad(cx, cy, px, py) => {
+                                    let (scx, scy) = pt(cx, cy);
+                                    let (sx, sy) = pt(px, py);
+                                    path.quadratic_curve_to(scx, scy, sx, sy);
+                                }
                             }
                         }
-                        any = true;
-                        x += adv;
-                        continue;
+                        match color {
+                            Some([r, g, b]) => ctx.set_fill_style_str(&format!("rgb({r},{g},{b})")),
+                            None => ctx.set_fill_style_str(text_color),
+                        }
+                        ctx.fill_with_path_2d(&path);
                     }
+                    ctx.set_fill_style_str(text_color);
+                };
+                if let Some(groups) = fm.outlines.get(&base_cp) {
+                    draw_groups(ctx, groups, 0.0, 0.0, None);
+                }
+                if let (Some((bx0, bx1, by0, by1)), Some((ax0, ax1, ay0, ay1))) =
+                    (glyph_bbox(fm, base_cp), glyph_bbox(fm, acc_cp))
+                {
+                    let bcx = (bx0 + bx1) / 2.0;
+                    let acx = (ax0 + ax1) / 2.0;
+                    let shift_y = if below { by1 - ay0 + 400.0 } else { by0 - ay1 - 600.0 };
+                    let _ = acx;
+                    if let Some(groups) = fm.outlines.get(&acc_cp) {
+                        draw_groups(ctx, groups, bcx, 0.0, Some((acx, shift_y, acc_xs)));
+                    }
+                }
+                any = true;
+                x += adv;
+                continue;
+            }
             // glyph resolution: requested face -> default Arial (relayout
             // fallback for missing/placeholder glyphs, e.g. Comic Book
             // Latin-1 letters) -> webfont fillText below
@@ -876,8 +977,6 @@ fn draw_mvec_word(
     })
 }
 
-
-
 /// Draw text left-aligned at (x, baseline) with .mvec glyph outlines.
 /// Returns false when no metrics exist for the family.
 pub fn draw_text_mvec_left(
@@ -894,15 +993,7 @@ pub fn draw_text_mvec_left(
 }
 
 /// Left-aligned text with .mvec glyphs when available, canvas fallback.
-pub fn draw_text_left(
-    ctx: &CanvasRenderingContext2d,
-    fam: &str,
-    size: f64,
-    color: &str,
-    x: f64,
-    y: f64,
-    text: &str,
-) {
+pub fn draw_text_left(ctx: &CanvasRenderingContext2d, fam: &str, size: f64, color: &str, x: f64, y: f64, text: &str) {
     if draw_text_mvec_left(ctx, fam, size, color, x, y, text) {
         return;
     }
@@ -924,9 +1015,10 @@ pub fn draw_text_right(
     text: &str,
 ) {
     if let Some(w) = mvec_width(fam, size, text)
-        && draw_text_mvec_left(ctx, fam, size, color, right_x - w, y, text) {
-            return;
-        }
+        && draw_text_mvec_left(ctx, fam, size, color, right_x - w, y, text)
+    {
+        return;
+    }
     ctx.set_font(&format!("{}px {}", size, fam));
     ctx.set_fill_style_str(color);
     ctx.set_text_align("right");
@@ -961,10 +1053,11 @@ pub fn draw_centered_text(
         ""
     };
     if !fam.is_empty()
-        && let Some(w) = mvec_width(fam, size, text) {
-            draw_mvec_word(ctx, fam, size, font, text, cx - w / 2.0, y_baseline, color);
-            return;
-        }
+        && let Some(w) = mvec_width(fam, size, text)
+    {
+        draw_mvec_word(ctx, fam, size, font, text, cx - w / 2.0, y_baseline, color);
+        return;
+    }
     ctx.set_font(font);
     ctx.set_text_align("center");
     ctx.set_text_baseline("alphabetic");
@@ -975,11 +1068,7 @@ pub fn draw_centered_text(
         Ok(m) => {
             let abl = m.actual_bounding_box_left();
             let arr = m.actual_bounding_box_right();
-            if abl.is_finite() && arr.is_finite() && (abl + arr) > 0.0 {
-                (arr - abl) / 2.0
-            } else {
-                0.0
-            }
+            if abl.is_finite() && arr.is_finite() && (abl + arr) > 0.0 { (arr - abl) / 2.0 } else { 0.0 }
         }
         Err(_) => 0.0,
     };
@@ -1021,12 +1110,7 @@ pub fn draw_shop(ctx: &CanvasRenderingContext2d, app: &mut App, venue: u32, in_g
     let priority: Vec<i64> = if in_game {
         app.data.upgrades.priority_arcade.clone().unwrap_or_default()
     } else {
-        app.data
-            .upgrades
-            .priority_career
-            .get(&venue.to_string())
-            .cloned()
-            .unwrap_or_default()
+        app.data.upgrades.priority_career.get(&venue.to_string()).cloned().unwrap_or_default()
     };
     let owned: Vec<i64> = app.player().map(|p| p.upgrades.clone()).unwrap_or_default();
     let items = app.data.upgrades.items.clone();
@@ -1049,17 +1133,7 @@ pub fn draw_shop(ctx: &CanvasRenderingContext2d, app: &mut App, venue: u32, in_g
         shown += 1;
         draw_image_rect(ctx, app, &item.icon, 185.0, y, 425.0, 100.0);
         let desc = app.t(&item.description);
-        rich_text(
-            ctx,
-            &desc,
-            198.0,
-            y + 34.0,
-            265.0,
-            FONT_COMIC,
-            15.0,
-            "#1a1a1a",
-            false,
-        );
+        rich_text(ctx, &desc, 198.0, y + 34.0, 265.0, FONT_COMIC, 15.0, "#1a1a1a", false);
         if app.release.map(|p| in_rect(p, 185.0, y, 425.0, 100.0)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, 185.0, y, 425.0, 100.0)).unwrap_or(false)
         {
@@ -1086,9 +1160,10 @@ pub fn buy_upgrade(app: &mut App, id: i64) -> bool {
     };
     if ok {
         if let Screen::Game(g) = &mut app.screen
-            && g.arcade {
-                g.arcade_upgrades_taken += 1;
-            }
+            && g.arcade
+        {
+            g.arcade_upgrades_taken += 1;
+        }
         app.sfx("audio/sfx/wedding_planning_bonus.ogg");
         app.store_save();
     } else {
@@ -1105,12 +1180,9 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
     draw_dialog_frame(ctx, app, "dialog");
     let mut close = false;
     // sliders: sfx (290,170), music (290,240); rail 260 wide, knob 26
-    for (i, (key, y)) in [
-        ("ui.dialog.options.sfxlevel.label", 170.0),
-        ("ui.dialog.options.musiclevel.label", 240.0),
-    ]
-    .into_iter()
-    .enumerate()
+    for (i, (key, y)) in [("ui.dialog.options.sfxlevel.label", 170.0), ("ui.dialog.options.musiclevel.label", 240.0)]
+        .into_iter()
+        .enumerate()
     {
         draw_text_left(ctx, FONT_COMIC, 19.0, "#1a1a1a", 220.0, y + 22.0, &app.t(key));
         draw_image_rect(ctx, app, "buttons/sliderrail.png", 290.0, y, 260.0, 60.0);
@@ -1131,29 +1203,25 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
         }
     }
     // checkboxes: fullscreen (250,310), mute (425,310), 43x43
-    for (i, (key, x)) in [
-        ("ui.dialog.options.fullscreen.label", 250.0),
-        ("ui.dialog.options.mutesound.label", 425.0),
-    ]
-    .into_iter()
-    .enumerate()
+    for (i, (key, x)) in [("ui.dialog.options.fullscreen.label", 250.0), ("ui.dialog.options.mutesound.label", 425.0)]
+        .into_iter()
+        .enumerate()
     {
         let on = if i == 0 { is_fullscreen(app) } else { app.save.muted };
         let img = if on { "buttons/checkdown.png" } else { "buttons/checkup.png" };
         draw_image_rect(ctx, app, img, x, 310.0, 43.0, 43.0);
         draw_text_left(ctx, FONT_COMIC, 19.0, "#1a1a1a", x + 50.0, 332.0, &app.t(key));
-        if in_rect(app.hover, x, 310.0, 175.0, 43.0)
-            && app.release.is_some() {
-                if i == 0 {
-                    toggle_fullscreen(app);
-                } else {
-                    app.save.muted = !app.save.muted;
-                    app.audio.muted = app.save.muted;
-                    app.audio.sync_gains();
-                    app.store_save();
-                }
-                app.sfx("audio/sfx/main_click.ogg");
+        if in_rect(app.hover, x, 310.0, 175.0, 43.0) && app.release.is_some() {
+            if i == 0 {
+                toggle_fullscreen(app);
+            } else {
+                app.save.muted = !app.save.muted;
+                app.audio.muted = app.save.muted;
+                app.audio.sync_gains();
+                app.store_save();
             }
+            app.sfx("audio/sfx/main_click.ogg");
+        }
     }
     if script_button(ctx, app, (260.0, 370.0, 130.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
         close = true;
@@ -1168,10 +1236,7 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
 }
 
 fn is_fullscreen(app: &App) -> bool {
-    app.window
-        .document()
-        .map(|d| d.fullscreen_element().is_some())
-        .unwrap_or(false)
+    app.window.document().map(|d| d.fullscreen_element().is_some()).unwrap_or(false)
 }
 
 fn toggle_fullscreen(app: &App) {
@@ -1279,12 +1344,18 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
             txt(ctx, app, "help_header_guests", 110.0, 94.0, 400.0);
             txt(ctx, app, "help_guests_description", 110.0, 124.0, 300.0);
             let guests: [(&str, &str); 12] = [
-                ("allison", "help_guest_allison"), ("al", "help_guest_al"),
-                ("derek", "help_guest_derek"), ("aunt", "help_guest_auntethel"),
-                ("diane", "help_guest_diane"), ("uncle", "help_guest_uncleernie"),
-                ("bob", "help_guest_bob"), ("chuck", "help_guest_chuck"),
-                ("chloe", "help_guest_chloe"), ("betty", "help_guest_betty"),
-                ("allison", "help_guest_allison"), ("allison", "help_guest_allison"),
+                ("allison", "help_guest_allison"),
+                ("al", "help_guest_al"),
+                ("derek", "help_guest_derek"),
+                ("aunt", "help_guest_auntethel"),
+                ("diane", "help_guest_diane"),
+                ("uncle", "help_guest_uncleernie"),
+                ("bob", "help_guest_bob"),
+                ("chuck", "help_guest_chuck"),
+                ("chloe", "help_guest_chloe"),
+                ("betty", "help_guest_betty"),
+                ("allison", "help_guest_allison"),
+                ("allison", "help_guest_allison"),
             ];
             for (i, (img, key)) in guests.iter().take(10).enumerate() {
                 let x = 100.0 + (i % 4) as f64 * 160.0;
@@ -1298,7 +1369,14 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
     // (center+middle) -> clamped to the window (400..800, 457..600),
     // center (600, 528.5): the text sits right beside the next arrow
     // (470,497) 84x66, not between the arrows
-    draw_centered_text(ctx, &app.t(&format!("help_paginate_{}", pg + 1)), 600.0, 533.0, &format!("20px {}", FONT_SCRIPT), "#000000");
+    draw_centered_text(
+        ctx,
+        &app.t(&format!("help_paginate_{}", pg + 1)),
+        600.0,
+        533.0,
+        &format!("20px {}", FONT_SCRIPT),
+        "#000000",
+    );
     let arrow = |ctx: &CanvasRenderingContext2d, app: &App, x: f64, kind: &str| -> bool {
         let (up, down, over) = if kind == "l" {
             ("buttons/arrowleft_up.png", "buttons/arrowleft_down.png", "buttons/arrowleft_over.png")
@@ -1306,9 +1384,25 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
             ("buttons/arrowright_up.png", "buttons/arrowright_down.png", "buttons/arrowright_over.png")
         };
         let hover = in_rect(app.hover, x, 497.0, 84.0, 66.0);
-        let pressed = hover && app.mouse_down && app.down_pos.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false);
-        draw_image_rect(ctx, app, if pressed { down } else if hover { over } else { up }, x, 497.0, 84.0, 66.0);
-        hover && app.release.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false)
+        let pressed =
+            hover && app.mouse_down && app.down_pos.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false);
+        draw_image_rect(
+            ctx,
+            app,
+            if pressed {
+                down
+            } else if hover {
+                over
+            } else {
+                up
+            },
+            x,
+            497.0,
+            84.0,
+            66.0,
+        );
+        hover
+            && app.release.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false)
     };
     if pg > 0 && arrow(ctx, app, 330.0, "l") {
@@ -1319,7 +1413,3 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
     }
     script_button(ctx, app, (650.0, 501.0, 100.0, 44.0), &app.t("close"), BtnKind::GoldLong)
 }
-
-
-
-

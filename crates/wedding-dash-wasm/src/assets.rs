@@ -9,7 +9,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
-use wasm_bindgen_futures::{spawn_local, JsFuture};
+use wasm_bindgen_futures::{JsFuture, spawn_local};
 use web_sys::{ImageBitmap, Window};
 
 /// One glyph outline segment (design units, y-up), decoded from the
@@ -71,9 +71,7 @@ impl FontMetrics {
             }
             let cp = u32::from_le_bytes([data[base], data[base + 1], data[base + 2], data[base + 3]]);
             let a = u16::from_le_bytes([data[base + 12], data[base + 13]]) as u32;
-            let off = data[base + 14] as usize
-                | ((data[base + 15] as usize) << 8)
-                | ((data[base + 16] as usize) << 16);
+            let off = data[base + 14] as usize | ((data[base + 15] as usize) << 8) | ((data[base + 16] as usize) << 16);
             let f8 = i16::from_le_bytes([data[base + 8], data[base + 9]]) as i32;
             let f10 = i16::from_le_bytes([data[base + 10], data[base + 11]]) as i32;
             if cp == 0x57 {
@@ -88,19 +86,17 @@ impl FontMetrics {
             metrics.push((cp, f8, f10));
         }
         let space_adv = adv.get(&32).copied().unwrap_or(0);
-        let line_em = if ascent_units > 0 {
-            (ascent_units + descent_units) as f64 / 24576.0
-        } else {
-            1.28
-        };
+        let line_em = if ascent_units > 0 { (ascent_units + descent_units) as f64 / 24576.0 } else { 1.28 };
         // outlines stored in codepoint order: end = next record's offset
         let mut outlines: HashMap<u32, Vec<(Option<[u8; 3]>, Vec<OutlineSeg>)>> = HashMap::new();
         for (idx, &(cp, start)) in offsets.iter().enumerate() {
             let end = if idx + 1 < offsets.len() { offsets[idx + 1].1 } else { data.len() };
-            if start < end && end <= data.len()
-                && let Some(o) = parse_outline(&data[start..end]) {
-                    outlines.insert(cp, o);
-                }
+            if start < end
+                && end <= data.len()
+                && let Some(o) = parse_outline(&data[start..end])
+            {
+                outlines.insert(cp, o);
+            }
         }
         // placeholder detection: large groups of glyphs sharing one
         // identical outline stream (Comic Book cp>=161 .notdef rect)
@@ -150,11 +146,7 @@ impl FontMetrics {
     /// units. Advances and outlines use this scale (not size/24576).
     pub fn glyph_scale(&self, size: f64) -> f64 {
         let total = (self.ascent_units + self.descent_units) as f64;
-        if total > 0.0 {
-            size * 0.8 / total
-        } else {
-            size / 24576.0
-        }
+        if total > 0.0 { size * 0.8 / total } else { size / 24576.0 }
     }
 
     /// Per-glyph Y normalization factor (1.0 when unnormalized).
@@ -175,28 +167,55 @@ impl FontMetrics {
 pub fn normalize_accents(s: &str) -> String {
     fn compose(base: char, mark: char) -> Option<char> {
         let c = match (base, mark) {
-            ('a', '\u{300}') => 'à', ('a', '\u{301}') => 'á', ('a', '\u{302}') => 'â',
-            ('a', '\u{303}') => 'ã', ('a', '\u{308}') => 'ä', ('a', '\u{30a}') => 'å',
-            ('e', '\u{300}') => 'è', ('e', '\u{301}') => 'é', ('e', '\u{302}') => 'ê',
+            ('a', '\u{300}') => 'à',
+            ('a', '\u{301}') => 'á',
+            ('a', '\u{302}') => 'â',
+            ('a', '\u{303}') => 'ã',
+            ('a', '\u{308}') => 'ä',
+            ('a', '\u{30a}') => 'å',
+            ('e', '\u{300}') => 'è',
+            ('e', '\u{301}') => 'é',
+            ('e', '\u{302}') => 'ê',
             ('e', '\u{308}') => 'ë',
-            ('i', '\u{300}') => 'ì', ('i', '\u{301}') => 'í', ('i', '\u{302}') => 'î',
+            ('i', '\u{300}') => 'ì',
+            ('i', '\u{301}') => 'í',
+            ('i', '\u{302}') => 'î',
             ('i', '\u{308}') => 'ï',
-            ('o', '\u{300}') => 'ò', ('o', '\u{301}') => 'ó', ('o', '\u{302}') => 'ô',
-            ('o', '\u{303}') => 'õ', ('o', '\u{308}') => 'ö',
-            ('u', '\u{300}') => 'ù', ('u', '\u{301}') => 'ú', ('u', '\u{302}') => 'û',
+            ('o', '\u{300}') => 'ò',
+            ('o', '\u{301}') => 'ó',
+            ('o', '\u{302}') => 'ô',
+            ('o', '\u{303}') => 'õ',
+            ('o', '\u{308}') => 'ö',
+            ('u', '\u{300}') => 'ù',
+            ('u', '\u{301}') => 'ú',
+            ('u', '\u{302}') => 'û',
             ('u', '\u{308}') => 'ü',
-            ('y', '\u{301}') => 'ý', ('y', '\u{308}') => 'ÿ',
+            ('y', '\u{301}') => 'ý',
+            ('y', '\u{308}') => 'ÿ',
             ('n', '\u{303}') => 'ñ',
             ('c', '\u{327}') => 'ç',
-            ('A', '\u{300}') => 'À', ('A', '\u{301}') => 'Á', ('A', '\u{302}') => 'Â',
-            ('A', '\u{303}') => 'Ã', ('A', '\u{308}') => 'Ä', ('A', '\u{30a}') => 'Å',
-            ('E', '\u{300}') => 'È', ('E', '\u{301}') => 'É', ('E', '\u{302}') => 'Ê',
+            ('A', '\u{300}') => 'À',
+            ('A', '\u{301}') => 'Á',
+            ('A', '\u{302}') => 'Â',
+            ('A', '\u{303}') => 'Ã',
+            ('A', '\u{308}') => 'Ä',
+            ('A', '\u{30a}') => 'Å',
+            ('E', '\u{300}') => 'È',
+            ('E', '\u{301}') => 'É',
+            ('E', '\u{302}') => 'Ê',
             ('E', '\u{308}') => 'Ë',
-            ('I', '\u{300}') => 'Ì', ('I', '\u{301}') => 'Í', ('I', '\u{302}') => 'Î',
+            ('I', '\u{300}') => 'Ì',
+            ('I', '\u{301}') => 'Í',
+            ('I', '\u{302}') => 'Î',
             ('I', '\u{308}') => 'Ï',
-            ('O', '\u{300}') => 'Ò', ('O', '\u{301}') => 'Ó', ('O', '\u{302}') => 'Ô',
-            ('O', '\u{303}') => 'Õ', ('O', '\u{308}') => 'Ö',
-            ('U', '\u{300}') => 'Ù', ('U', '\u{301}') => 'Ú', ('U', '\u{302}') => 'Û',
+            ('O', '\u{300}') => 'Ò',
+            ('O', '\u{301}') => 'Ó',
+            ('O', '\u{302}') => 'Ô',
+            ('O', '\u{303}') => 'Õ',
+            ('O', '\u{308}') => 'Ö',
+            ('U', '\u{300}') => 'Ù',
+            ('U', '\u{301}') => 'Ú',
+            ('U', '\u{302}') => 'Û',
             ('U', '\u{308}') => 'Ü',
             ('Y', '\u{301}') => 'Ý',
             ('N', '\u{303}') => 'Ñ',
@@ -209,10 +228,11 @@ pub fn normalize_accents(s: &str) -> String {
     for ch in s.chars() {
         if ('\u{300}'..='\u{36f}').contains(&ch) {
             if let Some(&base) = out.last()
-                && let Some(comp) = compose(base, ch) {
-                    *out.last_mut().unwrap() = comp;
-                    continue;
-                }
+                && let Some(comp) = compose(base, ch)
+            {
+                *out.last_mut().unwrap() = comp;
+                continue;
+            }
             // unknown combining sequence: drop the mark (no glyph exists)
             continue;
         }
@@ -225,9 +245,7 @@ pub fn normalize_accents(s: &str) -> String {
 /// Returns color-grouped segment lists in stream order.
 fn parse_outline(d: &[u8]) -> Option<Vec<(Option<[u8; 3]>, Vec<OutlineSeg>)>> {
     use OutlineSeg::*;
-    let s16 = |i: usize| -> f32 {
-        i16::from_le_bytes([d[i], d[i + 1]]) as f32
-    };
+    let s16 = |i: usize| -> f32 { i16::from_le_bytes([d[i], d[i + 1]]) as f32 };
     let mut groups: Vec<(Option<[u8; 3]>, Vec<OutlineSeg>)> = Vec::new();
     let mut cur_color: Option<[u8; 3]> = None;
     let mut segs: Vec<OutlineSeg> = Vec::new();
@@ -243,22 +261,30 @@ fn parse_outline(d: &[u8]) -> Option<Vec<(Option<[u8; 3]>, Vec<OutlineSeg>)>> {
                 i += 2;
             }
             4 => {
-                if i + 5 > d.len() { break; }
+                if i + 5 > d.len() {
+                    break;
+                }
                 segs.push(Move(s16(i + 1), s16(i + 3)));
                 i += 5;
             }
             5 => {
-                if i + 5 > d.len() { break; }
+                if i + 5 > d.len() {
+                    break;
+                }
                 segs.push(Line(s16(i + 1), s16(i + 3)));
                 i += 5;
             }
             6 => {
-                if i + 9 > d.len() { break; }
+                if i + 9 > d.len() {
+                    break;
+                }
                 segs.push(Quad(s16(i + 1), s16(i + 3), s16(i + 5), s16(i + 7)));
                 i += 9;
             }
             7 => {
-                if i + 4 > d.len() { break; }
+                if i + 4 > d.len() {
+                    break;
+                }
                 if !segs.is_empty() {
                     groups.push((cur_color.take(), std::mem::take(&mut segs)));
                 }
@@ -272,11 +298,7 @@ fn parse_outline(d: &[u8]) -> Option<Vec<(Option<[u8; 3]>, Vec<OutlineSeg>)>> {
     if !segs.is_empty() {
         groups.push((cur_color, segs));
     }
-    if groups.is_empty() {
-        None
-    } else {
-        Some(groups)
-    }
+    if groups.is_empty() { None } else { Some(groups) }
 }
 
 pub struct Assets {
@@ -301,18 +323,14 @@ fn norm(p: &str) -> String {
 
 impl Assets {
     pub fn new(window: Window, index_json: &str, anims: HashMap<String, AnimDef>) -> Self {
-        let raw: HashMap<String, Option<String>> =
-            serde_json::from_str(index_json).unwrap_or_default();
+        let raw: HashMap<String, Option<String>> = serde_json::from_str(index_json).unwrap_or_default();
         let mut index = HashMap::new();
         for (k, v) in raw {
             if let Some(v) = v {
                 index.insert(k.to_lowercase(), v);
             }
         }
-        let anims = anims
-            .into_iter()
-            .map(|(k, v)| (k.to_lowercase(), v))
-            .collect();
+        let anims = anims.into_iter().map(|(k, v)| (k.to_lowercase(), v)).collect();
         Assets {
             index,
             anims,
@@ -428,15 +446,10 @@ impl Assets {
             }
         }
     }
-
-
 }
 
 fn file_key(url: &str) -> String {
-    url.trim_start_matches("/assets/")
-        .trim_start_matches("assets/")
-        .trim_start_matches('/')
-        .to_string()
+    url.trim_start_matches("/assets/").trim_start_matches("assets/").trim_start_matches('/').to_string()
 }
 
 pub async fn load_image_bitmap(window: &Window, url: &str) -> Option<ImageBitmap> {

@@ -18,9 +18,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::spawn_local;
-use web_sys::{HtmlCanvasElement, HtmlInputElement, PointerEvent, KeyboardEvent};
+use web_sys::{HtmlCanvasElement, HtmlInputElement, KeyboardEvent, PointerEvent};
 
-use state::{App, Lang, Screen, W, H};
+use state::{App, H, Lang, Screen, W};
 
 struct Shared {
     app: Rc<RefCell<App>>,
@@ -59,7 +59,6 @@ fn resize(app: &mut App) {
     let _ = app.canvas.style().set_property("width", &format!("{css_w}px"));
     let _ = app.canvas.style().set_property("height", &format!("{css_h}px"));
 }
-
 
 fn with_game<F: FnOnce(&mut App, &mut crate::game::Game)>(app: &mut App, f: F) {
     if !matches!(app.screen, Screen::Game(_)) {
@@ -104,7 +103,25 @@ fn step(shared: &Shared, ts: f64) {
     }
     // dispatch screen (by kind copy, then take Game out to split borrows)
     #[derive(Clone, Copy, PartialEq)]
-    enum Kind { Splash, MainMenu, ChoosePlayer, EnterName, Comic, Metamap, ArcadeSelect, LevelIntro, Shop, Help, Credits, HighScores, GameOver, Loading, Goodbye, Game, Taken }
+    enum Kind {
+        Splash,
+        MainMenu,
+        ChoosePlayer,
+        EnterName,
+        Comic,
+        Metamap,
+        ArcadeSelect,
+        LevelIntro,
+        Shop,
+        Help,
+        Credits,
+        HighScores,
+        GameOver,
+        Loading,
+        Goodbye,
+        Game,
+        Taken,
+    }
     let kind = match &app.screen {
         Screen::Splash { .. } => Kind::Splash,
         Screen::MainMenu => Kind::MainMenu,
@@ -158,10 +175,9 @@ fn step(shared: &Shared, ts: f64) {
         app.press = saved_press;
         app.release = saved_release;
     }
-    if app.options_open
-        && ui::draw_options(&app.ctx.clone(), &mut app) {
-            app.options_open = false;
-        }
+    if app.options_open && ui::draw_options(&app.ctx.clone(), &mut app) {
+        app.options_open = false;
+    }
     if !screens::is_name_screen(&app) {
         screens::hide_name_input(&app);
     }
@@ -170,15 +186,19 @@ fn step(shared: &Shared, ts: f64) {
     if app.save.cheatmode {
         let due = {
             let mut ld = shared.last_dump.borrow_mut();
-            if ts - *ld > 200.0 { *ld = ts; true } else { false }
-        };
-        if due
-            && let Screen::Game(g) = &app.screen {
-                let json = g.debug_json(&app);
-                if let Some(ls) = app.window.local_storage().ok().flatten() {
-                    let _ = ls.set_item("wedding-dash-debug", &json);
-                }
+            if ts - *ld > 200.0 {
+                *ld = ts;
+                true
+            } else {
+                false
             }
+        };
+        if due && let Screen::Game(g) = &app.screen {
+            let json = g.debug_json(&app);
+            if let Some(ls) = app.window.local_storage().ok().flatten() {
+                let _ = ls.set_item("wedding-dash-debug", &json);
+            }
+        }
     }
     app.press = None;
     app.release = None;
@@ -195,26 +215,20 @@ pub fn start() {
         let document = window.document().expect("document");
         let canvas_el = document.get_element_by_id("game").expect("canvas#game");
         let canvas: HtmlCanvasElement = canvas_el.dyn_into().expect("canvas");
-        let ctx = canvas
-            .get_context("2d")
-            .ok()
-            .flatten()
-            .and_then(|v| v.dyn_into().ok())
-            .expect("2d context");
+        let ctx = canvas.get_context("2d").ok().flatten().and_then(|v| v.dyn_into().ok()).expect("2d context");
 
         // fetch asset index
-        let index_json = assets::fetch_text(&window, "assets/index.json")
-            .await
-            .unwrap_or_else(|| "{}".to_string());
+        let index_json = assets::fetch_text(&window, "assets/index.json").await.unwrap_or_else(|| "{}".to_string());
         let anims: std::collections::HashMap<String, crate::data::AnimDef> =
             serde_json::from_str(crate::data::ANIMS_JSON).unwrap_or_default();
         let mut assets = assets::Assets::new(window.clone(), &index_json, anims);
         // .mvec font metrics for exact text layout (FUN_004b05d0 records)
         for name in ["monotype_corsiva", "arial", "comic_book"] {
             if let Some(arr) = assets::fetch_bytes(&window, &format!("assets/fonts/{name}.mvec")).await
-                && let Some(fm) = assets::FontMetrics::parse(&arr.to_vec()) {
-                    assets.fonts.insert(name.to_string(), fm);
-                }
+                && let Some(fm) = assets::FontMetrics::parse(&arr.to_vec())
+            {
+                assets.fonts.insert(name.to_string(), fm);
+            }
         }
         ui::set_font_metrics(assets.fonts.clone());
         // eager asset loading like the original: without this, lazily
@@ -222,8 +236,7 @@ pub fn start() {
         // existence until their sheet arrives
         assets.preload_sheets();
         assets.preload_all_images();
-        let levels_data: crate::data::LevelsFile =
-            serde_json::from_str(crate::data::LEVELS_JSON).expect("levels.json");
+        let levels_data: crate::data::LevelsFile = serde_json::from_str(crate::data::LEVELS_JSON).expect("levels.json");
         let nav_lang = window.navigator().language().unwrap_or_default();
         let mut app = App {
             window: window.clone(),
@@ -400,13 +413,17 @@ pub fn start() {
                 }
                 // slot18 debug keys (FUN_00445f20) when cheatmode is on
                 if app.save.cheatmode
-                    && let Some(ch) = ev.key().chars().next() {
-                        let lc = ch.to_ascii_lowercase();
-                        if matches!(lc, '1' | '2' | 'w' | 'l' | 'm' | 'j' | 'k' | 'q' | 'c' | 'd' | 'a' | 's' | 'n' | 'e' | '7') {
-                            with_game(&mut app, |app2, g| g.debug_key(app2, lc));
-                            return;
-                        }
+                    && let Some(ch) = ev.key().chars().next()
+                {
+                    let lc = ch.to_ascii_lowercase();
+                    if matches!(
+                        lc,
+                        '1' | '2' | 'w' | 'l' | 'm' | 'j' | 'k' | 'q' | 'c' | 'd' | 'a' | 's' | 'n' | 'e' | '7'
+                    ) {
+                        with_game(&mut app, |app2, g| g.debug_key(app2, lc));
+                        return;
                     }
+                }
                 match ev.code().as_str() {
                     "Space" => {
                         ev.prevent_default();
@@ -453,10 +470,11 @@ pub fn start() {
                 if ev.key() == "Enter" {
                     let mut app = s.app.borrow_mut();
                     if screens::is_name_screen(&app)
-                        && let Some(inp) = app.name_input.clone() {
-                            let v = inp.value();
-                            screens::submit_name(&mut app, &v);
-                        }
+                        && let Some(inp) = app.name_input.clone()
+                    {
+                        let v = inp.value();
+                        screens::submit_name(&mut app, &v);
+                    }
                 }
             }) as Box<dyn FnMut(KeyboardEvent)>);
             let _ = input.add_event_listener_with_callback("keydown", closure.as_ref().unchecked_ref());
