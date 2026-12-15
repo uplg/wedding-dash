@@ -140,6 +140,34 @@ await hide(false);
 await after('pointerup', () => c.end()); // the finger of the interrupted drag
 check('still paused when the page is back', (await state()).paused === true);
 
+// near-miss taps (fingers land low): the skirt under a plate takes that
+// plate, not the first one available, and the table in front of a seated
+// guest counts as the guest
+await page.evaluate(() => { window.__m.wd_freeze(true); window.__m.wd_start(2, 3, 3, 7); });
+const advanceUntil = async (ok, steps = 200) => {
+  for (let i = 0; i < steps; i++) {
+    const s = await state();
+    if (ok(s)) return s;
+    await page.evaluate(() => window.__m.wd_advance(120));
+  }
+  return state();
+};
+const carried = (s) => s.servers[s.active].carry;
+let lv = await advanceUntil((s) => s.ready[2] > 0 && !s.textbox);
+const cake = lv.slots.find((sl) => sl.c === 2);
+await page.evaluate((x, y) => window.__m.wd_click(x, y), cake.x, cake.y + 45);
+lv = await advanceUntil((s) => carried(s).some(Boolean) || !s.servers[s.active].busy && s.servers[s.active].q === 0 && s.time > lv.time + 500);
+check('a tap on the skirt under a cake takes the cake', carried(lv).includes('cake'), JSON.stringify(carried(lv)));
+lv = await advanceUntil((s) => s.guests.some((g) => g.vis && g.table < 0 && g.desire === 0));
+const queued = lv.guests.find((g) => g.vis && g.table < 0 && g.desire === 0);
+const chair = lv.chairs.find((c) => c.occ < 0);
+await page.evaluate((a, b, c, d) => window.__m.wd_drag(a, b, c, d), ...queued.click, chair.dx, chair.dy);
+lv = await advanceUntil((s) => s.guests[queued.id].desire === 1 && s.guests[queued.id].phase === -2);
+const seated = lv.guests[queued.id];
+await page.evaluate((x, y) => window.__m.wd_click(x, y), seated.x, seated.y + 26);
+lv = await advanceUntil((s) => carried(s).includes('gift'), 120);
+check('a tap on the table in front of a guest goes to that guest', carried(lv).includes('gift'), JSON.stringify(carried(lv)));
+
 // save codes (main menu): page dialogs, not prompt() (an installed iOS app
 // cannot type into prompt()). Save State shows the code; Restore State
 // refuses a wrong code, and a valid one is restored after a reload.

@@ -104,9 +104,10 @@ impl Game {
                     g.special_threshold = patio - g.coffee_time;
                     let ci = g.course_idx.clamp(0, 4) as usize;
                     g.wait_ms = g.waits[ci];
-                    if g.anim == ANIM_EAT {
-                        g.anim = ANIM_SPECIAL;
-                    }
+                    // special anim (drunk uncle / crying aunt): it is what
+                    // makes a click on the guest call Quinn, so it must not
+                    // depend on the guest still chewing at this moment
+                    g.anim = ANIM_SPECIAL;
                     g.pct_coffee = 0.0;
                 } else if roll(app, self.guests[gi].pct_tissue) {
                     let pos = self.guests[gi].pos;
@@ -118,9 +119,10 @@ impl Game {
                     g.special_threshold = patio - g.tissue_time;
                     let ci = g.course_idx.clamp(0, 4) as usize;
                     g.wait_ms = g.waits[ci];
-                    if g.anim == ANIM_EAT {
-                        g.anim = ANIM_SPECIAL;
-                    }
+                    // special anim (drunk uncle / crying aunt): it is what
+                    // makes a click on the guest call Quinn, so it must not
+                    // depend on the guest still chewing at this moment
+                    g.anim = ANIM_SPECIAL;
                     g.pct_tissue = 0.0;
                 } else if self.arcade
                     && self.guests[gi].table.is_some()
@@ -230,11 +232,12 @@ impl Game {
         }
         let desire = self.guests[gi].desire;
         if !matches!(desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT | DESIRE_TISSUE | DESIRE_COFFEE | DESIRE_MATCH)
-            || self.guests[gi].special_threshold >= self.guests[gi].patience
+            || self.guests[gi].special_threshold < self.guests[gi].patience
         {
             return UPD_NONE;
         }
-        // special expiry
+        // special expiry: patience has dropped to the threshold stamped
+        // when the request appeared (patience then, minus its request time)
         if desire == DESIRE_COFFEE {
             let uid = self.guests[gi].special_uid;
             self.alerts.retain(|a| !(a.category == ALERT_COFFEE && a.uid == uid));

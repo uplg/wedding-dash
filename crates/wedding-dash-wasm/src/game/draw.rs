@@ -641,25 +641,18 @@ impl Game {
             false,
         );
         // couple speech THintBox (+0x118, FUN_00437c20): thoughtballoon
-        // 238x82 at scoreboard rel (-70,0) => abs (167,57); Arial12 text
-        // child rel (60,-4) size 198x42 align center+middle
+        // 238x82, drawn above the bride with its tail (image (75,80)) on
+        // her veil, so the couple stays visible under it. Arial12 text
+        // centred in the balloon's box (image (46,8) 184x57, inset 4px),
+        // a little smaller when a translation needs more lines.
         if let Some((text, until)) = self.couple_speech.clone()
             && t < until
         {
-            draw_image(ctx, app, "backgrounds/thoughtballoon.png", HEADTABLE_RECT.0 - 70.0, HEADTABLE_RECT.1);
-            rich_text_box(
-                ctx,
-                &text,
-                HEADTABLE_RECT.0 - 70.0 + 60.0,
-                HEADTABLE_RECT.1 - 4.0,
-                198.0,
-                42.0,
-                FONT_ARIAL,
-                12.0,
-                "#1a1a1a",
-                true,
-                true,
-            );
+            let (bx, by) = (COUPLE_BRIDE_POS.0 - 80.0, -7.0);
+            draw_image(ctx, app, "backgrounds/thoughtballoon.png", bx, by);
+            let (tx, ty, tw, th) = (bx + 50.0, by + 11.0, 176.0, 51.0);
+            let size = fit_font_size(ctx, &text, tw, th, FONT_ARIAL, 12.0);
+            rich_text_box(ctx, &text, tx, ty, tw, th, FONT_ARIAL, size, "#1a1a1a", true, true);
         }
     }
 }

@@ -263,6 +263,66 @@ impl Game {
         None
     }
 
+    /// Plate a click on the serving table was aimed at when it missed every
+    /// plate: the closest one, sideways distance counting most (a tap that
+    /// lands on the skirt under a plate means that plate). None above the
+    /// plates (counter top, chef), where the click stays a generic one.
+    pub(super) fn plate_near(&self, pos: (f64, f64)) -> Option<(usize, (f64, f64))> {
+        let mut best: Option<((usize, (f64, f64)), f64)> = None;
+        // topmost sprite first, as in plate_at: it wins ties
+        for (course, (cx, cy)) in Self::slot_centers(self.chef_table_tier).iter().rev() {
+            let (x0, y0) = (SERVING.0 + cx - 25.0, SERVING.1 + cy - 40.0);
+            if y0 - pos.1 > 14.0 {
+                continue;
+            }
+            let dx = (x0 - pos.0).max(pos.0 - (x0 + 50.0)).max(0.0);
+            let dy = (y0 - pos.1).max(pos.1 - (y0 + 40.0)).max(0.0);
+            let d = 4.0 * dx + dy;
+            if best.is_none_or(|(_, bd)| d < bd) {
+                best = Some(((*course, (*cx, *cy)), d));
+            }
+        }
+        best.map(|(slot, _)| slot)
+    }
+
+    /// Seated guest whose request bubble or place at the table is under
+    /// the point. Their sprite is only head and shoulders (and its size
+    /// depends on the character): a tap on the bubble, or on the table in
+    /// front of them, is still meant for them. Guests waiting to be moved
+    /// are left out: those are dragged by their sprite.
+    pub(super) fn guest_near_point(&self, app: &App, pos: (f64, f64)) -> Option<usize> {
+        let mut best: Option<(usize, f64)> = None;
+        for g in &self.guests {
+            if !g.visible || g.table.is_none() || g.phase == PHASE_DONE || self.dragged == Some(g.id) {
+                continue;
+            }
+            if g.desire == DESIRE_RESEAT || g.desire == DESIRE_MATCH {
+                continue;
+            }
+            let anim = self.char_anim(app, g);
+            if anim.is_empty() {
+                continue;
+            }
+            let (w, h, regx, regy) = Self::frame_dims_at(app, &anim, app.time_ms, 0.0);
+            let (x1, y1) = (g.pos.0 - regx, g.pos.1 - regy);
+            // sprite column down to the plate in front of the guest
+            let place = Self::in_rect(pos, g.pos.0 - 21.0, y1, 42.0, (g.pos.1 + 30.0 - y1).max(h));
+            // request bubble (draw_balloons: 42x42 at frame top-left
+            // (-6,-37), shifted right for some characters)
+            let bubble = g.phase == PHASE_ACTIVE
+                && matches!(g.desire, DESIRE_APPETIZER..=DESIRE_DRINK | DESIRE_TISSUE | DESIRE_COFFEE)
+                && Self::in_rect(pos, x1 - 8.0, y1 - 39.0, w.max(54.0) + 10.0, 39.0);
+            if !place && !bubble {
+                continue;
+            }
+            let d = (pos.0 - g.pos.0).abs();
+            if best.is_none_or(|(_, bd)| d < bd) {
+                best = Some((g.id, d));
+            }
+        }
+        best.map(|(id, _)| id)
+    }
+
     pub(super) fn in_rect(pos: (f64, f64), x: f64, y: f64, w: f64, h: f64) -> bool {
         pos.0 >= x && pos.0 <= x + w && pos.1 >= y && pos.1 <= y + h
     }
@@ -330,8 +390,96 @@ impl Game {
         {
             return;
         }
+        // plates and menu icons: before the servers, whose click area
+        // covers the bottom of the plates they stand in front of
+        if self.plate_click(pos) {
+            return;
+        }
+        // server sprites. Clicking the waitress who is already the active
+        // one changes nothing: outside the tutorial (which waits for that
+        // click) it goes to what she stands in front of instead.
+        let active_hit = self.server_at(pos) == Some(self.active_server());
+        let no_op = active_hit && !self.quinn_selected && self.tut.is_none();
+        if !no_op && self.server_click(app, pos) {
+            return;
+        }
+        // near-miss on a seated guest (bubble, place at the table)
+        if let Some(gi) = self.guest_near_point(app, pos)
+            && self.guest_click(app, gi)
+        {
+            return;
+        }
         // stations
         self.station_click(app, pos);
+    }
+
+    /// Server whose click area is under the point (FUN_00442e30 hit).
+    pub(super) fn server_at(&self, pos: (f64, f64)) -> Option<usize> {
+        self.servers.iter().position(|srv| {
+            (pos.0 - srv.pos.0).abs() < 36.0 && (pos.1 - srv.pos.1).abs() < 62.0 && pos.1 <= srv.pos.1 + 8.0
+        })
+    }
+
+    /// Server sprite click (switch / Quinn emit): FUN_00442e30 via slot24
+    /// id1900. True when a waitress or Quinn took the click.
+    pub(super) fn server_click(&mut self, app: &mut App, pos: (f64, f64)) -> bool {
+        if let Some(i) = self.server_at(pos) {
+            if i != self.active_server() {
+                self.active_server = i;
+                app.sfx("audio/sfx/switch_waitress.ogg");
+            }
+            self.quinn_selected = false;
+            self.tut_emit(app, "WAITRESS_SELECTED", 0);
+            return true;
+        }
+        if (pos.0 - self.quinn.pos.0).abs() < 36.0
+            && (pos.1 - self.quinn.pos.1).abs() < 62.0
+            && pos.1 <= self.quinn.pos.1 + 8.0
+        {
+            self.quinn_selected = true;
+            // FUN_00442e30 Quinn-select FX: heart effects at the couple
+            if self.bride.is_some() && self.groom.is_some() {
+                self.particles_burst(ParticleKind::Heart, 340.0, 105.0, 8, app);
+            }
+            self.tut_emit(app, "WAITRESS_SELECTED", 1);
+            return true;
+        }
+        false
+    }
+
+    /// Menu course icons and the plates themselves: enqueue the walk to
+    /// that course's plate. True when the click was on one of them.
+    pub(super) fn plate_click(&mut self, pos: (f64, f64)) -> bool {
+        // menu icons (topmost sprites over the serving counter): each one
+        // enqueues its course's first plate
+        let icon = (0..3usize).find(|&i| {
+            let (ix, iy) = [(33.0, 12.0), (33.0, 45.0), (33.0, 78.0)][i];
+            Self::in_rect(pos, MENU_POS.0 + ix, MENU_POS.1 + iy, 32.0, 23.0)
+        });
+        let slot = match icon {
+            Some(i) => match Self::slot_centers(self.chef_table_tier).iter().find(|(c, _)| *c == i) {
+                Some(&slot) => slot,
+                None => return true,
+            },
+            // plates on the chef table (specific plate pickup)
+            None => match self.plate_at(pos) {
+                Some(slot) => slot,
+                None => return false,
+            },
+        };
+        self.enqueue_plate(slot);
+        true
+    }
+
+    fn enqueue_plate(&mut self, (course, center): (usize, (f64, f64))) {
+        let item = match course {
+            0 => ITEM_APPETIZER,
+            1 => ITEM_DINNER,
+            _ => ITEM_CAKE,
+        };
+        if self.tut_pickup_allowed(item) {
+            self.enqueue_station_active(TaskDest::Plate(course, center));
+        }
     }
 
     pub(super) fn alert_click(&mut self, app: &mut App, pos: (f64, f64)) -> bool {
@@ -506,67 +654,23 @@ impl Game {
     }
 
     pub(super) fn station_click(&mut self, app: &mut App, pos: (f64, f64)) {
-        let si = self.active_server();
-        // server sprite click (switch / Quinn emit) — FUN_00442e30 via slot24 id1900
-        for (i, srv) in self.servers.iter().enumerate() {
-            if (pos.0 - srv.pos.0).abs() < 36.0 && (pos.1 - srv.pos.1).abs() < 62.0 && pos.1 <= srv.pos.1 + 8.0 {
-                if i != si {
-                    self.active_server = i;
-                    app.sfx("audio/sfx/switch_waitress.ogg");
-                }
-                self.quinn_selected = false;
-                self.tut_emit(app, "WAITRESS_SELECTED", 0);
-                return;
-            }
-        }
-        if (pos.0 - self.quinn.pos.0).abs() < 36.0
-            && (pos.1 - self.quinn.pos.1).abs() < 62.0
-            && pos.1 <= self.quinn.pos.1 + 8.0
-        {
-            self.quinn_selected = true;
-            // FUN_00442e30 Quinn-select FX: heart effects at the couple
-            if self.bride.is_some() && self.groom.is_some() {
-                self.particles_burst(ParticleKind::Heart, 340.0, 105.0, 8, app);
-            }
-            self.tut_emit(app, "WAITRESS_SELECTED", 1);
+        // menu panel: the card itself takes the click (its icons and the
+        // plates were handled by plate_click). The bottom 20px of the
+        // sprite are only its shadow, over the cake plates.
+        if Self::in_rect(pos, MENU_POS.0, MENU_POS.1, 99.0, 110.0) {
             return;
         }
-        // menu panel (topmost sprite over the serving counter): its
-        // course icons enqueue that course's first plate; clicks on
-        // the panel itself are consumed (no generic fallthrough)
-        if Self::in_rect(pos, MENU_POS.0, MENU_POS.1, 99.0, 130.0) {
-            for i in 0..3usize {
-                let (ix, iy) = [(33.0, 12.0), (33.0, 45.0), (33.0, 78.0)][i];
-                if Self::in_rect(pos, MENU_POS.0 + ix, MENU_POS.1 + iy, 32.0, 23.0) {
-                    if let Some(&(_, center)) = Self::slot_centers(self.chef_table_tier).iter().find(|(c, _)| *c == i) {
-                        let course = i;
-                        if self.tut_pickup_allowed(match course {
-                            0 => ITEM_APPETIZER,
-                            1 => ITEM_DINNER,
-                            _ => ITEM_CAKE,
-                        }) && self.enqueue_station_active(TaskDest::Plate(course, center))
-                        {}
-                    }
-                    return;
-                }
-            }
-            return;
-        }
-        // plates on chef table (specific plate pickup): enqueue walk to plate
-        if let Some((course, center)) = self.plate_at(pos) {
-            let item = match course {
-                0 => ITEM_APPETIZER,
-                1 => ITEM_DINNER,
-                _ => ITEM_CAKE,
-            };
-            if self.tut_pickup_allowed(item) {
-                self.enqueue_station_active(TaskDest::Plate(course, center));
-            }
-            return;
-        }
-        // chef serving table body
+        // chef serving table body: a click that just missed a plate (on
+        // the skirt under it, between two) takes that plate, not the first
+        // one available (an appetizer whatever was aimed at); the rest of
+        // the table keeps the original generic pickup
         if Self::in_rect(pos, SERVING.0, SERVING.1, 282.0, 200.0) {
-            self.enqueue_station_active(TaskDest::Station(StationKind::ChefTable));
+            match self.plate_near(pos) {
+                Some(slot) => self.enqueue_plate(slot),
+                None => {
+                    self.enqueue_station_active(TaskDest::Station(StationKind::ChefTable));
+                }
+            }
             return;
         }
         // couple head table (slot24 1303): gift delivery; if the

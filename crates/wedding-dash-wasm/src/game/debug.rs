@@ -64,7 +64,12 @@ impl Game {
             .alerts
             .iter()
             .map(|a| {
-                let (cx, cy) = if a.category == ALERT_DYNAMIC { a.pos } else { (a.pos.0 + 45.0, a.pos.1 + 45.0) };
+                // tissue/coffee: Quinn is called by clicking the guest
+                let (cx, cy) = match a.guest {
+                    Some(gi) => (self.guests[gi].pos.0, self.guests[gi].pos.1 - 40.0),
+                    None if a.category == ALERT_DYNAMIC => a.pos,
+                    None => (a.pos.0 + 45.0, a.pos.1 + 45.0),
+                };
                 json!({ "cat": a.category, "active": a.active as i32, "click": [r(cx), r(cy)] })
             })
             .collect();
