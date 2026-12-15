@@ -36,7 +36,8 @@ pub fn draw_shop(ctx: &CanvasRenderingContext2d, app: &mut App, venue: u32, in_g
     } else {
         app.data.upgrades.priority_career.get(&venue.to_string()).cloned().unwrap_or_default()
     };
-    let owned: Vec<i64> = app.player().map(|p| p.upgrades.clone()).unwrap_or_default();
+    let owned: Vec<i64> =
+        app.player().map(|p| if in_game { p.arcade_upgrades.clone() } else { p.upgrades.clone() }).unwrap_or_default();
     let items = app.data.upgrades.items.clone();
     let mut bought: Option<i64> = None;
     let mut shown = 0;
@@ -70,14 +71,20 @@ pub fn draw_shop(ctx: &CanvasRenderingContext2d, app: &mut App, venue: u32, in_g
     let _ = in_game;
     bought
 }
-pub fn buy_upgrade(app: &mut App, id: i64) -> bool {
+/// Grant upgrade `id` to the profile: the Endless list when `arcade`.
+pub fn buy_upgrade(app: &mut App, id: i64, arcade: bool) -> bool {
     let items = app.data.upgrades.items.clone();
     let cost = upgrade_cost(id, &items);
     let ok = match app.player_mut() {
-        Some(p) if p.balance() >= cost && !p.upgrades.contains(&id) => {
-            p.spent += cost;
-            p.upgrades.push(id);
-            true
+        Some(p) if p.balance() >= cost => {
+            let list = if arcade { &mut p.arcade_upgrades } else { &mut p.upgrades };
+            if list.contains(&id) {
+                false
+            } else {
+                p.spent += cost;
+                list.push(id);
+                true
+            }
         }
         _ => false,
     };

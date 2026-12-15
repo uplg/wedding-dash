@@ -70,12 +70,13 @@ impl Game {
             Some(Overlay::Shop { from_pause }) => {
                 let venue = self.venue;
                 // One click buys and closes the shop (original flow)
-                let bought = draw_shop(&ctx, app, venue, true).map(|id| buy_upgrade(app, id)).unwrap_or(false);
-                // counted here: buy_upgrade cannot reach the game through
+                let picked = draw_shop(&ctx, app, venue, true).filter(|&id| buy_upgrade(app, id, true));
+                // applied here: buy_upgrade cannot reach the game through
                 // app.screen (it is Screen::Taken while the game draws)
-                if bought && self.arcade {
-                    self.arcade_upgrades_taken += 1;
+                if let Some(id) = picked {
+                    self.take_arcade_upgrade(app, id);
                 }
+                let bought = picked.is_some();
                 // upgrade1.lua chooseok button at (800,600) BR anchor
                 if bought
                     || script_button(
@@ -242,7 +243,7 @@ impl Game {
             MUSIC_TABLE_RECT.3,
         );
         // DJ/band sprite (+0xb24) setPos(805,605,-1)
-        let band_tier = Game::tier_of(app, &[11, 12]);
+        let band_tier = self.tier_of(&[11, 12]);
         if band_tier > 0 {
             draw_anim(ctx, app, "images/band", DJ_POS.0, DJ_POS.1, app.time_ms, false);
         } else {
@@ -269,7 +270,7 @@ impl Game {
 
     pub(super) fn draw_tables_and_guests(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
         let dragging = self.dragged;
-        let chair_img = if Game::tier_of(app, &[5, 19]) > 0 {
+        let chair_img = if self.tier_of(&[5, 19]) > 0 {
             "images/table/chair06".to_string()
         } else {
             self.def.settings.s("chair_image", "images/table/chair")

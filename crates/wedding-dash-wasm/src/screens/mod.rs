@@ -102,7 +102,7 @@ pub fn draw_shop_screen(app: &mut App) {
     ctx.set_fill_style_str("#2a1a3a");
     ctx.fill_rect(0.0, 0.0, 800.0, 600.0);
     // One click buys and closes the shop (original upgrade1.lua flow)
-    let bought = draw_shop(&ctx, app, venue, false).map(|id| buy_upgrade(app, id)).unwrap_or(false);
+    let bought = draw_shop(&ctx, app, venue, false).map(|id| buy_upgrade(app, id, false)).unwrap_or(false);
     if bought || script_button(&ctx, app, (700.0, 556.0, 100.0, 44.0), &app.t("common.ok.label"), BtnKind::GoldLong) {
         // the shop only follows odd levels below 10 (see advance_after_win)
         let ShopAfter::ToLevel(v, l) = after;

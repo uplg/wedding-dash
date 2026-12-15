@@ -13,31 +13,17 @@ impl Game {
     ) -> Game {
         let venue = def.venue;
         let level = def.level;
-        // score fields from upgrades (FUN_0044c170)
-        let tier = |ids: &[i64]| -> i64 {
-            match app.player() {
-                Some(p) => p.upgrade_tier(ids),
-                None => 0,
-            }
-        };
-        let score_fields = ScoreFields {
-            seating: 30,
-            appetizer: 20 + 10 * tier(&[1, 2]),
-            dinner: 20 + 10 * tier(&[3, 4]),
-            gift: 10,
-            reseat: 100,
-            music: 200 + 20 * tier(&[11, 12]),
-            drink: 200 + 20 * tier(&[13, 14]),
-            dance: 20 + 10 * tier(&[17, 18]),
-        };
-        let chair_bonus = 4000.0 * tier(&[5, 19]) as f64; // game +0xa40
-        let chef_delay_ms = match tier(&[6, 30]) {
-            0 => 2000.0,
-            1 => 1000.0,
-            _ => 500.0,
-        };
-        let chef_table_tier = tier(&[9, 10]);
-        let chef_caps = [if chef_table_tier >= 2 { 3 } else { 2 }, if chef_table_tier >= 1 { 3 } else { 2 }, 2];
+        // owned upgrades (+0xcd8): career "levelUpgrade%d" or, in Endless,
+        // the separate "arcadeUpgradeFlag" list (FUN_00454f00)
+        let upgrades: Vec<i64> = app
+            .player()
+            .map(|p| if arcade { p.arcade_upgrades.clone() } else { p.upgrades.clone() })
+            .unwrap_or_default();
+        let fx = UpgradeEffects::of(&upgrades);
+        let (score_fields, chef_delay_ms, chef_table_tier, chef_caps) =
+            (fx.score_fields, fx.chef_delay_ms, fx.chef_table_tier, fx.chef_caps);
+        let chair_bonus = fx.chair_bonus;
+        let tier = |ids: &[i64]| ids.iter().filter(|id| upgrades.contains(id)).count() as i64;
         // tables (FUN_00450960)
         let mut tables = Vec::new();
         for td in &def.tables {
@@ -467,6 +453,7 @@ impl Game {
             gb_welcome_visible: true,
             gift_giver: VecDeque::new(),
             score_fields,
+            upgrades,
             ambient_timer: 0.0,
             ambient_timer2: 0.0,
             arcade_spawn_at: 1500.0,
@@ -501,11 +488,32 @@ impl Game {
         game
     }
 
-    pub fn tier_of(app: &App, ids: &[i64]) -> i64 {
-        match app.player() {
-            Some(p) => p.upgrade_tier(ids),
-            None => 0,
+    /// How many of `ids` (an upgrade line) this level owns.
+    pub fn tier_of(&self, ids: &[i64]) -> i64 {
+        ids.iter().filter(|id| self.upgrades.contains(id)).count() as i64
+    }
+
+    /// FUN_0044c570: an Endless upgrade picked in the in-game shop applies
+    /// at once (FUN_0044c170) and consumes one reached goal.
+    pub fn take_arcade_upgrade(&mut self, app: &App, id: i64) {
+        if !self.upgrades.contains(&id) {
+            self.upgrades.push(id);
         }
+        let fx = UpgradeEffects::of(&self.upgrades);
+        self.score_fields = fx.score_fields;
+        self.chef_delay_ms = fx.chef_delay_ms;
+        self.chef_table_tier = fx.chef_table_tier;
+        self.chef_caps = fx.chef_caps;
+        // shoe upgrades: walking speed of the waitresses / Quinn
+        let set = &app.data.basic.setting;
+        let wspeed = [set.waitress1, set.waitress2, set.waitress3][self.tier_of(&[24, 25]).clamp(0, 2) as usize];
+        let qspeed = [set.quinn1, set.quinn2, set.quinn3][self.tier_of(&[31, 32]).clamp(0, 2) as usize];
+        for s in &mut self.servers {
+            s.speed = wspeed;
+        }
+        self.quinn.speed = qspeed;
+        self.arcade_upgrades_taken += 1;
+        self.arcade_level_counter -= 1;
     }
 
     pub fn pass_score(&self) -> i64 {

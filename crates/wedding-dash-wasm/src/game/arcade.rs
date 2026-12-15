@@ -115,7 +115,7 @@ impl Game {
         } else {
             (app.rand_range(0, 9) as i32, None)
         };
-        let chair_bonus = 4000.0 * Game::tier_of(app, &[5, 19]) as f64;
+        let chair_bonus = 4000.0 * self.tier_of(&[5, 19]) as f64;
         let tol = gd.tolerance + chair_bonus;
         let id = self.guests.len();
         let p = (32.0, -500.0);

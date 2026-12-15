@@ -70,6 +70,9 @@ pub struct Player {
     pub lifetime_earned: i64,
     pub spent: i64,
     pub upgrades: Vec<i64>,
+    /// Endless Reception upgrades ("arcadeUpgradeFlag"): a list separate
+    /// from the career one, one free pick per goal reached
+    pub arcade_upgrades: Vec<i64>,
     pub seen_intro_comic: bool,
     pub rules_seen: Vec<String>,
 }
@@ -91,10 +94,6 @@ impl Player {
     }
     pub fn level_unlocked(&self, venue: u32, level: u32) -> bool {
         if level <= 1 { self.venue_unlocked(venue) } else { self.level_done(venue, level - 1) }
-    }
-
-    pub fn upgrade_tier(&self, ids: &[i64]) -> i64 {
-        ids.iter().filter(|id| self.upgrades.contains(id)).count() as i64
     }
 }
 
@@ -320,6 +319,7 @@ impl App {
             lifetime_earned: lifetime,
             spent: 0,
             upgrades: (1..=32).collect(),
+            arcade_upgrades: Vec::new(),
             seen_intro_comic: true,
             rules_seen: Vec::new(),
         };

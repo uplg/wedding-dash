@@ -245,7 +245,7 @@ impl Game {
             }
             TaskDest::Station(StationKind::MusicTable) => {
                 // 1302 DJ item: (centerX, bottom+10-itemH/2)
-                let band_tier = Game::tier_of(app, &[11, 12]);
+                let band_tier = self.tier_of(&[11, 12]);
                 let name = if band_tier > 0 { "images/band" } else { "images/character/dj" };
                 let (w, h, regx, regy) = Self::frame_dims_at(app, name, app.time_ms, 0.0);
                 let x1 = DJ_POS.0 - regx;

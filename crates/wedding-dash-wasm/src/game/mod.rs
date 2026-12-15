@@ -718,7 +718,9 @@ pub struct Game {
     pub expert_shown: bool,
     // chef
     pub chef_ready: [i32; 3], // appetizer, dinner, cake plate counts
-    pub chef_caps: [i32; 3],  // by chef table tier (FUN_00432d20)
+    /// owned upgrade ids (+0xcd8), see UpgradeEffects
+    pub upgrades: Vec<i64>,
+    pub chef_caps: [i32; 3], // by chef table tier (FUN_00432d20)
     pub chef_table_tier: i64,
     pub chef_refills: VecDeque<(i32, f64)>, // FIFO (foodCode, remainingMs) serial
     pub chef_delay_ms: f64,
@@ -801,6 +803,43 @@ pub struct Game {
     pub cake_normal_img: String,
     pub cake_tipped_img: String,
     pub flowers_img: String,
+}
+
+/// Level parameters derived from the owned upgrades (FUN_0044c170).
+pub struct UpgradeEffects {
+    pub score_fields: ScoreFields,
+    /// patience bonus per seated guest (+0xa40)
+    pub chair_bonus: f64,
+    pub chef_delay_ms: f64,
+    pub chef_table_tier: i64,
+    pub chef_caps: [i32; 3],
+}
+
+impl UpgradeEffects {
+    pub fn of(owned: &[i64]) -> Self {
+        let tier = |ids: &[i64]| ids.iter().filter(|id| owned.contains(id)).count() as i64;
+        let chef_table_tier = tier(&[9, 10]);
+        UpgradeEffects {
+            score_fields: ScoreFields {
+                seating: 30,
+                appetizer: 20 + 10 * tier(&[1, 2]),
+                dinner: 20 + 10 * tier(&[3, 4]),
+                gift: 10,
+                reseat: 100,
+                music: 200 + 20 * tier(&[11, 12]),
+                drink: 200 + 20 * tier(&[13, 14]),
+                dance: 20 + 10 * tier(&[17, 18]),
+            },
+            chair_bonus: 4000.0 * tier(&[5, 19]) as f64,
+            chef_delay_ms: match tier(&[6, 30]) {
+                0 => 2000.0,
+                1 => 1000.0,
+                _ => 500.0,
+            },
+            chef_table_tier,
+            chef_caps: [if chef_table_tier >= 2 { 3 } else { 2 }, if chef_table_tier >= 1 { 3 } else { 2 }, 2],
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
