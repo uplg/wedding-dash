@@ -317,10 +317,13 @@ impl Game {
                 // pickup; a served dish sits on its plate on the table
                 // only while the guest is eating it (anim 2) — food
                 // does NOT appear at desire time, only in the bubble.
+                // the last course moves the guest straight to POSTCAKE at
+                // delivery: its plate stays on the table while they eat
+                let last_request = self.last_request();
                 let (desire, anim, phase, pos, food) = {
                     let g = &self.guests[gi];
                     (
-                        g.desire,
+                        if g.desire == DESIRE_POSTCAKE { last_request } else { g.desire },
                         g.anim,
                         g.phase,
                         g.pos,
