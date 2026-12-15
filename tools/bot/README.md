@@ -29,7 +29,19 @@ default all), `--chrome PATH` (or `CHROME=`). Results also go to
   `wd_advance(120)`: clear tutorial boxes, send Quinn to every problem, seat
   and reseat guests on the chair that best fits their wish and their
   neighbours', and plan the waitress's trips (plates, drinks, gifts, song
-  requests) to keep same-item chains going.
+  requests) to keep same-item chains going. Chairs are scored with the
+  game's own seating rules (match_score > 0 keeps the seating combo), the
+  confetti cannon and Quinn's champagne are used when patience runs low, and
+  in Endless every reached goal is spent in the upgrade dialog through real
+  pointer events (those buttons are drawn UI, not game hit-tests).
+
+Runs are reproducible: each level uses a fixed seed and the bot owns the
+clock, so a pure refactor must give byte-identical results (compare
+`last-results.json` before/after).
+
+Current level of play (all upgrades): about 15 of the 50 weddings won, and
+Endless survives 10 to 15 minutes. Food chains stay short (the chef only
+holds 2-3 plates per course); that is the next thing to improve.
 
 Pointer actions go through the game's real input handlers
 (`on_mouse_down/move/up`), so hit-testing bugs show up as stalls.

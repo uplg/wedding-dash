@@ -101,9 +101,10 @@ await Promise.all(Array.from({ length: Math.min(parallel, queue.length) }, async
     const r = await play(queue.shift());
     results.push(r);
     const name = r.level ? `${r.venue}-${r.level}` : `e${r.venue}`;
-    const sc = r.score !== undefined ? ` ${r.score}/${r.pass}${r.expert && r.score >= r.expert ? ' EXPERT' : ''}` : '';
+    const sc = r.score !== undefined ? ` ${r.score}/${r.pass}${r.level && r.expert && r.score >= r.expert ? ' EXPERT' : ''}` : '';
     const gt = r.t ? ` game ${(r.t / 1000).toFixed(0)}s` : '';
-    console.log(`${name.padEnd(5)} ${r.status.padEnd(7)}${sc}${gt} (wall ${r.wall}s)${r.errors.length ? ` ERRORS: ${r.errors.join(' | ')}` : ''}${r.why ? ` ${r.why}` : ''}${r.tut ? ` tut=${r.tut}` : ''}`);
+    const up = r.level === 0 && r.upgrades !== undefined ? ` upgrades ${r.upgrades}` : '';
+    console.log(`${name.padEnd(5)} ${r.status.padEnd(7)}${sc}${gt}${up} (wall ${r.wall}s)${r.errors.length ? ` ERRORS: ${r.errors.join(' | ')}` : ''}${r.why ? ` ${r.why}` : ''}${r.tut ? ` tut=${r.tut}` : ''}`);
     if (verbose && r.breakdown) console.log('   ', JSON.stringify(r.breakdown), '\n    chains:', r.chains);
     if (verbose && r.log) console.log(r.log.join('\n'));
   }

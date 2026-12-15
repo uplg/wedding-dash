@@ -15,6 +15,23 @@ const COURSE_DESIRE = [D.APP, D.DIN, D.CAKE];
 
 const center = (b) => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
 
+const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+/** Click a drawn UI button (HUD, dialogs): those react to the page's real
+ * pointer events during the frame loop, not to the bot API. */
+async function uiClick(x, y) {
+  const c = document.getElementById('game');
+  const r = c.getBoundingClientRect();
+  const at = { clientX: r.left + (x * r.width) / 800, clientY: r.top + (y * r.height) / 600, isPrimary: true, bubbles: true };
+  c.dispatchEvent(new PointerEvent('pointerdown', at));
+  await frame();
+  c.dispatchEvent(new PointerEvent('pointerup', at));
+  await frame();
+  await frame();
+}
+// Endless HUD upgrade button (140,550 130x44) and first shop row (185,150 425x100)
+const UPGRADE_BUTTON = [205, 572];
+const SHOP_FIRST_ROW = [397, 200];
+
 // Several click points per station: a waitress standing in front of a
 // station takes the click (server selection), so aim away from them.
 const STATION_POINTS = {
@@ -35,38 +52,46 @@ function stationPoint(s, name) {
   return best;
 }
 
-/** Does guest `g` sitting at chair `ch` (with neighbours ln/rn) get its wish? */
-function wishOk(g, ch, ln, rn) {
+// Seating rules, as in seat_guest() / match_eval() (game/seating.rs):
+// matchEval(a, b): how b as a neighbour fits a's wish: 1 ok, -1 violates, 0 neutral/none
+function matchEval(a, b) {
+  if (!b) return 0;
+  const m = a.match;
+  if (m === -1 || m === b.type) return 1;
+  if (m >= 20 && m < 100) return m - 20 !== b.type ? 1 : -1;
+  return 0;
+}
+function matchScore(g, ch, ln, rn) {
   const m = g.match;
-  const types = [ln, rn].filter(Boolean).map((n) => n.type);
-  if (m < 0 || m === undefined) return 1;
-  if (m < 20) return types.includes(m) ? 2 : (ln && rn ? -2 : 0); // 0 = may still match later
-  if (m < 100) return types.includes(m - 20) ? -2 : 1;
-  if (m < 150) return ch.tid === m - 100 ? 2 : -2;
-  return ch.tid !== m - 150 ? 1 : -2;
+  if (m < 100) return matchEval(g, ln) + matchEval(g, rn);
+  return m < 150 ? (m - 100 === ch.tid ? 1 : 0) : (m - 150 !== ch.tid ? 1 : 0);
 }
 
-/** Best chair for guest g, or null. Considers g's wish and its neighbours'. */
+/** Best chair for guest g, or null. Seating with match_score > 0 keeps the
+ * seating chain (x2, x3... points); a waiting (pre-gift) neighbour who likes
+ * g scores too; an unhappy activation resets the chain and angers g. */
 function pickChair(s, g, guestsById) {
   const occ = new Map();
   for (const ch of s.chairs) if (ch.occ >= 0 && ch.occ !== g.id) occ.set(`${ch.ti}:${ch.ci}`, guestsById.get(ch.occ));
+  const free = (ti, ci) => s.chairs.some((c) => c.ti === ti && c.ci === ci) && !occ.has(`${ti}:${ci}`);
   let best = null;
   for (const ch of s.chairs) {
     if (ch.occ >= 0 && ch.occ !== g.id) continue;
     if (s.tut && s.tut.rc >= 0 && ch.ci !== s.tut.rc) continue; // tutorial seat restriction
     const ln = occ.get(`${ch.ti}:${ch.ci - 1}`);
     const rn = occ.get(`${ch.ti}:${ch.ci + 1}`);
-    let score = wishOk(g, ch, ln, rn) * 10;
-    // neighbours' own wishes with g next to them
-    for (const [n, side] of [[ln, -1], [rn, 1]]) {
-      if (!n) continue;
-      const nch = s.chairs.find((c) => c.ti === ch.ti && c.ci === ch.ci + side);
-      const other = occ.get(`${ch.ti}:${ch.ci + 2 * side}`);
-      score += wishOk(n, nch, side < 0 ? other : g, side < 0 ? g : other) * 4;
+    const ms = matchScore(g, ch, ln, rn);
+    const emptyAdj = (free(ch.ti, ch.ci - 1) ? 1 : 0) + (free(ch.ti, ch.ci + 1) ? 1 : 0);
+    let score;
+    if (ms > 0) score = 20 + 5 * ms;
+    else if (g.match < 100 && emptyAdj > 0 && ms === 0) score = 2; // decided when a neighbour arrives
+    else score = -30;
+    for (const n of [ln, rn]) {
+      if (!n || n.desire !== -1) continue; // only waiting (pre-gift) neighbours re-evaluate
+      const e = matchEval(n, g);
+      score += e > 0 ? 15 * e : e < 0 ? -30 : 0;
     }
-    // keep the current chair on ties (reseat must move though)
-    if (g.desire !== D.RESEAT && g.table === ch.ti && g.chair === ch.ci) score += 1;
-    if (g.desire === D.RESEAT && g.table === ch.ti && g.chair === ch.ci) score -= 100;
+    if (g.desire === D.RESEAT && g.table === ch.ti && g.chair === ch.ci) score -= 100; // must move
     if (!best || score > best.score) best = { ch, score };
   }
   return best;
@@ -99,6 +124,7 @@ export async function playLevel(m, venue, level, opts = {}) {
   const recent = (key, t, ms) => pending.has(key) && t - pending.get(key) < ms;
   let s;
   let lastScore = -1;
+  let upgradesTaken = 0;
   let lastChain = [0, -1];
   const chains = []; // finished chains "itemType x length", for tuning
   let lastProgressT = 0;
@@ -107,7 +133,7 @@ export async function playLevel(m, venue, level, opts = {}) {
     if (s.screen !== 'game') return { venue, level, status: 'LEFT', screen: s.screen, log };
     const t = s.time;
     if (s.state === STATE.WIN || s.state === STATE.LOSE) break;
-    if (t > maxGameMs) return { venue, level, status: 'TIMEOUT', score: s.score, pass: s.level.pass, t, log };
+    if (t > maxGameMs) return { venue, level, status: 'TIMEOUT', score: s.score, pass: s.level.pass, t, upgrades: upgradesTaken, log };
     if (s.score !== lastScore) { lastScore = s.score; lastProgressT = t; }
     if (s.chain !== lastChain[0] || s.chain_kind !== lastChain[1]) {
       if (s.chain_kind !== lastChain[1] && lastChain[0] > 0) chains.push(`${lastChain[1]}x${lastChain[0]}`);
@@ -121,6 +147,23 @@ export async function playLevel(m, venue, level, opts = {}) {
     // 1. dialogs / tutorial text boxes block everything else
     if (s.textbox) { m.wd_click(...s.textbox); m.wd_advance(step); continue; }
 
+    // Endless: spend every reached goal on an upgrade (real UI clicks)
+    if (s.level.arcade && !opts.noShop && (s.arcade.shop || s.arcade.goals > 0)) {
+      if (!s.arcade.shop) await uiClick(...UPGRADE_BUTTON);
+      const s2 = JSON.parse(m.wd_state());
+      if (s2.arcade.shop) await uiClick(...SHOP_FIRST_ROW);
+      const s3 = JSON.parse(m.wd_state());
+      if (s3.arcade.shop) await uiClick(750, 578); // nothing left to pick: OK
+      upgradesTaken = JSON.parse(m.wd_state()).arcade.taken;
+      say(t, `arcade upgrade -> taken ${upgradesTaken}`);
+      if (JSON.parse(m.wd_state()).arcade.goals === s.arcade.goals && !s3.arcade.shop) {
+        // button did not respond: stop trying for this goal
+        opts.noShop = true;
+        say(t, 'upgrade button unreachable');
+      }
+      continue;
+    }
+
     const guests = s.guests;
     const byId = new Map(guests.map((g) => [g.id, g]));
     const live = guests.filter((g) => g.vis && g.phase !== PHASE.DONE);
@@ -132,6 +175,20 @@ export async function playLevel(m, venue, level, opts = {}) {
       if (a.active && !recent(key, t, 6000)) {
         m.wd_click(...a.click); pending.set(key, t); say(t, `alert ${a.cat}`);
       }
+    }
+
+    // 2b. patience boosts: the confetti cannon (seated guests, every 60 s)
+    //     and Quinn's champagne (standing guests, a few per level)
+    const low = (g) => g.patmax > 0 && g.pat < g.patmax * 0.5;
+    if (s.hint_ready && s.stations.cannon && live.filter((g) => g.table >= 0 && low(g)).length >= (opts.cannonAt ?? 2)) {
+      m.wd_click(...s.stations.cannon);
+      say(t, 'confetti cannon');
+    }
+    if (s.mood_boosts > 0 && !recent('champagne', t, 8000) &&
+        live.filter((g) => g.table < 0 && g.desire !== D.DANCE && low(g)).length >= (opts.champagneAt ?? 1)) {
+      m.wd_click(...s.stations.champagne);
+      pending.set('champagne', t);
+      say(t, 'champagne');
     }
 
     // 3. seating and reseating (drag & drop), one per decision step
@@ -157,7 +214,7 @@ export async function playLevel(m, venue, level, opts = {}) {
     venue, level,
     status: s.state === STATE.WIN ? 'WIN' : 'LOSE',
     score: s.score, pass: s.level.pass, expert: s.level.expert,
-    t: s.time, breakdown: s.level.breakdown, chains: chains.join(' '), log,
+    t: s.time, breakdown: s.level.breakdown, chains: chains.join(' '), upgrades: upgradesTaken, log,
   };
 }
 

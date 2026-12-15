@@ -112,6 +112,13 @@ impl Game {
             "paused": self.overlay.is_some(),
             "active": self.active_server,
             "quinn_sel": self.quinn_selected as i32,
+            // Endless: goals reached and not yet spent on an upgrade, picks
+            // taken, upgrade dialog open
+            "arcade": {
+                "goals": self.arcade_level_counter,
+                "taken": self.arcade_upgrades_taken,
+                "shop": matches!(self.overlay, Some(Overlay::Shop { .. })),
+            },
             "guests": guests,
             "servers": servers,
             "alerts": alerts,
