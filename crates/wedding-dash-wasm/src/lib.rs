@@ -8,6 +8,7 @@
 
 mod assets;
 mod audio;
+mod bot_api;
 mod data;
 mod game;
 mod screens;
@@ -21,6 +22,11 @@ use wasm_bindgen_futures::spawn_local;
 use web_sys::{HtmlCanvasElement, HtmlInputElement, KeyboardEvent, PointerEvent};
 
 use state::{App, H, Lang, Screen, W};
+
+thread_local! {
+    /// handle for the cheatmode-only bot API (bot_api.rs)
+    static BOT_APP: RefCell<Option<Rc<RefCell<App>>>> = const { RefCell::new(None) };
+}
 
 struct Shared {
     app: Rc<RefCell<App>>,
@@ -60,7 +66,7 @@ fn resize(app: &mut App) {
     let _ = app.canvas.style().set_property("height", &format!("{css_h}px"));
 }
 
-fn with_game<F: FnOnce(&mut App, &mut crate::game::Game)>(app: &mut App, f: F) {
+pub(crate) fn with_game<F: FnOnce(&mut App, &mut crate::game::Game)>(app: &mut App, f: F) {
     if !matches!(app.screen, Screen::Game(_)) {
         return;
     }
@@ -160,7 +166,7 @@ fn step(shared: &Shared, ts: f64) {
         Kind::Game => {
             let taken = std::mem::replace(&mut app.screen, Screen::Taken);
             if let Screen::Game(mut g) = taken {
-                if !app.options_open {
+                if !app.options_open && !app.bot_frozen {
                     g.update(&mut app, dt);
                 }
                 g.draw(&mut app);
@@ -265,6 +271,7 @@ pub fn start() {
             hiscore_venue: 1,
             hiscore_arcade: false,
             started: false,
+            bot_frozen: false,
             planning_reveal_at: -1.0,
             credits_text: None,
         };
@@ -298,6 +305,7 @@ pub fn start() {
             last_ts: Rc::new(RefCell::new(0.0)),
             last_dump: Rc::new(RefCell::new(0.0)),
         });
+        BOT_APP.with(|b| *b.borrow_mut() = Some(shared.app.clone()));
 
         // credits text preload
         {

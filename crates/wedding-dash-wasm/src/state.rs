@@ -244,6 +244,9 @@ pub struct App {
     pub hiscore_venue: u32,
     pub hiscore_arcade: bool,
     pub started: bool,
+    /// set by the bot API (cheatmode only): the frame loop stops advancing
+    /// the level, which then only moves through `wd_advance`
+    pub bot_frozen: bool,
     pub credits_text: Option<String>,
     /// time (app.time_ms) the planning reveal animation started, -1 idle
     pub planning_reveal_at: f64,

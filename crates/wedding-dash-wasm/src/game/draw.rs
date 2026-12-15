@@ -1086,10 +1086,11 @@ impl Game {
             }
             first = false;
             s.push_str(&format!(
-                "{{\"carry\":[{},{}],\"q\":{},\"x\":{},\"y\":{}}}",
+                "{{\"carry\":[{},{}],\"q\":{},\"busy\":{},\"x\":{},\"y\":{}}}",
                 carry_name(srv.carrying[0]),
                 carry_name(srv.carrying[1]),
                 srv.queue.len(),
+                srv.current.is_some() || srv.work_until > self.time_ms,
                 srv.pos.0 as i64,
                 srv.pos.1 as i64
             ));
@@ -1126,13 +1127,17 @@ impl Game {
                 let _ = ti;
                 for ci in 0..t.occupied.len() {
                     let (ax, ay) = t.guest_anchor(ci);
+                    // drop point: centre of the chair_at() hit rect
+                    let cp = t.chair_pos(ci);
+                    let (dx, dy) = (cp.0 + 17.0, cp.1 + 30.0);
                     if !first_ch {
                         s.push(',');
                     }
                     first_ch = false;
                     s.push_str(&format!(
-                        "{{\"ti\":{},\"ci\":{},\"ax\":{:.0},\"ay\":{:.0},\"tid\":{}}}",
-                        ti, ci, ax, ay, t.def.table_id
+                        "{{\"ti\":{},\"ci\":{},\"ax\":{:.0},\"ay\":{:.0},\"dx\":{:.0},\"dy\":{:.0},\"tid\":{},\"occ\":{}}}",
+                        ti, ci, ax, ay, dx, dy, t.def.table_id,
+                        t.occupied[ci].map(|g| g as i64).unwrap_or(-1)
                     ));
                 }
             }
