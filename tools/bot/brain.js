@@ -99,6 +99,8 @@ export async function playLevel(m, venue, level, opts = {}) {
   const recent = (key, t, ms) => pending.has(key) && t - pending.get(key) < ms;
   let s;
   let lastScore = -1;
+  let lastChain = [0, -1];
+  const chains = []; // finished chains "itemType x length", for tuning
   let lastProgressT = 0;
   for (let it = 0; ; it++) {
     s = JSON.parse(m.wd_state());
@@ -107,6 +109,10 @@ export async function playLevel(m, venue, level, opts = {}) {
     if (s.state === STATE.WIN || s.state === STATE.LOSE) break;
     if (t > maxGameMs) return { venue, level, status: 'TIMEOUT', score: s.score, pass: s.level.pass, t, log };
     if (s.score !== lastScore) { lastScore = s.score; lastProgressT = t; }
+    if (s.chain !== lastChain[0] || s.chain_kind !== lastChain[1]) {
+      if (s.chain_kind !== lastChain[1] && lastChain[0] > 0) chains.push(`${lastChain[1]}x${lastChain[0]}`);
+      lastChain = [s.chain, s.chain_kind];
+    }
     if (s.state === STATE.CELEBRATE || s.paused) { m.wd_advance(500); continue; }
     if (it % 4 === 0 && t - lastProgressT > 90000) {
       return { venue, level, status: 'STALL', score: s.score, pass: s.level.pass, t, tut: s.tut?.cur, log };
@@ -151,7 +157,7 @@ export async function playLevel(m, venue, level, opts = {}) {
     venue, level,
     status: s.state === STATE.WIN ? 'WIN' : 'LOSE',
     score: s.score, pass: s.level.pass, expert: s.level.expert,
-    t: s.time, breakdown: s.level.breakdown, log,
+    t: s.time, breakdown: s.level.breakdown, chains: chains.join(' '), log,
   };
 }
 
@@ -195,10 +201,21 @@ function planTrip(m, s, srv, live, pending, t, say, opts) {
   const itemOf = (j) => ITEM_OF[j.kind](j);
   const counts = new Map();
   for (const j of jobs) counts.set(itemOf(j), (counts.get(itemOf(j)) ?? 0) + 1);
-  let focus = counts.has(s.chain_kind) ? s.chain_kind : [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  const urgent = (g) => g.patmax > 0 && g.pat < g.patmax * (opts.urgent ?? 0.3);
+  // gifts (item 4) pay little and break food chains: only focus on them
+  // when nothing else is waiting
+  const groups = [...counts.entries()].filter(([k]) => k !== 4 || counts.size === 1);
+  let focus = counts.has(s.chain_kind) && (s.chain_kind !== 4 || groups.length === 1)
+    ? s.chain_kind
+    : groups.sort((a, b) => b[1] - a[1])[0]?.[0];
+  const urgent = (g) => g.patmax > 0 && g.pat < g.patmax * (opts.urgent ?? 0.4);
   const rank = (j) => (urgent(j.g) ? 0 : itemOf(j) === focus ? 1 : 2);
   jobs.sort((a, b) => rank(a) - rank(b) || a.g.pat - b.g.pat);
+  // a trip mixing kinds breaks the chain: keep only the focus kind (and
+  // urgent guests) unless --mix
+  if (!opts.mix) {
+    const keep = jobs.filter((j) => rank(j) < 2);
+    if (keep.length) jobs.splice(0, jobs.length, ...keep);
+  }
 
   const usedGuests = new Set();
   const usedPlates = new Map(); // course -> plates claimed this trip
