@@ -229,7 +229,9 @@ impl Game {
         let (venue, level) = (self.venue, self.level.unwrap_or(1));
         if level < 10 {
             let odd_beyond_first = !(venue == 1 && level == 1) && level % 2 == 1;
-            if odd_beyond_first {
+            // nothing left to offer (the lists run out in venue 3): no
+            // empty upgrade window, straight to the next wedding
+            if odd_beyond_first && !crate::ui::shop_offers(app, venue, false).is_empty() {
                 app.screen = Screen::Shop { venue, after: crate::state::ShopAfter::ToLevel(venue, level) };
             } else {
                 app.screen = Screen::LevelIntro {

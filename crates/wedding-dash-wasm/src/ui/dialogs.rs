@@ -20,6 +20,31 @@ pub fn upgrade_cost(_id: i64, _items: &[crate::data::UpgradeItem]) -> i64 {
     // No cost exists anywhere in the binary or the Lua upgrade tables.
     0
 }
+/// The upgrades the shop offers now (FUN_00421440): the first three of the
+/// priority list that are not owned yet and whose prerequisite is owned.
+/// Career uses UpgradePriorityVenue%d, Endless ArcadeUpgradePriorityVenue%d.
+/// The career lists hold 17 upgrades for 24 shops: it ends up empty.
+pub fn shop_offers(app: &App, venue: u32, arcade: bool) -> Vec<i64> {
+    let priority: Vec<i64> = if arcade {
+        app.data.upgrades.priority_arcade.clone().unwrap_or_default()
+    } else {
+        app.data.upgrades.priority_career.get(&venue.to_string()).cloned().unwrap_or_default()
+    };
+    let owned: Vec<i64> =
+        app.player().map(|p| if arcade { p.arcade_upgrades.clone() } else { p.upgrades.clone() }).unwrap_or_default();
+    let items = &app.data.upgrades.items;
+    priority
+        .into_iter()
+        .filter(|id| !owned.contains(id))
+        .filter(|id| {
+            items
+                .iter()
+                .find(|i| i.description == format!("upgrade_{}", id))
+                .is_some_and(|item| item.prereq <= 0 || owned.contains(&item.prereq))
+        })
+        .take(3)
+        .collect()
+}
 /// Returns Some(id) if an upgrade was bought this frame.
 /// upgrade1.lua: longdialog bg, title (0,120), 3 row buttons
 /// (185,150/256/362, 425x100 item frames), click grants (UpgradeIt+SaveUpgrade).
@@ -31,31 +56,14 @@ pub fn draw_shop(ctx: &CanvasRenderingContext2d, app: &mut App, venue: u32, in_g
     // FUN_00421440: career uses UpgradePriorityVenue%d, arcade uses
     // ArcadeUpgradePriorityVenue%d; the in-game overlay only opens from
     // the arcade HUD button (FUN_00440310), so in_game means arcade here.
-    let priority: Vec<i64> = if in_game {
-        app.data.upgrades.priority_arcade.clone().unwrap_or_default()
-    } else {
-        app.data.upgrades.priority_career.get(&venue.to_string()).cloned().unwrap_or_default()
-    };
-    let owned: Vec<i64> =
-        app.player().map(|p| if in_game { p.arcade_upgrades.clone() } else { p.upgrades.clone() }).unwrap_or_default();
+    let offers = shop_offers(app, venue, in_game);
     let items = app.data.upgrades.items.clone();
     let mut bought: Option<i64> = None;
-    let mut shown = 0;
-    for id in &priority {
-        if owned.contains(id) {
-            continue;
-        }
+    for (shown, id) in offers.iter().enumerate() {
         let Some(item) = items.iter().find(|i| i.description == format!("upgrade_{}", id)) else {
             continue;
         };
-        if item.prereq > 0 && !owned.contains(&item.prereq) {
-            continue;
-        }
-        if shown >= 3 {
-            break;
-        }
         let y = 150.0 + shown as f64 * 106.0;
-        shown += 1;
         draw_image_rect(ctx, app, &item.icon, 185.0, y, 425.0, 100.0);
         let desc = app.t(&item.description);
         rich_text(ctx, &desc, 198.0, y + 34.0, 265.0, FONT_COMIC, 15.0, "#1a1a1a", false);

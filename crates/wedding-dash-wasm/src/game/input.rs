@@ -202,11 +202,12 @@ impl Game {
         // FUN_00432910 plate slot centers relative to serving table origin.
         // indices: 0 appetizer, 1 dinner, 2 cake
         match tier {
-            // capacity 7: counts 3/2/2 (FUN_00432910)
+            // capacity 7: the plate the first table upgrade adds is a
+            // dinner one (chef caps 2/3/2, FUN_00432d20)
             1 => &[
                 (0, (40.0, 85.0)),
                 (0, (40.0, 115.0)),
-                (0, (80.0, 129.0)),
+                (1, (80.0, 129.0)),
                 (1, (125.0, 138.0)),
                 (1, (170.0, 138.0)),
                 (2, (215.0, 138.0)),
