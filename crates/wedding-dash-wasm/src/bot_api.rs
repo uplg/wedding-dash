@@ -66,10 +66,14 @@ fn json_level(g: &Game) -> String {
 
 /// Start a career level directly, or the arcade level of `venue` when
 /// `level` is 0. The planning step is skipped and counted as
-/// `planning_correct` right answers (0-3). Returns false if it does not exist.
+/// `planning_correct` right answers (0-3); `seed` fixes the random draws.
+/// Returns false if it does not exist.
 #[wasm_bindgen]
-pub fn wd_start(venue: u32, level: u32, planning_correct: u32) -> bool {
+pub fn wd_start(venue: u32, level: u32, planning_correct: u32, seed: u32) -> bool {
     with_app(|app| {
+        // fixed seed + bot-owned clock: the same strategy replays identically
+        app.rng = 0x9E37_79B9_7F4A_7C15 ^ u64::from(seed);
+        app.time_ms = 0.0;
         let arcade = level == 0;
         let def = if arcade {
             app.data.arcade.iter().find(|l| l.venue == venue).cloned()

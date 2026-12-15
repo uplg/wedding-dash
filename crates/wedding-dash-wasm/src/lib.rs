@@ -85,7 +85,10 @@ fn step(shared: &Shared, ts: f64) {
     *last = ts;
     drop(last);
     let mut app = shared.app.borrow_mut();
-    app.time_ms += dt;
+    // a bot-driven level owns the clock (wd_advance), so runs are reproducible
+    if !app.bot_frozen {
+        app.time_ms += dt;
+    }
     // transform: logical 800x600 -> backing store
     let bw = app.canvas.width() as f64;
     let bh = app.canvas.height() as f64;

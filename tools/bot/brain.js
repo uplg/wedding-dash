@@ -77,7 +77,8 @@ export async function playLevel(m, venue, level, opts = {}) {
   const maxGameMs = opts.maxGameMs ?? 15 * 60 * 1000;
   const log = [];
   const say = (t, msg) => opts.verbose && log.push(`[${(t / 1000).toFixed(1)}s] ${msg}`);
-  if (!m.wd_start(venue, level, opts.planning ?? 3)) return { venue, level, status: 'NOLEVEL' };
+  m.wd_freeze(true);
+  if (!m.wd_start(venue, level, opts.planning ?? 3, opts.seed ?? venue * 100 + level)) return { venue, level, status: 'NOLEVEL' };
   if (opts.verbose) {
     // log clicks that the active waitress did not queue
     const raw = m;
@@ -94,7 +95,6 @@ export async function playLevel(m, venue, level, opts = {}) {
       },
     });
   }
-  m.wd_freeze(true);
   const pending = new Map(); // key -> game time it was ordered (avoid re-ordering)
   const recent = (key, t, ms) => pending.has(key) && t - pending.get(key) < ms;
   let s;
