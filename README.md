@@ -1,27 +1,27 @@
-# Wedding Dash — WebAssembly port
+# Wedding Dash: WebAssembly port
 
 A browser-playable port of **Wedding Dash** (PlayFirst, 2007), rebuilt in
 Rust on WebAssembly with a Canvas renderer. Same look, same music and
 sound effects, same 50 career weddings across 5 venues plus the Endless
-Reception mode — playable on desktop and mobile (mouse, touch and
+Reception mode: playable on desktop and mobile (mouse, touch and
 keyboard), in English or French.
 
 **▶ Play online:** https://uplg.github.io/wedding-dash/
 
 ## Features
 
-- **Career mode** — 50 weddings in 5 venues (Backyard, Grand Hotel
+- **Career mode**: 50 weddings in 5 venues (Backyard, Grand Hotel
   Ballroom, Cruise Ship, Island, Castle), with the full wedding-planning
   step, tutorials, comics between venues, and the upgrade shop after
   odd-numbered weddings.
-- **Endless Reception** — the arcade mode: survive as long as you can,
+- **Endless Reception**: the arcade mode: survive as long as you can,
   earn upgrades at each goal.
-- **Faithful gameplay** — seating and re-seating guests by their wishes,
+- **Faithful gameplay**: seating and re-seating guests by their wishes,
   chained serving bonuses, drinks and music requests, Quinn's champagne
   table and confetti blaster, wedding-day disasters to fix.
-- **English / French** — switchable from the main menu (saved
+- **English / French**: switchable from the main menu (saved
   preference, auto-detected on first launch).
-- **Portable saves** — progress lives in `localStorage`; an export code
+- **Portable saves**: progress lives in `localStorage`; an export code
   (main menu → *Save state*) transfers a profile to another device, and
   importing via `?save=<code>` in the URL restores it.
 
@@ -41,7 +41,7 @@ python3 -m http.server 8931 --directory web
 # → http://localhost:8931/
 ```
 
-Only a static file server is needed — the game runs fully client-side.
+Only a static file server is needed: the game runs fully client-side.
 After rebuilding, hard-refresh the browser (Cmd/Ctrl+Shift+R) to bypass
 the cached bundle.
 
@@ -49,11 +49,11 @@ the cached bundle.
 
 | Action | Mouse | Touch | Keyboard |
 |---|---|---|---|
-| Seat / reseat a guest | click-drag guest to a chair | drag | — |
-| Pick up / deliver food, gifts, drinks… | click the item, then the guest (or the couple table, DJ booth or dish bin) | same | — |
+| Seat / reseat a guest | click-drag guest to a chair | drag |: |
+| Pick up / deliver food, gifts, drinks… | click the item, then the guest (or the couple table, DJ booth or dish bin) | same |: |
 | Switch server (with 2 staff) | click a server sprite | tap a server | `Space` |
 | Pause | Pause button | tap | `Esc` or `P` |
-| Mute | Options dialog | — | `M` |
+| Mute | Options dialog |: | `M` |
 
 ## Layout
 
@@ -81,7 +81,7 @@ tools/              development scripts and project notes
 Profiles are stored in `localStorage` under the key
 `wedding-dash-wasm-v1` (progress per level, upgrades, earnings,
 language, volumes, mute, Endless high scores). Use **Save state** /
-**Restore state** on the main menu to move a profile between devices —
+**Restore state** on the main menu to move a profile between devices,
 or append `?save=<code>` to the game URL to import directly.
 
 A `?test=1` URL parameter opens an isolated sandbox profile (all levels
