@@ -13,6 +13,8 @@ mod data;
 mod game;
 mod screens;
 mod state;
+#[cfg(test)]
+mod tests;
 mod ui;
 
 use std::cell::RefCell;
