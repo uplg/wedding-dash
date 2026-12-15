@@ -6235,6 +6235,19 @@ impl Game {
         let tb = self.textbox_click.or(if self.note_bubble_open { Some((325.0, 500.0)) } else { None });
         let wine = if self.def.extra.use_wine_table.unwrap_or(0.0) > 0.5 { "[758,295]" } else { "null" };
         let cannon = if self.hint_enabled { "[162,515]" } else { "null" };
+        s.push_str("],\"chairs\":[");
+        {
+            let mut first_ch = true;
+            for (ti, t) in self.tables.iter().enumerate() {
+                let _ = ti;
+                for ci in 0..t.occupied.len() {
+                    let (ax, ay) = t.guest_anchor(ci);
+                    if !first_ch { s.push(','); }
+                    first_ch = false;
+                    s.push_str(&format!("{{\"ti\":{},\"ci\":{},\"ax\":{:.0},\"ay\":{:.0},\"tid\":{}}}", ti, ci, ax, ay, t.def.table_id));
+                }
+            }
+        }
         s.push_str(&format!(
             "],\"ready\":[{},{},{}],\"textbox\":{},\"tut\":{},\"stations\":{{\"wine\":{},\"dj\":[745,552],\"couple\":[340,150],\"dishbin\":[769,396],\"champagne\":[50,470],\"cannon\":{}}}}}",
             self.chef_ready[0], self.chef_ready[1], self.chef_ready[2],
