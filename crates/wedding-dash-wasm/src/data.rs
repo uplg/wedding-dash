@@ -20,26 +20,13 @@ pub struct LevelsFile {
 }
 
 #[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
 pub struct Basic {
     #[serde(rename = "basicSetting")]
     pub setting: Speeds,
-    #[serde(rename = "StatusWidget")]
-    pub status_widget: StatusWidget,
     #[serde(rename = "charImg")]
     pub char_img: Vec<Vec<String>>,
-    #[serde(rename = "charImgFrameNum")]
-    pub char_img_frame_num: Vec<Vec<f64>>,
-    #[serde(rename = "charImgClickArea")]
-    pub char_img_click_area: Vec<[f64; 4]>,
-    #[serde(rename = "headIcon")]
-    pub head_icon: Vec<String>,
     #[serde(rename = "guestHighlightImages")]
     pub guest_highlight_images: Vec<String>,
-    #[serde(rename = "headImage")]
-    pub head_image: Vec<Vec<String>>,
-    #[serde(rename = "bodyImage", default)]
-    pub body_image: Vec<Vec<String>>,
     #[serde(rename = "guestRequestTablePercent")]
     pub guest_request_table_percent: Vec<f64>,
 }
@@ -58,31 +45,6 @@ pub struct Speeds {
     pub quinn2: f64,
     #[serde(rename = "quinnSpeed3")]
     pub quinn3: f64,
-}
-
-#[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
-pub struct StatusWidget {
-    #[serde(rename = "bgX")]
-    pub bg_x: f64,
-    #[serde(rename = "bgY")]
-    pub bg_y: f64,
-    #[serde(rename = "meterX")]
-    pub meter_x: f64,
-    #[serde(rename = "meterY")]
-    pub meter_y: f64,
-    #[serde(rename = "levelX")]
-    pub level_x: f64,
-    #[serde(rename = "levelY")]
-    pub level_y: f64,
-    #[serde(rename = "scoreX")]
-    pub score_x: f64,
-    #[serde(rename = "scoreY")]
-    pub score_y: f64,
-    #[serde(rename = "goalX")]
-    pub goal_x: f64,
-    #[serde(rename = "goalY")]
-    pub goal_y: f64,
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -141,7 +103,6 @@ impl Settings {
 }
 
 #[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
 pub struct TableDef {
     #[serde(rename = "tableID")]
     pub table_id: i64,
@@ -149,7 +110,6 @@ pub struct TableDef {
     pub num_chairs: i64,
     pub x: f64,
     pub y: f64,
-    pub color: String,
     #[serde(rename = "tableImage")]
     pub table_image: String,
     #[serde(rename = "markImage")]
@@ -157,7 +117,6 @@ pub struct TableDef {
 }
 
 #[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
 pub struct GuestDef {
     #[serde(rename = "type")]
     pub guest_type: i64,
@@ -184,8 +143,6 @@ pub struct GuestDef {
     pub percent_request_coffee: f64,
     #[serde(rename = "percentRequestTissue", default)]
     pub percent_request_tissue: f64,
-    pub likes: Vec<i64>,
-    pub dislikes: Vec<i64>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -239,7 +196,6 @@ pub struct SelectionOpt {
 }
 
 #[derive(Debug, Deserialize, Clone)]
-#[allow(dead_code)]
 pub struct UpgradesDef {
     pub items: Vec<UpgradeItem>,
     pub priority_career: BTreeMap<String, Vec<i64>>,

@@ -48,11 +48,10 @@ impl Game {
         let extra_servers = tier(&[27, 28, 29]);
         let base_servers = def.extra.num_servers.unwrap_or(1.0) as i64;
         let total_servers = (base_servers.max(1) + extra_servers).clamp(1, 3);
-        let mk_server = |kind: ServerKind, tag: &str, color: char, home: (f64, f64), speed: f64, stype: i32| Server {
+        let mk_server = |kind: ServerKind, tag: &str, home: (f64, f64), speed: f64, stype: i32| Server {
             kind,
             server_type: stype,
             tag: tag.to_string(),
-            color,
             pos: home,
             home,
             speed,
@@ -62,14 +61,12 @@ impl Game {
             target: home,
             walking: false,
             flip: false,
-            anim: 0,
             just_fixed: false,
             idle_wait: false,
             idle_timer: 0.0,
             idle_home: home,
             work_until: 0.0,
             work_alert: None,
-            active_tasks_for_guest: 0,
             path: Vec::new(),
             path_target: home,
             cur_dest: None,
@@ -85,28 +82,27 @@ impl Game {
         let server_home = |i: usize| (630.0 + 50.0 * i as f64, 270.0);
         let mut servers: Vec<Server> = Vec::new();
         if use_flo {
-            servers.push(mk_server(ServerKind::Flo, "images/character/flo/flo", 'R', server_home(0), wspeed, 0));
+            servers.push(mk_server(ServerKind::Flo, "images/character/flo/flo", server_home(0), wspeed, 0));
         } else {
             servers.push(mk_server(
                 ServerKind::WaitressRed,
                 "images/character/Red/waitress_red",
-                'R',
                 server_home(0),
                 wspeed,
                 0,
             ));
         }
         let mut extra_kinds = [
-            (ServerKind::WaitressBlue, "images/character/Blue/waitress_blue", 'B'),
-            (ServerKind::Flo, "images/character/flo/flo", 'R'),
+            (ServerKind::WaitressBlue, "images/character/Blue/waitress_blue"),
+            (ServerKind::Flo, "images/character/flo/flo"),
         ]
         .into_iter();
         while (servers.len() as i64) < total_servers {
-            let (kind, tag, color) = extra_kinds.next().unwrap();
+            let (kind, tag) = extra_kinds.next().unwrap();
             let home = server_home(servers.len());
-            servers.push(mk_server(kind, tag, color, home, wspeed, 0));
+            servers.push(mk_server(kind, tag, home, wspeed, 0));
         }
-        let quinn = mk_server(ServerKind::QuinnKind, "images/character/Quinn/quinn", 'R', (116.0, 535.0), qspeed, 1);
+        let quinn = mk_server(ServerKind::QuinnKind, "images/character/Quinn/quinn", (116.0, 535.0), qspeed, 1);
         // planning food images (FUN_00451470 defaults + category setters)
         let mut food_images: [String; 9] = [
             "assets/images/food/app3full".into(),

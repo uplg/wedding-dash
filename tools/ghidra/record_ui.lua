@@ -1,4 +1,6 @@
--- Wedding Dash level extractor harness (Lua 5.0)
+-- Wedding Dash UI recorder (Lua 5.0): runs one script against host stubs
+-- and dumps every host call (lua-recordings/*.json).
+-- usage: lua50 record_ui.lua <script> <out.json> [preload.lua | allglobals]
 local env = getfenv(0)
 local ROOT = "/tmp/wd_extract/"
 local orig_loadfile = loadfile
