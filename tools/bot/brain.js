@@ -208,9 +208,20 @@ export async function playLevel(m, venue, level, opts = {}) {
       break;
     }
 
-    // 4. serving: plan a whole trip when the active waitress has nothing queued
-    const srv = s.servers[s.active];
-    if (srv && srv.q === 0 && !srv.busy) planTrip(m, s, srv, live, pending, t, say, opts);
+    // 4. serving: plan a whole trip for every idle waitress (the last
+    //    entry of s.servers is Quinn); switching works like the Space key
+    const waitresses = s.servers.length - 1;
+    for (let i = 0; i < waitresses; i++) {
+      const w = s.servers[i];
+      if (w.q !== 0 || w.busy) continue;
+      let cur = JSON.parse(m.wd_state());
+      for (let k = 0; k < waitresses && cur.active !== i; k++) {
+        m.wd_switch();
+        cur = JSON.parse(m.wd_state());
+      }
+      if (cur.active !== i) continue;
+      planTrip(m, cur, cur.servers[i], live, pending, t, say, opts);
+    }
 
     m.wd_advance(step);
   }

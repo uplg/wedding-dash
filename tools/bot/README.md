@@ -44,9 +44,10 @@ Runs are reproducible: each level uses a fixed seed and the bot owns the
 clock, so a pure refactor must give byte-identical results (compare
 `last-results.json` before/after).
 
-Current level of play (all upgrades): about 15 of the 50 weddings won, and
-Endless survives 10 to 15 minutes. Food chains stay short (the chef only
-holds 2-3 plates per course); that is the next thing to improve.
+Current level of play (all upgrades): 20 of the 50 weddings won, every
+waitress is driven (upgrades allow up to three), and Endless gets through
+several goals. Food chains stay short (the chef only holds 2-3 plates per
+course); that is the next thing to improve.
 
 Pointer actions go through the game's real input handlers
 (`on_mouse_down/move/up`), so hit-testing bugs show up as stalls.

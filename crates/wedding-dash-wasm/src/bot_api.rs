@@ -200,3 +200,9 @@ pub fn wd_overflows() -> String {
     with_app(|_| serde_json::to_string(&crate::ui::take_overflows()).unwrap_or_else(|_| "[]".into()))
         .unwrap_or_else(|| "[]".into())
 }
+
+/// Select the next waitress, like the Space key.
+#[wasm_bindgen]
+pub fn wd_switch() {
+    with_level(|app, g| g.switch_server(app));
+}
