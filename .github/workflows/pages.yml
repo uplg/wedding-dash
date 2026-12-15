@@ -86,8 +86,9 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('tools/bot/bun.lock') }}
 
       # Plays the 50 weddings (replaying each level's expert strategy) and the
-      # 5 Endless receptions headlessly: fails on any JS error / Rust panic
-      # before anything is deployed.
+      # 5 Endless receptions headlessly, then checks multi-touch handling with
+      # real input events: fails on any JS error / Rust panic before anything
+      # is deployed.
       - name: Playtest bot
         working-directory: tools/bot
         env:
@@ -95,6 +96,7 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run.mjs all e1 e2 e3 e4 e5 --best --parallel 4
+          bun touch.mjs
 
       - name: Assemble site
         run: |

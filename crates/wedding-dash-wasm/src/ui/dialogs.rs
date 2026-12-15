@@ -135,7 +135,7 @@ pub fn draw_options(ctx: &CanvasRenderingContext2d, app: &mut App) -> bool {
         let img = if on { "buttons/checkdown.png" } else { "buttons/checkup.png" };
         draw_image_rect(ctx, app, img, x, 310.0, 43.0, 43.0);
         draw_text_left(ctx, FONT_COMIC, 19.0, "#1a1a1a", x + 50.0, 332.0, &app.t(key));
-        if in_rect(app.hover, x, 310.0, 175.0, 43.0) && app.release.is_some() {
+        if app.release.is_some_and(|p| in_rect(p, x, 310.0, 175.0, 43.0)) {
             if i == 0 {
                 toggle_fullscreen(app);
             } else {
@@ -322,8 +322,7 @@ pub fn draw_help(ctx: &CanvasRenderingContext2d, app: &mut App, page: &mut usize
             84.0,
             66.0,
         );
-        hover
-            && app.release.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false)
+        app.release.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false)
             && app.down_pos.map(|p| in_rect(p, x, 497.0, 84.0, 66.0)).unwrap_or(false)
     };
     if pg > 0 && arrow(ctx, app, 330.0, "l") {

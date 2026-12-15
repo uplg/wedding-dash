@@ -17,6 +17,11 @@ overlay (menus, comics, map, planning, shop, help, scores, pause, end
 dialogs, Endless shop) in English and French, through the cheatmode-only
 `wd_goto` API.
 
+Input check: `bun touch.mjs` sends real pointer events (two fingers, right
+click) and hides the page: a second finger must neither move nor drop a
+dragged guest, and a hidden page pauses the level. Each step waits for its
+event to have gone through the game's handlers, not for a delay.
+
 Options: `--parallel N` (default 4), `--upgrades all|none|N` (owned upgrades,
 default all), `--chrome PATH` (or `CHROME=`), `--set k=v,...` (strategy
 knobs), `--search N`, `--best`, `--lang fr`, `--overflows`. Results also go to

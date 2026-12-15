@@ -63,6 +63,10 @@ registered on `localhost` unless the URL has `?sw=1`.
 | Pause | Pause button | tap | `Esc` or `P` |
 | Mute | Options dialog | – | `M` |
 
+One pointer plays at a time: while a finger is down, other fingers (or a
+resting palm) are ignored. Leaving the page (app switch, tab change,
+screen lock) pauses the level and silences the audio.
+
 ## Checks
 
 ```sh
@@ -74,6 +78,7 @@ cd ../../tools/bot && bun install                            # once
 bun run.mjs all --best          # plays the 50 weddings (~20 s): all at expert score
 bun run.mjs e1 e2 e3 e4 e5      # Endless receptions
 bun overflows.mjs               # every text of every screen/dialog fits (EN + FR)
+bun touch.mjs                   # multi-touch, right click, hidden page (real input events)
 bun screens.mjs                 # screenshots of every screen, EN + FR
 ```
 

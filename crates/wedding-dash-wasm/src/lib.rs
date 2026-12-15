@@ -55,8 +55,14 @@ fn schedule_frame(shared: &Rc<Shared>) {
 
 fn resize(app: &mut App) {
     let win = &app.window;
-    let iw = win.inner_width().ok().and_then(|v| v.as_f64()).unwrap_or(800.0);
-    let ih = win.inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(600.0);
+    // #wrap is the viewport minus the safe-area insets (status bar, home
+    // indicator, notch): the game must not sit under them
+    let wrap = win.document().and_then(|d| d.get_element_by_id("wrap"));
+    let (mut iw, mut ih) = wrap.map(|w| (w.client_width() as f64, w.client_height() as f64)).unwrap_or((0.0, 0.0));
+    if iw < 1.0 || ih < 1.0 {
+        iw = win.inner_width().ok().and_then(|v| v.as_f64()).unwrap_or(800.0);
+        ih = win.inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(600.0);
+    }
     let scale = (iw / W).min(ih / H);
     app.scale = scale;
     app.dpr = win.device_pixel_ratio().min(2.0);
@@ -66,6 +72,32 @@ fn resize(app: &mut App) {
     app.canvas.set_height((css_h * app.dpr) as u32);
     let _ = app.canvas.style().set_property("width", &format!("{css_w}px"));
     let _ = app.canvas.style().set_property("height", &format!("{css_h}px"));
+}
+
+/// End of the active press at `p`. After a touch nothing is hovered any
+/// more (there is no pointer left on screen), unlike a mouse.
+fn release_pointer(app: &mut App, p: (f64, f64), touch: bool) {
+    app.active_pointer = None;
+    app.mouse = p;
+    app.hover = p;
+    app.mouse_down = false;
+    app.release = Some(p);
+    if !app.options_open {
+        with_game(app, |app, g| g.on_mouse_up(app, p));
+    }
+    if touch {
+        clear_hover(app);
+    }
+}
+
+/// Nothing under the pointer: buttons and guests lose their highlight.
+/// `app.release` keeps its point, so this frame's click still lands.
+fn clear_hover(app: &mut App) {
+    const NOWHERE: (f64, f64) = (-1000.0, -1000.0);
+    app.hover = NOWHERE;
+    if !app.options_open {
+        with_game(app, |app, g| g.on_mouse_move(app, NOWHERE));
+    }
 }
 
 pub(crate) fn with_game<F: FnOnce(&mut App, &mut crate::game::Game)>(app: &mut App, f: F) {
@@ -269,6 +301,7 @@ pub fn start() {
             mouse: (0.0, 0.0),
             mouse_down: false,
             hover: (-100.0, -100.0),
+            active_pointer: None,
             press: None,
             down_pos: None,
             release: None,
@@ -328,16 +361,26 @@ pub fn start() {
             });
         }
 
-        // pointer events
+        // pointer events: one pointer drives the game at a time. Every
+        // other pointer (second finger, resting palm) is ignored from its
+        // press to its release, so it can neither move nor drop a drag.
         {
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
                 ev.prevent_default();
-                // a second finger must not start a new press mid-drag
-                if !ev.is_primary() {
+                let mouse = ev.pointer_type() == "mouse";
+                if mouse && ev.button() != 0 {
                     return;
                 }
                 let mut app = s.app.borrow_mut();
+                // while a pointer is pressing, further fingers are ignored.
+                // A mouse press or a first finger (primary: no other touch
+                // on screen) always takes over, so a release the browser
+                // never delivered cannot leave the game deaf.
+                if app.active_pointer.is_some() && !mouse && !ev.is_primary() {
+                    return;
+                }
+                app.active_pointer = Some(ev.pointer_id());
                 app.audio.ensure();
                 app.audio.preload_sfx(&app.assets);
                 let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
@@ -357,6 +400,9 @@ pub fn start() {
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
                 let mut app = s.app.borrow_mut();
+                if app.active_pointer.is_some_and(|id| id != ev.pointer_id()) {
+                    return;
+                }
                 let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
                 app.mouse = p;
                 app.hover = p;
@@ -370,58 +416,63 @@ pub fn start() {
             closure.forget();
         }
         {
+            // release, on the canvas or anywhere in the page (a release
+            // outside the canvas must still drop a dragged guest), and
+            // pointercancel (the system took the touch over): same handling
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
                 let mut app = s.app.borrow_mut();
+                if app.active_pointer != Some(ev.pointer_id()) {
+                    return;
+                }
                 let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
-                app.mouse = p;
-                app.hover = p;
-                app.mouse_down = false;
-                app.release = Some(p);
-                if !app.options_open {
-                    with_game(&mut app, |app, g| g.on_mouse_up(app, p));
-                }
-            }) as Box<dyn FnMut(PointerEvent)>);
-            let _ = canvas.add_event_listener_with_callback("pointerup", closure.as_ref().unchecked_ref());
-            closure.forget();
-            // window-level pointerup mirror: a release outside the canvas
-            // (still inside the page) must still drop/end the press.
-            // Inside releases fire twice; the second on_release is a no-op
-            // (dragged already cleared / same release point re-set).
-            let s2 = shared.clone();
-            let closure2 = Closure::wrap(Box::new(move |ev: PointerEvent| {
-                let mut app = s2.app.borrow_mut();
-                if app.mouse_down {
-                    let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
-                    app.mouse = p;
-                    app.hover = p;
-                    app.mouse_down = false;
-                    app.release = Some(p);
-                    if !app.options_open {
-                        with_game(&mut app, |app, g| g.on_mouse_up(app, p));
-                    }
-                }
+                release_pointer(&mut app, p, ev.pointer_type() != "mouse");
             }) as Box<dyn FnMut(PointerEvent)>);
             let win = web_sys::window().expect("window");
-            let _ = win.add_event_listener_with_callback("pointerup", closure2.as_ref().unchecked_ref());
-            closure2.forget();
+            let _ = win.add_event_listener_with_callback("pointerup", closure.as_ref().unchecked_ref());
+            let _ = win.add_event_listener_with_callback("pointercancel", closure.as_ref().unchecked_ref());
+            closure.forget();
         }
         {
+            // the mouse left the canvas: nothing is hovered any more
             let s = shared.clone();
-            let closure = Closure::wrap(Box::new(move |ev: PointerEvent| {
-                // treat interruption as a release so a dragged guest or
-                // captured button never stays stuck down
+            let closure = Closure::wrap(Box::new(move |_ev: PointerEvent| {
                 let mut app = s.app.borrow_mut();
-                let p = screens::canvas_css_point(&app, ev.client_x() as f64, ev.client_y() as f64);
-                app.mouse = p;
-                app.hover = p;
-                app.mouse_down = false;
-                app.release = Some(p);
-                if !app.options_open {
-                    with_game(&mut app, |app2, g| g.on_mouse_up(app2, p));
+                if !app.mouse_down {
+                    clear_hover(&mut app);
                 }
             }) as Box<dyn FnMut(PointerEvent)>);
-            let _ = canvas.add_event_listener_with_callback("pointercancel", closure.as_ref().unchecked_ref());
+            let _ = canvas.add_event_listener_with_callback("pointerleave", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+        {
+            // no browser menu over the game (right click, long press)
+            let closure = Closure::wrap(Box::new(move |ev: web_sys::Event| ev.prevent_default()) as Box<dyn FnMut(_)>);
+            let _ = canvas.add_event_listener_with_callback("contextmenu", closure.as_ref().unchecked_ref());
+            closure.forget();
+        }
+        {
+            // page hidden (app switch, tab change, screen lock): drop any
+            // press, pause a running level and silence the audio; the
+            // audio resumes when the page is back
+            let s = shared.clone();
+            let doc = document.clone();
+            let closure = Closure::wrap(Box::new(move || {
+                let mut app = s.app.borrow_mut();
+                if doc.hidden() {
+                    if app.active_pointer.is_some() || app.mouse_down {
+                        let p = app.mouse;
+                        release_pointer(&mut app, p, true);
+                    }
+                    if !app.bot_frozen {
+                        with_game(&mut app, |app2, g| g.pause_if_playing(app2));
+                    }
+                    app.audio.suspend();
+                } else {
+                    app.audio.resume();
+                }
+            }) as Box<dyn FnMut()>);
+            let _ = document.add_event_listener_with_callback("visibilitychange", closure.as_ref().unchecked_ref());
             closure.forget();
         }
         // keyboard

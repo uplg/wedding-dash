@@ -21,11 +21,17 @@
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
+    /* no pinch or double-tap zoom on the margins around the game either */
+    touch-action: none;
+    -webkit-touch-callout: none;
   }
+  /* the game area: the viewport minus the safe-area insets (status bar,
+     home indicator, notch); the canvas is sized from this box */
   #wrap {
-    position: fixed; inset: 0;
+    position: fixed;
+    top: env(safe-area-inset-top, 0px); right: env(safe-area-inset-right, 0px);
+    bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px);
     display: flex; align-items: center; justify-content: center;
-    min-height: 100dvh;
   }
   canvas#game {
     display: block;
