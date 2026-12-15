@@ -16,6 +16,11 @@ impl Game {
             self.update_particles(dt_ms);
             return;
         }
+        // the arcade upgrade dialog is modal: the reception waits behind it
+        if matches!(self.overlay, Some(Overlay::Shop { .. })) {
+            self.update_particles(dt_ms);
+            return;
+        }
         match self.state {
             STATE_PLAYING => self.main_tick(app, dt_ms),
             STATE_CELEBRATE => self.celebrate_tick(app, dt_ms),
@@ -78,10 +83,10 @@ impl Game {
         // cake table object (FUN_004026a0)
         self.cake_tick(app, dt_ms);
         // scheduled reseat events (list at +0xc34)
-        if let Some((time, gtype)) = self.scheduled.first().copied()
-            && t >= time
-        {
-            self.scheduled.remove(0);
+        // (not assumed sorted: level 4-8 lists 170s before 140s, which
+        // used to hold the 140s event back until 170s)
+        if let Some(i) = self.scheduled.iter().position(|&(time, _)| t >= time) {
+            let (_, gtype) = self.scheduled.remove(i);
             self.trigger_scheduled_reseat(app, gtype);
         }
         // tutorial timers (FUN_0041eb80)

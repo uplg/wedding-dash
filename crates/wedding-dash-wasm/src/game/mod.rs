@@ -181,7 +181,7 @@ pub struct Guest {
     pub pushed: Option<(i32, i32, i32, f64, i32)>, // +0x24c..+0x25c stack
     pub reseat_scheduled: bool, // +0x158 a level-scheduled reseat fires at the next course
     pub reseat_pending: bool, // +0x159 next update switches the guest to DESIRE_RESEAT
-    pub reseat_blocked: bool, // +0x15a no reseat request allowed (never set in the port)
+    pub reseat_blocked: bool, // +0x15a reseat-special done; only reset by the match game, which every level disables
     pub dance_fx_shown: bool, // +0x260 hearts burst shown before going to dance
     pub refresh_desire_fx: bool, // +0x268 replay the desire effect on the next patience tick
     pub special_uid: i32, // +0x264 registry uid (-1 none)

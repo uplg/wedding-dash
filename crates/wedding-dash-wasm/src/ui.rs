@@ -1159,11 +1159,6 @@ pub fn buy_upgrade(app: &mut App, id: i64) -> bool {
         _ => false,
     };
     if ok {
-        if let Screen::Game(g) = &mut app.screen
-            && g.arcade
-        {
-            g.arcade_upgrades_taken += 1;
-        }
         app.sfx("audio/sfx/wedding_planning_bonus.ogg");
         app.store_save();
     } else {

@@ -258,11 +258,15 @@ impl Game {
         let mt = self.guests[gi].match_type;
         let lt = left.map(|n| self.guests[n].guest_type as i32);
         let rt = right.map(|n| self.guests[n].guest_type as i32);
+        // same table rules as seat_guest: 100+id = at table id, 150+id = any
+        // table but id (the 150 form was previously always "incorrect")
+        let tid = self.tables[ti].def.table_id as i32;
         let correct = mt == -1
             || Some(mt) == lt
             || Some(mt) == rt
             || ((20..100).contains(&mt) && Some(mt - 20) != lt && Some(mt - 20) != rt)
-            || (mt >= 100 && mt - 100 == self.tables[ti].def.table_id as i32);
+            || ((100..150).contains(&mt) && mt - 100 == tid)
+            || (mt >= 150 && mt - 150 != tid);
         if primary || correct {
             self.guest_pop(gi);
             if correct {

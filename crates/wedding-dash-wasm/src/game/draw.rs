@@ -166,6 +166,11 @@ impl Game {
                 let venue = self.venue;
                 // One click buys and closes the shop (original flow)
                 let bought = draw_shop(&ctx, app, venue, true).map(|id| buy_upgrade(app, id)).unwrap_or(false);
+                // counted here: buy_upgrade cannot reach the game through
+                // app.screen (it is Screen::Taken while the game draws)
+                if bought && self.arcade {
+                    self.arcade_upgrades_taken += 1;
+                }
                 // upgrade1.lua chooseok button at (800,600) BR anchor
                 if bought
                     || script_button(
