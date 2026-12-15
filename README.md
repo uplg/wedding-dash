@@ -1,14 +1,34 @@
-# Wedding Dash — WASM remake
+# Wedding Dash — WebAssembly port
 
-A clean, faithful WebAssembly remake of **Wedding Dash** (PlayFirst /
-ImaginEngine, 2007), rebuilt from the original game files in `Game Files/`:
-the assets, the level scripts and the strings were extracted from the
-original packfile and re-implemented in Rust (edition 2024) targeting
-`wasm32-unknown-unknown`. Same art, same music and SFX, same 50 career
-levels + 5 Endless Reception levels, same tutorial scripts, same scoring
-structure — now in the browser, on desktop and on mobile (touch).
+A browser-playable port of **Wedding Dash** (PlayFirst, 2007), rebuilt in
+Rust on WebAssembly with a Canvas renderer. Same look, same music and
+sound effects, same 50 career weddings across 5 venues plus the Endless
+Reception mode — playable on desktop and mobile (mouse, touch and
+keyboard), in English or French.
 
-## Play
+**▶ Play online:** https://uplg.github.io/wedding-dash/
+
+## Features
+
+- **Career mode** — 50 weddings in 5 venues (Backyard, Grand Hotel
+  Ballroom, Cruise Ship, Island, Castle), with the full wedding-planning
+  step, tutorials, comics between venues, and the upgrade shop after
+  odd-numbered weddings.
+- **Endless Reception** — the arcade mode: survive as long as you can,
+  earn upgrades at each goal.
+- **Faithful gameplay** — seating and re-seating guests by their wishes,
+  chained serving bonuses, drinks and music requests, Quinn's champagne
+  table and confetti blaster, wedding-day disasters to fix.
+- **English / French** — switchable from the main menu (saved
+  preference, auto-detected on first launch).
+- **Portable saves** — progress lives in `localStorage`; an export code
+  (main menu → *Save state*) transfers a profile to another device, and
+  importing via `?save=<code>` in the URL restores it.
+
+## Build & run locally
+
+Requirements: [Rust](https://www.rust-lang.org/) (wasm32 target) and
+[`wasm-pack`](https://github.com/drager/wasm-pack).
 
 ```sh
 # build the WASM bundle into web/pkg/
@@ -21,93 +41,49 @@ python3 -m http.server 8931 --directory web
 # → http://localhost:8931/
 ```
 
-A statically hosted `web/` directory is enough (the game is fully
-client-side; saves live in `localStorage`). `trunk` also works:
-`trunk serve` from `web/` after pointing it at `pkg/`… the plain
-`wasm-pack` + static server flow above is the reference one.
+Only a static file server is needed — the game runs fully client-side.
+After rebuilding, hard-refresh the browser (Cmd/Ctrl+Shift+R) to bypass
+the cached bundle.
 
 ### Controls
 
 | Action | Mouse | Touch | Keyboard |
 |---|---|---|---|
-| Seat / reseat a guest | click-drag guest to a chair | drag (lifted above finger) | — |
-| Pick up / deliver food, gifts, drinks… | click the item, click the guest (or couple table / DJ / dish bin to drop off) | same | — |
-| Switch server (2+ servers) | click a server | tap a server | `Space` |
-| Pause | Pause button | tap | `Esc` / `P` |
+| Seat / reseat a guest | click-drag guest to a chair | drag | — |
+| Pick up / deliver food, gifts, drinks… | click the item, then the guest (or the couple table, DJ booth or dish bin) | same | — |
+| Switch server (with 2 staff) | click a server sprite | tap a server | `Space` |
+| Pause | Pause button | tap | `Esc` or `P` |
 | Mute | Options dialog | — | `M` |
-
-## Languages (i18n)
-
-English and French, switchable from the **top-left button on the main
-menu** (preference saved; auto-detected from the browser language on
-first launch). The French strings are the fan translation previously made
-for the Wine port on Minimir (`original-fr/strings.fr.xml`, recovered from
-the machine — see `tools/README.md`); English is the original
-`Game Files/assets/strings.xml`. Both are converted to JSON by
-`tools/prepare_assets.py` and baked into the WASM binary
-(`data/strings.{en,fr}.json`). Missing keys fall back to English.
-
-Fonts: the original `.mvec` vector fonts (Monotype Corsiva / Comic Book /
-Arial) are replaced by OFL metric-compatible webfonts (Allura, Comic Neue,
-system Arial) in `web/fonts/` — accents included.
 
 ## Layout
 
 ```
-Game Files/                     original game (exe, assets.pfp, strings.xml) — untouched reference
-original-fr/strings.fr.xml      French strings recovered from Minimir (/data/.../Jeux/Wedding Dash)
-tools/
-  prepare_assets.py             PFPK unpack + ZXML animation decoding + strings → JSON, OGG→AAC transcode
-  build_data.py                 level/script extraction dumps → data/levels.json
-  extract/                      the Lua 5.0 extraction harness (patched interpreter notes)
 crates/wedding-dash-wasm/
-  src/lib.rs                    entry, canvas loop, pointer/keyboard, resize
-  src/game.rs                   the level simulation (guests, servers, chef, problems, tutorial)
-  src/screens.rs                menus, metamap, intro + wedding planning, comics, shop…
-  src/ui.rs                     canvas helpers, rich text, buttons, options/help/scores dialogs
-  src/assets.rs                 asset index resolution + lazy ImageBitmap loading
-  src/audio.rs                  WebAudio SFX + looping music
-  src/state.rs                  screens, saves (localStorage), i18n
-  src/data.rs                   serde models for the extracted data
-  data/levels.json              50 career + 5 arcade levels, basic settings, planning, upgrades
-  data/anims.json               267 sprite animations decoded from the ZXML files
-  data/strings.{en,fr}.json
+  src/lib.rs        entry point, canvas loop, pointer/keyboard input
+  src/game.rs       the level simulation (guests, servers, chef, alerts, tutorials)
+  src/screens.rs    menus, level map, intro + wedding planning, comics, shop…
+  src/ui.rs         canvas helpers, rich text, buttons, dialogs
+  src/assets.rs     asset resolution and lazy image loading
+  src/audio.rs      WebAudio music and sound effects
+  src/state.rs      screens, profiles and saves (localStorage), i18n
+  src/data.rs       serde models for the game data
+  data/             levels, animations and strings (JSON, baked into the build)
 web/
-  index.html                    responsive shell (100dvh letterbox, touch-action none, PWA manifest)
-  assets/                       extracted images + AAC-transcoded audio, served statically
-  pkg/                          wasm-pack output (rebuild, not committed conceptually — safe to regenerate)
+  index.html        responsive shell (letterboxed 800×600, touch support, PWA manifest)
+  assets/           images, fonts and audio served statically
+  pkg/              wasm-pack output (regenerated by the build)
+tools/              development scripts and project notes
+.github/            GitHub Pages deployment (builds and publishes web/ on every push to main)
 ```
-
-## How the original data was recovered
-
-* `assets.pfp` is a PlayFirst **PFPK** packfile (trivial index: count,
-  then name/offset/size per entry) — 1305 files: PNG/JPG art, OGG audio,
-  sprite-sheet XMLs wrapped in **ZXML** (zlib), fonts, and Lua 5.0
-  bytecode scripts.
-* The level scripts (`game{v}.{n}.lua`, `arcade{n}.lua`,
-  `LevelManager.lua`, `LevelDefines.lua`, `basicSetting.lua`…) are
-  **Lua 5.0.0 bytecode** (the Windows build's opcode enum differs from
-  stock 5.0.3 by four removed opcodes). `tools/extract/` documents the
-  small patched Lua 5.0.3 interpreter (32-bit `size_t`/instruction
-  loading + opcode remapping to 5.0.0 numbering) used to *execute* every
-  level script against a recording stub of the engine's host functions,
-  dumping exact level data: tables, guests (tolerances, likes/dislikes,
-  match requests), scores, timers, music, Quinn events, reseating
-  schedules, and the tutorial state machines (actions recorded by
-  executing them against the same stubs).
-* Wedding-planning (`selection*.lua`) and upgrade (`upgrades.lua`) data
-  were extracted the same way.
-* Audio is transcoded OGG Vorbis → AAC/M4A at build time (Safari cannot
-  play OGG Vorbis): `tools/prepare_assets.py` (needs `ffmpeg`).
-
-Gameplay constants that lived only in the original C++ engine (base
-point values, chair layout, problem scheduling details) were
-re-implemented to match the observable behaviour described by the
-in-game help/strings and calibrated against the per-level pass/expert
-goals. Everything data-driven (levels, guests, tutorials, planning
-answers, upgrades, texts, art, music) is the original content.
 
 ## Saves
 
-`localStorage` key `wedding-dash-wasm-v1`: player profiles (progress,
-upgrades, earnings), language, volumes, mute, Endless high scores.
+Profiles are stored in `localStorage` under the key
+`wedding-dash-wasm-v1` (progress per level, upgrades, earnings,
+language, volumes, mute, Endless high scores). Use **Save state** /
+**Restore state** on the main menu to move a profile between devices —
+or append `?save=<code>` to the game URL to import directly.
+
+A `?test=1` URL parameter opens an isolated sandbox profile (all levels
+completed, cheat shortcuts enabled) for trying out any level quickly;
+it never touches the real save slot.
