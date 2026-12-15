@@ -311,6 +311,39 @@ pub struct Assets {
     images: Rc<RefCell<HashMap<String, Option<ImageBitmap>>>>,
     requested: Rc<RefCell<HashSet<String>>>,
     window: Window,
+    /// background preload queue (see `preload_all_images`)
+    background: Rc<RefCell<std::collections::VecDeque<String>>>,
+    in_flight: Rc<std::cell::Cell<usize>>,
+}
+
+/// Background preloads run at most this many fetches at once, so images
+/// the current screen asks for (fetched immediately) are not starved.
+const BACKGROUND_FETCHES: usize = 6;
+
+/// Start background fetches up to the limit; each completion pulls the next.
+fn pump_background(
+    window: &Window,
+    images: &Rc<RefCell<HashMap<String, Option<ImageBitmap>>>>,
+    requested: &Rc<RefCell<HashSet<String>>>,
+    queue: &Rc<RefCell<std::collections::VecDeque<String>>>,
+    in_flight: &Rc<std::cell::Cell<usize>>,
+) {
+    while in_flight.get() < BACKGROUND_FETCHES {
+        let Some(file) = queue.borrow_mut().pop_front() else { return };
+        if !requested.borrow_mut().insert(file.clone()) {
+            continue; // already fetched on demand
+        }
+        in_flight.set(in_flight.get() + 1);
+        let (window, images, requested, queue, in_flight) =
+            (window.clone(), images.clone(), requested.clone(), queue.clone(), in_flight.clone());
+        let url = format!("assets/{file}");
+        spawn_local(async move {
+            let bmp = load_image_bitmap(&window, &url).await;
+            images.borrow_mut().insert(file_key(&url), bmp);
+            in_flight.set(in_flight.get() - 1);
+            pump_background(&window, &images, &requested, &queue, &in_flight);
+        });
+    }
 }
 
 fn norm(p: &str) -> String {
@@ -338,6 +371,8 @@ impl Assets {
             images: Rc::new(RefCell::new(HashMap::new())),
             requested: Rc::new(RefCell::new(HashSet::new())),
             window,
+            background: Rc::new(RefCell::new(std::collections::VecDeque::new())),
+            in_flight: Rc::new(std::cell::Cell::new(0)),
         }
     }
 
@@ -430,26 +465,29 @@ impl Assets {
 
     /// Kick off loading every animation sheet, so characters never
     /// pop in/out invisible while walking (original loads eagerly).
+    /// Queue every animation sheet for background loading, ahead of the
+    /// other images: walking characters must not pop in mid-level.
     pub fn preload_sheets(&self) {
-        let mut paths: Vec<String> = Vec::new();
-        for a in self.anims.values() {
-            if let Some(s) = &a.sheet {
-                paths.push(s.clone());
-            }
-        }
-        for p in paths {
-            self.request(&p);
-        }
+        let sheets: Vec<String> =
+            self.anims.values().filter_map(|a| a.sheet.as_deref()).filter_map(|s| self.resolve(s)).collect();
+        self.queue_background(sheets);
     }
 
-    /// Kick off loading every indexed image (png/jpg).
+    /// Queue every indexed image (png/jpg) for background loading, like
+    /// the original's eager load, without competing with on-demand images.
     pub fn preload_all_images(&self) {
-        let keys: Vec<String> = self.index.keys().cloned().collect();
-        for k in keys {
-            if k.ends_with(".png") || k.ends_with(".jpg") || k.ends_with(".jpeg") {
-                self.request(&k);
-            }
-        }
+        let files: Vec<String> = self
+            .index
+            .iter()
+            .filter(|(k, _)| k.ends_with(".png") || k.ends_with(".jpg") || k.ends_with(".jpeg"))
+            .map(|(_, v)| v.clone())
+            .collect();
+        self.queue_background(files);
+    }
+
+    fn queue_background(&self, files: Vec<String>) {
+        self.background.borrow_mut().extend(files);
+        pump_background(&self.window, &self.images, &self.requested, &self.background, &self.in_flight);
     }
 }
 

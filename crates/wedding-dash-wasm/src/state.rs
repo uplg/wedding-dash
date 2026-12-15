@@ -402,6 +402,10 @@ impl App {
     }
     pub fn apply_lang(&mut self, lang: Lang) {
         self.i18n.lang = lang;
+        // keep <html lang> in step (screen readers, browser translation)
+        if let Some(el) = self.window.document().and_then(|d| d.document_element()) {
+            let _ = el.set_attribute("lang", lang.code());
+        }
         self.save.lang = Some(lang.code().to_string());
         self.store_save();
     }
