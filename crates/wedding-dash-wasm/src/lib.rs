@@ -342,6 +342,10 @@ pub fn start() {
             let _ = input.style().set_property("border-radius", "6px");
             let _ = input.style().set_property("padding", "4px 8px");
             let _ = input.style().set_property("background", "rgba(255,255,255,0.92)");
+            // the page disables text selection; on iOS that can make an
+            // input refuse typing unless it opts back in
+            let _ = input.style().set_property("-webkit-user-select", "text");
+            let _ = input.style().set_property("user-select", "text");
             let _ = document.body().map(|b| b.append_child(input));
         }
         app.name_input = name_input;
