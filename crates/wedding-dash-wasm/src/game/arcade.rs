@@ -62,8 +62,6 @@ impl Game {
             percent_request_resit: 0.0,
             percent_request_coffee: 0.0,
             percent_request_tissue: 0.0,
-            likes: vec![],
-            dislikes: vec![],
         });
         if let Some(attrs) = ls1.get("guestAttributes") {
             let range = |key: &str, app: &mut App| -> Option<f64> {

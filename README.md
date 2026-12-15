@@ -57,11 +57,11 @@ registered on `localhost` unless the URL has `?sw=1`.
 
 | Action | Mouse | Touch | Keyboard |
 |---|---|---|---|
-| Seat / reseat a guest | click-drag guest to a chair | drag |: |
-| Pick up / deliver food, gifts, drinks… | click the item, then the guest (or the couple table, DJ booth or dish bin) | same |: |
+| Seat / reseat a guest | click-drag guest to a chair | drag | – |
+| Pick up / deliver food, gifts, drinks… | click the item, then the guest (or the couple table, DJ booth or dish bin) | same | – |
 | Switch server (with 2 staff) | click a server sprite | tap a server | `Space` |
 | Pause | Pause button | tap | `Esc` or `P` |
-| Mute | Options dialog |: | `M` |
+| Mute | Options dialog | – | `M` |
 
 ## Checks
 

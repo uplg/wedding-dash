@@ -873,3 +873,8 @@ FUN_00443160(game,dt) in main tick = chef + item tables update?; FUN_004026a0 sp
   FUN_00451470) drawn at reveal behind the option buttons.
   Planning tip text: Lua x=370 is the box CENTER under kHAlignCenter
   (box 242..497 inside the balloon body 255..561 at TL (255,330)).
+- Guest likes/dislikes (level data) are dead in the original too: the
+  creator FUN_00457070 copies them into guest +0x1a4/+0x1b0 lists
+  (FUN_00454e00/FUN_00454e80), but only the guest ctor/dtor/copy
+  (FUN_0042bae0, FUN_0042c470, FUN_00432910, FUN_00433a20) touch those
+  offsets. Matching uses matchType only, so the port drops both fields.

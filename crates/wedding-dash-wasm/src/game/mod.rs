@@ -334,9 +334,9 @@ pub enum TaskDest {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 // DrinkTable mirrors the original's station id 1305 (Quinn's table); the
 // port never targets it but the arrive/abort branches are kept for parity.
-#[allow(dead_code)]
 pub enum StationKind {
     ChefTable,
+    #[allow(dead_code)]
     DrinkTable,
     WineTable,
     CoupleTable,
@@ -388,13 +388,10 @@ pub enum ServerKind {
     QuinnKind,
 }
 
-// color/anim/active_tasks_for_guest mirror original object fields (+offsets)
-#[allow(dead_code)]
 pub struct Server {
     pub kind: ServerKind,
     pub server_type: i32, // +0x100: 0 waitress, 1 Quinn
     pub tag: String,
-    pub color: char,
     pub pos: (f64, f64),
     pub home: (f64, f64),
     pub speed: f64, // +0xf0 px/s
@@ -404,15 +401,13 @@ pub struct Server {
     pub target: (f64, f64),
     pub walking: bool,
     pub flip: bool,
-    pub anim: i32,             // +0x108
     pub just_fixed: bool,      // byte +0x10c
     pub idle_wait: bool,       // byte +0x1cc
     pub idle_timer: f64,       // +0x1c0
     pub idle_home: (f64, f64), // +0x1c4/+0x1c8
     pub work_until: f64,       // Quinn fix timer (waitress update work)
     pub work_alert: Option<i32>,
-    pub active_tasks_for_guest: i32, // not used (guest+0x200 counter instead)
-    pub path: Vec<(f64, f64)>,       // FUN_00430440 waypoint deque
+    pub path: Vec<(f64, f64)>, // FUN_00430440 waypoint deque
     pub path_target: (f64, f64),
     pub cur_dest: Option<(f64, f64)>, // dest point frozen at dequeue (FUN_004300f0)
     /// guest position when cur_dest was computed for a guest task: if the

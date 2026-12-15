@@ -64,15 +64,7 @@ fn names() {
 }
 
 fn table(id: i64, mark: &str) -> TableDef {
-    TableDef {
-        table_id: id,
-        num_chairs: 4,
-        x: 0.0,
-        y: 0.0,
-        color: String::new(),
-        table_image: String::new(),
-        mark_image: mark.into(),
-    }
+    TableDef { table_id: id, num_chairs: 4, x: 0.0, y: 0.0, table_image: String::new(), mark_image: mark.into() }
 }
 
 #[test]

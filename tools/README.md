@@ -45,3 +45,30 @@ python3 tools/build_data.py \
   --levels-dir /tmp/levels --basic /tmp/basic.json \
   --selection /tmp/selection_all.json --upgrades /tmp/upgrades.json
 ```
+
+## `ghidra/`: reverse-engineering notes and helpers
+
+`NOTES.md` is the reference for the port: fields, state machines and
+formulas of `Wedding Dash.exe`, keyed by function address
+(`FUN_xxxxxxxx`, also quoted in the Rust sources). The rest supports it:
+
+- `functions.tsv`, `strings.tsv`, `classes.txt`, `rtti.json`: index of
+  the binary (functions, strings, MSVC RTTI classes with their vtables),
+  from `scripts/DumpIndex.java` and `parse_rtti.py`.
+- `gen_seeds.py` → `seeds.txt` (vtable methods and constructors), then
+  `closure.py` decompiles their callees transitively; `summarize.py`
+  lists strings, constants and field offsets per function. The
+  decompiled output (`decompiled/`) is not committed.
+- `scripts/`: Ghidra headless scripts (`DecompileBatch`, `XrefTo`,
+  `DisasmRange`, `DumpIndex`). Run them with an absolute `-scriptPath`:
+  `analyzeHeadless <project dir> WeddingDash -process -noanalysis
+  -readOnly -scriptPath "$PWD/tools/ghidra/scripts" -postScript XrefTo.java 0x537098`.
+- `record_ui.lua` + `lua-recordings/`: each UI script (menus, dialogs,
+  comics, high scores…) run against host stubs, every host call recorded
+  with its parent container: the source for screen layouts.
+
+## `bot/`: headless playtest bot
+
+Plays the game in headless Chrome through the cheatmode automation API:
+see [bot/README.md](bot/README.md).
+
