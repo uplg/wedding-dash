@@ -112,8 +112,7 @@ pub fn draw_main_menu(app: &mut App) {
         FONT_SCRIPT,
         BURGUNDY,
     ) {
-        let code = app.export_save_code();
-        let _ = app.window.prompt_with_message_and_default(&app.t("savestate_code"), &code);
+        open_code_dialog(app, false);
     }
     if button(
         &ctx,
@@ -124,12 +123,8 @@ pub fn draw_main_menu(app: &mut App) {
         20.0,
         FONT_SCRIPT,
         BURGUNDY,
-    ) && let Ok(Some(code)) = app.window.prompt_with_message_and_default(&app.t("restorestate_prompt"), "")
-        && app.import_save_code(&code)
-    {
-        let loc = app.window.location();
-        let _ = loc.set_search("");
-        let _ = loc.reload();
+    ) {
+        open_code_dialog(app, true);
     }
     if let Some(p) = app.player() {
         let welcome = app.t_args("ui.dialog.highscores.global.welcome.label", &[&p.name.clone()]);
@@ -401,4 +396,46 @@ pub fn submit_name(app: &mut App, raw: &str) -> bool {
 }
 pub fn is_name_screen(app: &App) -> bool {
     matches!(app.screen, Screen::EnterName { .. })
+}
+
+/// Save-code dialog: shows the code to copy, or asks for one to restore.
+/// It is an HTML overlay (index.html, `wdCodeDialog`) rather than the
+/// browser's prompt(), which an installed iOS app cannot type into.
+fn open_code_dialog(app: &App, restore: bool) {
+    use wasm_bindgen::{JsCast, JsValue};
+    let opts = js_sys::Object::new();
+    let set = |key: &str, value: JsValue| {
+        let _ = js_sys::Reflect::set(&opts, &key.into(), &value);
+    };
+    set("restore", restore.into());
+    set("title", app.t(if restore { "restorestate_prompt" } else { "savestate_code" }).into());
+    set("value", if restore { String::new() } else { app.export_save_code() }.into());
+    set("aux", app.t(if restore { "restorestate_paste" } else { "savestate_copy" }).into());
+    set("auxDone", app.t("savestate_copied").into());
+    set("invalid", app.t("restorestate_invalid").into());
+    set("ok", app.t("common.ok.label").into());
+    set("cancel", app.t("common.cancel.label").into());
+    let window = app.window.clone();
+    let Some(open) =
+        js_sys::Reflect::get(&window, &"wdCodeDialog".into()).ok().and_then(|f| f.dyn_into::<js_sys::Function>().ok())
+    else {
+        return;
+    };
+    let Some(answer) = open.call1(&JsValue::NULL, &opts).ok().and_then(|p| p.dyn_into::<js_sys::Promise>().ok()) else {
+        return;
+    };
+    if !restore {
+        return;
+    }
+    // resolves with the code once it is valid and confirmed (null: cancelled)
+    wasm_bindgen_futures::spawn_local(async move {
+        if let Ok(code) = wasm_bindgen_futures::JsFuture::from(answer).await
+            && let Some(code) = code.as_string()
+            && crate::state::import_save_code(&window, &code)
+        {
+            let loc = window.location();
+            let _ = loc.set_search("");
+            let _ = loc.reload();
+        }
+    });
 }

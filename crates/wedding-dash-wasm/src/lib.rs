@@ -359,6 +359,15 @@ pub fn start() {
         });
         BOT_APP.with(|b| *b.borrow_mut() = Some(shared.app.clone()));
 
+        // save-code check for the restore dialog (index.html)
+        {
+            let closure = Closure::wrap(
+                Box::new(|code: String| state::decode_save_code(&code).is_some()) as Box<dyn Fn(String) -> bool>
+            );
+            let _ = js_sys::Reflect::set(&window, &"wdValidSaveCode".into(), closure.as_ref());
+            closure.forget();
+        }
+
         // credits text preload
         {
             let shared2 = shared.clone();
@@ -491,7 +500,12 @@ pub fn start() {
             let s = shared.clone();
             let closure = Closure::wrap(Box::new(move |ev: KeyboardEvent| {
                 let mut app = s.app.borrow_mut();
-                if screens::is_name_screen(&app) {
+                // typing in a text field (player name, save code) is not a shortcut
+                let typing = ev
+                    .target()
+                    .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                    .is_some_and(|e| matches!(e.tag_name().as_str(), "INPUT" | "TEXTAREA"));
+                if typing || screens::is_name_screen(&app) {
                     return;
                 }
                 // slot18 debug keys (FUN_00445f20) when cheatmode is on

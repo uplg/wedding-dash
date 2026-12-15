@@ -9,14 +9,20 @@
 <title>Wedding Dash</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
   @font-face { font-family: 'Allura'; src: url('fonts/Allura.ttf'); font-display: swap; }
   @font-face { font-family: 'Comic Neue'; src: url('fonts/ComicNeue.ttf'); font-display: swap; }
   @font-face { font-family: 'Comic Neue'; font-weight: 700; src: url('fonts/ComicNeue-Bold.ttf'); font-display: swap; }
+  /* installed on iOS the screen is taller than the page (status bar): the
+     gradient must not repeat below it (a light band at the bottom), so it
+     is painted once and its last colour fills whatever is left */
+  html { background: #16081c; }
   html, body {
     margin: 0; padding: 0; height: 100%; overflow: hidden;
-    background: radial-gradient(120% 120% at 50% 0%, #5b2a52 0%, #2a0e2e 55%, #16081c 100%);
+  }
+  body {
+    background: radial-gradient(120% 120% at 50% 0%, #5b2a52 0%, #2a0e2e 55%, #16081c 100%) no-repeat #16081c;
     font-family: 'Comic Neue', 'Comic Sans MS', cursive;
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
@@ -53,13 +59,97 @@
     text-align: center; padding: 0 24px;
     pointer-events: none;
   }
+  /* save-code dialog (wdCodeDialog below) */
+  #code-dialog {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; box-sizing: border-box;
+    background: rgba(22, 8, 28, .72);
+    touch-action: manipulation;
+  }
+  #code-dialog[hidden] { display: none; }
+  #code-dialog .panel {
+    width: min(520px, 100%); box-sizing: border-box; padding: 18px 20px;
+    background: #fff6e6; color: #3a1030; border: 3px solid #b8894a; border-radius: 14px;
+    box-shadow: 0 12px 48px rgba(0,0,0,.55);
+    font-size: 17px;
+  }
+  #code-dialog p { margin: 0 0 12px; }
+  #code-dialog textarea {
+    display: block; width: 100%; height: 7.5em; box-sizing: border-box; resize: none;
+    padding: 8px; border: 2px solid #8a7a5a; border-radius: 8px; background: #fff;
+    font: 14px/1.35 ui-monospace, Menlo, monospace; word-break: break-all;
+    -webkit-user-select: text; user-select: text;
+  }
+  #code-dialog .note { min-height: 1.3em; margin: 8px 0 0; color: #a02020; font-size: 15px; }
+  #code-dialog .note.done { color: #1f7a3a; }
+  #code-dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+  #code-dialog button {
+    min-width: 96px; min-height: 44px; padding: 8px 16px;
+    font: inherit; font-weight: 700; color: #4c1736;
+    background: linear-gradient(#ffe08a, #f0b840); border: 2px solid #a87820; border-radius: 10px;
+  }
+  #code-dialog button:active { background: #e0a830; }
+  #code-dialog #code-aux { margin-right: auto; }
 </style>
 </head>
 <body>
 <div id="wrap"><canvas id="game" width="800" height="600"></canvas></div>
 <div id="rotate-hint">↻ Tournez votre appareil — Rotate your device</div>
 <div id="loading">Chargement… / Loading…</div>
+<div id="code-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="code-title">
+  <div class="panel">
+    <p id="code-title"></p>
+    <textarea id="code-text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <p class="note" id="code-note" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" id="code-aux"></button>
+      <button type="button" id="code-cancel"></button>
+      <button type="button" id="code-ok"></button>
+    </div>
+  </div>
+</div>
 <script type="module">
+  // Save-code dialog, opened by the game (main menu: Save State / Restore
+  // State). A page dialog instead of prompt(): an installed iOS app cannot
+  // type into prompt(). Export: shows `value` with a Copy button. Restore:
+  // empty field with a Paste button; resolves with the code once the game
+  // accepts it (wdValidSaveCode), or with null when cancelled.
+  window.wdCodeDialog = ({ restore, title, value, aux, auxDone, invalid, ok, cancel }) => new Promise((resolve) => {
+    const $ = (id) => document.getElementById(id);
+    const box = $('code-dialog'), text = $('code-text'), note = $('code-note');
+    $('code-title').textContent = title;
+    text.value = value; text.readOnly = !restore;
+    const say = (msg, done = false) => { note.textContent = msg; note.classList.toggle('done', done); };
+    say('');
+    $('code-aux').textContent = aux; $('code-ok').textContent = ok; $('code-cancel').textContent = cancel;
+    $('code-cancel').hidden = !restore;
+    // Paste needs the async clipboard API; without it the field still takes a manual paste
+    $('code-aux').hidden = restore && !navigator.clipboard?.readText;
+    const close = (answer) => { box.hidden = true; text.blur(); resolve(answer); };
+    $('code-cancel').onclick = () => close(null);
+    $('code-ok').onclick = () => {
+      if (!restore) return close(null);
+      const code = text.value.trim();
+      if (window.wdValidSaveCode?.(code)) close(code);
+      else say(invalid);
+    };
+    $('code-aux').onclick = async () => {
+      try {
+        if (restore) { text.value = (await navigator.clipboard.readText()).trim(); say(''); }
+        else {
+          text.focus(); text.select();
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text.value);
+          else document.execCommand('copy');
+          say(auxDone, true);
+        }
+      } catch { text.focus(); text.select(); } // refused: the field is selected for a manual copy/paste
+    };
+    text.oninput = () => say('');
+    box.hidden = false;
+    if (restore) text.focus(); else { text.focus(); text.select(); }
+  });
+
   // BUILD is replaced by the commit id at deploy (.github/workflows):
   // both the JS glue and the .wasm get it as a query, so a new deploy is
   // never served from a stale cache. 'dev' keeps plain URLs locally (the

@@ -29,7 +29,13 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.message || e).split('\n')[0]));
 const save = { lang: 'en', music_volume: 0, sfx_volume: 0, muted: true, current_player: 'Bot', cheatmode: true, arcade_scores: [],
   players: [{ name: 'Bot', completed: {}, lifetime_earned: 0, spent: 0, upgrades: [], seen_intro_comic: true, rules_seen: [] }] };
-await page.evaluateOnNewDocument((s) => localStorage.setItem('wedding-dash-wasm-v1', JSON.stringify(s)), save);
+// seeded once per tab: the save-code check below reloads the page and must
+// find what the game restored, not this profile again
+await page.evaluateOnNewDocument((s) => {
+  if (sessionStorage.getItem('wd-seeded')) return;
+  sessionStorage.setItem('wd-seeded', '1');
+  localStorage.setItem('wedding-dash-wasm-v1', JSON.stringify(s));
+}, save);
 await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
 await page.evaluate(async () => {
   window.__m = await import('/pkg/wedding_dash_wasm.js');
@@ -131,7 +137,37 @@ await hide(true);
 check('hidden page drops the press', same(await where(), home), JSON.stringify(await where()));
 check('hidden page pauses the level', (await state()).paused === true);
 await hide(false);
+await after('pointerup', () => c.end()); // the finger of the interrupted drag
 check('still paused when the page is back', (await state()).paused === true);
+
+// save codes (main menu): page dialogs, not prompt() (an installed iOS app
+// cannot type into prompt()). Save State shows the code; Restore State
+// refuses a wrong code, and a valid one is restored after a reload.
+const open = () => page.waitForSelector('#code-dialog:not([hidden])');
+const closed = () => page.waitForSelector('#code-dialog[hidden]', { hidden: true });
+const field = (v) => page.evaluate((v) => { const t = document.getElementById('code-text'); if (v !== undefined) { t.value = v; t.dispatchEvent(new Event('input')); } return t.value; }, v);
+await page.evaluate(() => window.__m.wd_goto('menu', 0, 0));
+await frame();
+await tap(307, 491); // Save State (212,469 190x44)
+await open();
+const code = await field();
+const decoded = JSON.parse(Buffer.from(code, 'base64url').toString('utf8'));
+check('Save State shows the save code', decoded.current_player === 'Bot', code.slice(0, 24) + '…');
+await page.tap('#code-ok');
+await closed();
+await tap(509, 491); // Restore State (414,469 190x44)
+await open();
+await field('not-a-code');
+await page.tap('#code-ok');
+const note = await page.$eval('#code-note', (e) => e.textContent);
+const stillOpen = await page.$eval('#code-dialog', (e) => !e.hidden);
+check('Restore State refuses a wrong code and says so', note.length > 0 && stillOpen, JSON.stringify({ note, stillOpen, errors }));
+decoded.current_player = 'Restored';
+decoded.players[0].name = 'Restored';
+await field(Buffer.from(JSON.stringify(decoded)).toString('base64url'));
+await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.tap('#code-ok')]);
+const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('wedding-dash-wasm-v1')).current_player);
+check('a valid code is restored after the reload', restored === 'Restored', restored);
 check('no JS error', errors.length === 0, errors.join(' | '));
 
 await browser.close();

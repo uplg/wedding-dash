@@ -343,19 +343,7 @@ impl App {
     }
     /// Import a save code into the REAL save slot; returns true on success.
     pub fn import_save_code(&self, code: &str) -> bool {
-        let Some(bytes) = b64url_decode(code.trim()) else { return false };
-        let Ok(text) = String::from_utf8(bytes) else { return false };
-        let Ok(data) = serde_json::from_str::<SaveData>(&text) else { return false };
-        if data.players.is_empty() {
-            return false;
-        }
-        if let Some(storage) = self.window.local_storage().ok().flatten()
-            && let Ok(s) = serde_json::to_string(&data)
-        {
-            let _ = storage.set_item("wedding-dash-wasm-v1", &s);
-            return true;
-        }
-        false
+        import_save_code(&self.window, code)
     }
     pub fn load_save(&self) -> SaveData {
         // ?save=<code> import (transfer from another device): decode
@@ -445,6 +433,24 @@ pub fn b64url_encode(data: &[u8]) -> String {
         }
     }
     out
+}
+
+/// The save a code holds, if it is a valid one (with at least a player).
+pub fn decode_save_code(code: &str) -> Option<SaveData> {
+    let text = String::from_utf8(b64url_decode(code.trim())?).ok()?;
+    let data = serde_json::from_str::<SaveData>(&text).ok()?;
+    (!data.players.is_empty()).then_some(data)
+}
+
+/// Write the save of a code into the REAL save slot; true on success.
+pub fn import_save_code(window: &web_sys::Window, code: &str) -> bool {
+    let Some(data) = decode_save_code(code) else { return false };
+    if let Some(storage) = window.local_storage().ok().flatten()
+        && let Ok(s) = serde_json::to_string(&data)
+    {
+        return storage.set_item("wedding-dash-wasm-v1", &s).is_ok();
+    }
+    false
 }
 
 /// base64url decode (padding optional)
