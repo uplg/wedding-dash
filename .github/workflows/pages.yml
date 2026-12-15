@@ -8,45 +8,40 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   # one deploy at a time; PR checks run in their own group
   group: ${{ github.event_name == 'pull_request' && format('checks-{0}', github.ref) || 'pages' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CARGO_TERM_COLOR: always
+  # incremental artifacts only bloat the cache in CI
+  CARGO_INCREMENTAL: 0
+
 jobs:
-  build:
+  # Lint + native unit tests, in parallel with the build/playtest job.
+  check:
+    name: Lint and unit tests
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
-      - name: Install Rust (stable, wasm32 target)
+      - name: Install Rust (stable, wasm32 target, clippy)
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
           components: clippy
 
-      - name: Install wasm-pack
-        uses: taiki-e/install-action@v2
+      # Registry + target dir, keyed on toolchain, Cargo.lock and this job;
+      # only main saves (PRs restore main's cache instead of piling up their own)
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
         with:
-          tool: wasm-pack
+          workspaces: crates/wedding-dash-wasm -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Cache Cargo registry + build artifacts
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            crates/wedding-dash-wasm/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('crates/wedding-dash-wasm/Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
-
-      - name: Lint (clippy, warnings are errors)
+      - name: Clippy (warnings are errors)
         working-directory: crates/wedding-dash-wasm
         run: cargo clippy --target wasm32-unknown-unknown --release -- -D warnings
 
@@ -54,19 +49,52 @@ jobs:
         working-directory: crates/wedding-dash-wasm
         run: cargo test
 
+  # WASM build, then the playtest bot on that build, then the Pages artifact.
+  build:
+    name: Build and playtest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust (stable, wasm32 target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust build (+ wasm-pack's wasm-bindgen / wasm-opt downloads)
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/wedding-dash-wasm -> target
+          cache-directories: ~/.cache/.wasm-pack
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
       - name: Build WASM package
         working-directory: crates/wedding-dash-wasm
         run: wasm-pack build --release --target web --out-dir ../../web/pkg
 
-      # Plays the 50 weddings + 5 Endless receptions headlessly (~30 s):
-      # fails on any JS error / Rust panic before anything is deployed.
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Cache Bun packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('tools/bot/bun.lock') }}
+
+      # Plays the 50 weddings (replaying each level's expert strategy) and the
+      # 5 Endless receptions headlessly: fails on any JS error / Rust panic
+      # before anything is deployed.
       - name: Playtest bot
         working-directory: tools/bot
         env:
           CHROME: /usr/bin/google-chrome
         run: |
-          npm ci
-          node run.mjs all e1 e2 e3 e4 e5 --parallel 4 --best
+          bun install --frozen-lockfile
+          bun run.mjs all e1 e2 e3 e4 e5 --best --parallel 4
 
       - name: Assemble site
         run: |
@@ -80,12 +108,6 @@ jobs:
           sed -i "s|const BUILD = 'dev';|const BUILD = '${GITHUB_SHA::7}';|" _site/index.html
           grep -q "const BUILD = '${GITHUB_SHA::7}'" _site/index.html
 
-      - name: Configure Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v6
-        with:
-          enablement: true
-
       - name: Upload site artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
@@ -93,9 +115,12 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
+    needs: [check, build]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

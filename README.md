@@ -31,7 +31,7 @@ keyboard), in English or French.
 ## Build & run locally
 
 Requirements: [Rust](https://www.rust-lang.org/) (wasm32 target) and
-[`wasm-pack`](https://github.com/drager/wasm-pack).
+[`wasm-pack`](https://github.com/drager/wasm-pack); [Bun](https://bun.sh) and Chrome for the playtest tools.
 
 ```sh
 # build the WASM bundle into web/pkg/
@@ -70,11 +70,11 @@ cd crates/wedding-dash-wasm
 cargo test                                                   # unit tests (native)
 cargo clippy --target wasm32-unknown-unknown --release -- -D warnings
 
-cd ../../tools/bot && npm install                            # once
-node run.mjs all --best          # plays the 50 weddings (~20 s): all at expert score
-node run.mjs e1 e2 e3 e4 e5      # Endless receptions
-node overflows.mjs               # every text of every screen/dialog fits (EN + FR)
-node screens.mjs                 # screenshots of every screen, EN + FR
+cd ../../tools/bot && bun install                            # once
+bun run.mjs all --best          # plays the 50 weddings (~20 s): all at expert score
+bun run.mjs e1 e2 e3 e4 e5      # Endless receptions
+bun overflows.mjs               # every text of every screen/dialog fits (EN + FR)
+bun screens.mjs                 # screenshots of every screen, EN + FR
 ```
 
 The bot drives the game through a small automation API that only exists
@@ -82,9 +82,10 @@ when the save has cheatmode on; runs are reproducible (fixed seed per
 level, bot-owned clock), so a pure refactor must give identical results.
 See [tools/bot/README.md](tools/bot/README.md).
 
-CI (`.github/workflows/pages.yml`) runs clippy, the unit tests and the
-bot on every push and pull request; a push to `main` then deploys to
-GitHub Pages.
+CI (`.github/workflows/pages.yml`) runs two jobs in parallel on every
+push and pull request, lint + unit tests and build + playtest bot (Rust
+build cache via `Swatinem/rust-cache`, Bun for the bot); a push to `main`
+then deploys to GitHub Pages.
 
 ## Layout
 
