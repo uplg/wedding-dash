@@ -68,8 +68,14 @@ fn resize(app: &mut App) {
     app.dpr = win.device_pixel_ratio().min(2.0);
     let css_w = (W * scale).round();
     let css_h = (H * scale).round();
-    app.canvas.set_width((css_w * app.dpr) as u32);
-    app.canvas.set_height((css_h * app.dpr) as u32);
+    // called every frame (see step): only touch the canvas when its size
+    // changes, as setting width/height clears it
+    let (pw, ph) = ((css_w * app.dpr) as u32, (css_h * app.dpr) as u32);
+    if app.canvas.width() == pw && app.canvas.height() == ph {
+        return;
+    }
+    app.canvas.set_width(pw);
+    app.canvas.set_height(ph);
     let _ = app.canvas.style().set_property("width", &format!("{css_w}px"));
     let _ = app.canvas.style().set_property("height", &format!("{css_h}px"));
 }
@@ -120,6 +126,10 @@ fn step(shared: &Shared, ts: f64) {
     *last = ts;
     drop(last);
     let mut app = shared.app.borrow_mut();
+    // the game area can change size without a `resize` event: an installed
+    // iOS app settles its safe-area insets after the first layout, and the
+    // canvas kept the first, taller size (its bottom cut off the screen)
+    resize(&mut app);
     // a bot-driven level owns the clock (wd_advance), so runs are reproducible
     if !app.bot_frozen {
         app.time_ms += dt;
