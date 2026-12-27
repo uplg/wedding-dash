@@ -17,6 +17,11 @@ impl Game {
         }
         if g.reseat_pending {
             g.reseat_pending = false;
+            if !self.roll_reseat_wish(app, gi) {
+                // nobody else to sit next to: the guest stays put
+                self.guest_pop(gi);
+                return UPD_NONE;
+            }
             app.sfx("audio/sfx/ready_to_switch_seats.ogg");
             let g = &mut self.guests[gi];
             g.special_threshold = g.match_time;

@@ -431,6 +431,7 @@ impl Game {
             textbox_click: None,
             note_bubble_timer: 0.0,
             note_text: app.t(&format!("noteText{}.{}", venue, level.unwrap_or(1))),
+            reseat_asker: None,
             hint_enabled: def.settings.f("blaster", 0.0) > 0.5,
             hint_timer: 0.0,
             hint_flash: 0.0,

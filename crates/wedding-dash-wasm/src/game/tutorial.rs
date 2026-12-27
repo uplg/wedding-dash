@@ -2,6 +2,15 @@
 
 use super::*;
 
+/// Name of a guest type, taken from its help page entry ("<b>Name</b><br>…").
+fn guest_name(app: &App, guest_type: i64) -> String {
+    const HELP: [&str; 10] =
+        ["allison", "betty", "chloe", "diane", "al", "bob", "chuck", "derek", "uncleernie", "auntethel"];
+    let Some(who) = usize::try_from(guest_type).ok().and_then(|i| HELP.get(i)) else { return String::new() };
+    let entry = app.t(&format!("help_guest_{who}"));
+    entry.split("</b>").next().unwrap_or("").replace("<b>", "")
+}
+
 impl Game {
     pub fn tut_emit(&mut self, app: &mut App, cond: &str, code: i32) {
         // FUN_0041fb80 dispatcher (current step triggers only)
@@ -52,6 +61,11 @@ impl Game {
         let a = &call.args;
         let num = |i: usize| a.get(i).and_then(|v| v.as_f64()).unwrap_or(0.0);
         let s = |i: usize| a.get(i).and_then(|v| v.as_str()).unwrap_or("").to_string();
+        // %1% / %2%: who asks to change seats, and to sit with whom
+        let names = self.reseat_asker.map(|gi| {
+            let g = &self.guests[gi];
+            [guest_name(app, g.guest_type), guest_name(app, i64::from(g.match_type))]
+        });
         let Some(tut) = &mut self.tut else { return };
         match call.name.as_str() {
             "PauseCook" => tut.pause_cook = true,
@@ -91,7 +105,11 @@ impl Game {
             "TextBox" => {
                 // FUN_0041e6c0: show + tutorial_window.ogg (tut+100)
                 let dur = num(3);
-                tut.textbox = Some((num(0), num(1), app.t(&s(2)), 0.0, dur));
+                let text = match &names {
+                    Some([who, with]) => app.t_args(&s(2), &[who, with]),
+                    None => app.t(&s(2)),
+                };
+                tut.textbox = Some((num(0), num(1), text, 0.0, dur));
                 app.sfx("audio/sfx/tutorial_window.ogg");
             }
             "HideTextBox" => tut.textbox = None,

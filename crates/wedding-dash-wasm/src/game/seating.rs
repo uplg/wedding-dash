@@ -235,6 +235,37 @@ impl Game {
         }
     }
 
+    /// New wish of a guest who asks to change seats: someone seated who is
+    /// not already beside them and has a free chair next to them. (Their
+    /// queue wish is usually met by now, it would ask for nothing.)
+    /// Returns false when there is no such person.
+    pub(super) fn roll_reseat_wish(&mut self, app: &mut App, gi: usize) -> bool {
+        let Some((ti, ci)) = self.guests[gi].chair else { return false };
+        let beside =
+            [ci as i32 - 1, ci as i32 + 1].map(|c| self.guest_at_chair(ti, c).map(|n| self.guests[n].guest_type));
+        let free = |t: usize, c: i32| c >= 0 && matches!(self.tables[t].occupied.get(c as usize), Some(None));
+        let picks: Vec<i64> = self
+            .guests
+            .iter()
+            .enumerate()
+            .filter(|&(i, g)| {
+                i != gi
+                    && !matches!(g.desire, DESIRE_POSTCAKE | DESIRE_DANCE)
+                    && !beside.contains(&Some(g.guest_type))
+                    && g.chair.is_some_and(|(t, c)| free(t, c as i32 - 1) || free(t, c as i32 + 1))
+            })
+            .map(|(_, g)| g.guest_type)
+            .collect();
+        if picks.is_empty() {
+            return false;
+        }
+        let wish = picks[app.rand_range(0, picks.len() as i64 - 1) as usize];
+        self.guests[gi].match_type = wish as i32;
+        self.guests[gi].match_icon = None; // the face follows from match_type
+        self.reseat_asker = Some(gi);
+        true
+    }
+
     /// FUN_0044a630 reseat evaluation (desire 7 guests). `primary` = the dropped guest.
     pub fn reseat_eval(&mut self, app: &mut App, gi_opt: Option<usize>, primary: bool) {
         let Some(gi) = gi_opt else { return };

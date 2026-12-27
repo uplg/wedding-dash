@@ -769,13 +769,14 @@ pub struct Game {
     pub textbox_click: Option<(f64, f64)>, // debug dump: tutorial textbox center
     pub note_bubble_timer: f64,            // +0x151c
     pub note_text: String,
-    pub hint_enabled: bool,            // +0x1500
-    pub hint_timer: f64,               // +0x14f0
-    pub hint_flash: f64,               // +0x14fc
-    pub last_guest_fx: bool,           // +0x1509
+    pub reseat_asker: Option<usize>, // last guest who asked to change seats (named in the tutorial box)
+    pub hint_enabled: bool,          // +0x1500
+    pub hint_timer: f64,             // +0x14f0
+    pub hint_flash: f64,             // +0x14fc
+    pub last_guest_fx: bool,         // +0x1509
     pub planning_reward_pending: bool, // +0x14e9
-    pub planning_bonus_points: i64,    // +0x14ec
-    pub food_images: [String; 9],      // game +0x1458 planning food images
+    pub planning_bonus_points: i64,  // +0x14ec
+    pub food_images: [String; 9],    // game +0x1458 planning food images
     pub couple_speech: Option<(String, f64)>,
     pub last_couple_speech_at: f64,
     pub scheduled: Vec<(f64, i64)>, // reseat schedule (time, guestType)
