@@ -156,6 +156,8 @@ pub const SPEAKER_WIRE_POS: (f64, f64) = (633.0, 538.0);
 /// Menu panel (+0xa98): setPos(700,10,-1), menu.png 99x130; three item
 /// icons at relative (0,30),(35,26),(70,22) (FUN_00435090 loop).
 pub const MENU_POS: (f64, f64) = (700.0, 10.0);
+/// "Last Guest" sign (73x100), left of the queue and above Quinn's table.
+pub const LAST_GUEST_SIGN: (f64, f64) = (2.0, 312.0);
 /// Dance floor anchor (+0xaf4): setPos(600,365,-1); spot bases in
 /// FUN_00446490: first dancer (fx-10+rand%6+col*40, fy+130+row*40),
 /// partner (fx-15+col*40, fy+80+row*40).

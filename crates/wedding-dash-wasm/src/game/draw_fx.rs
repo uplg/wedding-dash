@@ -2,7 +2,39 @@
 
 use super::*;
 
+/// Request balloon for the patience left (0..1): green (the `*_reseat`
+/// images) for music and drinks, white for everything else. A reseat request
+/// is white too, like the seating wish in the queue.
+fn balloon_image(desire: i32, frac: f64) -> &'static str {
+    let green = matches!(desire, DESIRE_MUSIC | DESIRE_DRINK);
+    match (frac, green) {
+        (f, true) if f < 1.0 / 3.0 => "images/guestbubble_alert_reseat.png",
+        (f, false) if f < 1.0 / 3.0 => "images/guestbubble_alert0003.png",
+        (f, true) if f < 2.0 / 3.0 => "images/guestbubble_warning_reseat.png",
+        (f, false) if f < 2.0 / 3.0 => "images/guestbubble_warning.png",
+        (_, true) => "images/guestbubble_normal_reseat.png",
+        (_, false) => "images/guestbubble_normal.png",
+    }
+}
+
 impl Game {
+    /// Where a guest wants to sit, as an icon: the neighbour's face (crossed
+    /// out by the caller when it is to be avoided), the table's mark or
+    /// "alone". Endless guests carry no `match_icon`: it follows from their
+    /// match type.
+    fn wish_icon(&self, app: &App, g: &Guest) -> String {
+        g.match_icon
+            .clone()
+            .or_else(|| match g.match_type {
+                mt @ 0..=9 => app.data.basic.char_img.get(mt as usize).and_then(|v| v.first()).cloned(),
+                mt @ 100..=149 => {
+                    self.tables.iter().find(|t| t.def.table_id as i32 == mt - 100).map(|t| t.def.mark_image.clone())
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| "images/heart.png".into())
+    }
+
     pub(super) fn draw_balloons(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d) {
         for gi in 0..self.guests.len() {
             let g = &self.guests[gi];
@@ -85,10 +117,10 @@ impl Game {
                     DESIRE_CAKE => Some(g.food_images[8].clone()),
                     DESIRE_MUSIC => Some("images/food/item_list.png".into()),
                     DESIRE_DRINK => Some("images/food/wineglass_icon.png".into()),
-                    DESIRE_RESEAT => Some("images/guestbubble_alert_reseat.png".into()),
+                    DESIRE_RESEAT => Some(self.wish_icon(app, g)),
                     DESIRE_TISSUE => Some("images/tissuesIcon.png".into()),
                     DESIRE_COFFEE => Some("images/coffeeIcon.png".into()),
-                    DESIRE_MATCH => Some("images/guestbubble_alert_reseat.png".into()),
+                    DESIRE_MATCH => Some("images/heart.png".into()),
                     _ => None,
                 };
                 if let Some(icon) = icon_opt
@@ -110,28 +142,13 @@ impl Game {
                         icon_img.is_some()
                     };
                     if !icon_ready {
-                        app.assets.request(&icon);
+                        // (an anim's image is its sheet; also retries a failed load)
+                        let sheet = app.assets.anim(&icon).and_then(|a| a.sheet.as_deref());
+                        app.assets.request(sheet.unwrap_or(&icon));
                     } else {
                         let frac =
                             if g.patience_max > 0.0 { (g.patience / g.patience_max).clamp(0.0, 1.0) } else { 1.0 };
-                        let reseat = matches!(g.desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
-                        let balloon = if frac < 1.0 / 3.0 {
-                            if reseat {
-                                "images/guestbubble_alert_reseat.png"
-                            } else {
-                                "images/guestbubble_alert0003.png"
-                            }
-                        } else if frac < 2.0 / 3.0 {
-                            if reseat {
-                                "images/guestbubble_warning_reseat.png"
-                            } else {
-                                "images/guestbubble_warning.png"
-                            }
-                        } else if reseat {
-                            "images/guestbubble_normal_reseat.png"
-                        } else {
-                            "images/guestbubble_normal.png"
-                        };
+                        let balloon = balloon_image(g.desire, frac);
                         let (ball_x, ball_y) = (gx - regx - 10.0, gy - regy - 45.0);
                         draw_image(ctx, app, balloon, ball_x, ball_y);
                         let (bcx, bcy) = (ball_x + 21.0, ball_y + 21.0);
@@ -150,67 +167,40 @@ impl Game {
                                 ih * scale,
                             );
                         }
+                        if g.desire == DESIRE_RESEAT && (20..100).contains(&g.match_type) {
+                            draw_image_rect(ctx, app, "images/cross.png", bcx - 18.0, bcy - 18.0, 36.0, 36.0);
+                        }
                     }
                 }
             } else if g.spawned {
                 // queue balloon (FUN_00429680): stage = patience/(max/3)
-                // 0 alert / 1 warning / 2 normal; reseat variants when the
-                // desire is music(5)/drink(6)/reseat(7)
+                // 0 alert / 1 warning / 2 normal
                 let frac = if g.patience_max > 0.0 { (g.patience / g.patience_max).clamp(0.0, 1.0) } else { 1.0 };
-                let reseat = matches!(g.desire, DESIRE_MUSIC | DESIRE_DRINK | DESIRE_RESEAT);
-                let balloon = if frac < 1.0 / 3.0 {
-                    if reseat { "images/guestbubble_alert_reseat.png" } else { "images/guestbubble_alert0003.png" }
-                } else if frac < 2.0 / 3.0 {
-                    if reseat { "images/guestbubble_warning_reseat.png" } else { "images/guestbubble_warning.png" }
-                } else if reseat {
-                    "images/guestbubble_normal_reseat.png"
-                } else {
-                    "images/guestbubble_normal.png"
-                };
+                let balloon = balloon_image(g.desire, frac);
                 // Only show the balloon once its icon can be drawn
                 // (never an empty white bubble); icons are centered.
                 let draw_balloon = |ctx: &CanvasRenderingContext2d, app: &App| {
                     draw_image_rect(ctx, app, balloon, bx, by, 42.0, 42.0);
                 };
                 let mut icon_drawn = false;
-                if let Some(icon) = &g.match_icon {
-                    if let Some(anim) = app.assets.anim(icon) {
-                        let sheet_ready = anim.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false);
-                        if sheet_ready {
-                            draw_balloon(ctx, app);
-                            draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
-                            icon_drawn = true;
-                        } else if let Some(s) = anim.sheet.as_deref() {
-                            app.assets.request(s);
-                        }
-                    } else if let Some(img) = app.assets.image(icon) {
-                        // static table-mark logos (item_mark*.png) are not anims
-                        draw_balloon(ctx, app);
-                        let (iw, ih) = (img.width() as f64, img.height() as f64);
-                        draw_image_rect(ctx, app, icon, bx + 21.0 - iw / 2.0, by + 21.0 - ih / 2.0, iw, ih);
-                        icon_drawn = true;
+                let icon = self.wish_icon(app, g);
+                if let Some(anim) = app.assets.anim(&icon) {
+                    let Some(sheet) = anim.sheet.as_deref() else { continue };
+                    if app.assets.image(sheet).is_none() {
+                        app.assets.request(sheet);
                     } else {
-                        app.assets.request(icon);
-                    }
-                } else if let Some(mt) = Some(g.match_type) {
-                    if (0..=9).contains(&mt) {
-                        if let Some(icon) = app.data.basic.char_img.get(mt as usize).and_then(|v| v.first())
-                            && let Some(anim) = app.assets.anim(icon)
-                        {
-                            let sheet_ready =
-                                anim.sheet.as_deref().map(|s| app.assets.image(s).is_some()).unwrap_or(false);
-                            if sheet_ready {
-                                draw_balloon(ctx, app);
-                                draw_anim(ctx, app, icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
-                            }
-                        }
-                    } else if app.assets.image("images/heart.png").is_some() {
                         draw_balloon(ctx, app);
-                        draw_image_rect(ctx, app, "images/heart.png", bx + 21.0 - 15.0, by + 21.0 - 15.0, 30.0, 30.0);
+                        draw_anim(ctx, app, &icon, bx + 21.0, by + 21.0, app.time_ms + g.anim_off, false);
                         icon_drawn = true;
-                    } else {
-                        app.assets.request("images/heart.png");
                     }
+                } else if let Some(img) = app.assets.image(&icon) {
+                    // static icons (table marks, heart) are not anims
+                    draw_balloon(ctx, app);
+                    let (iw, ih) = (img.width() as f64, img.height() as f64);
+                    draw_image_rect(ctx, app, &icon, bx + 21.0 - iw / 2.0, by + 21.0 - ih / 2.0, iw, ih);
+                    icon_drawn = true;
+                } else {
+                    app.assets.request(&icon);
                 }
                 // Anti-companion guests (stored matchType 20..99) carry
                 // the forbidden symbol over their face icon for as long

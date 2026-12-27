@@ -117,12 +117,27 @@ impl Game {
         if self.quinn.queue.len() >= maxq.saturating_sub(1).max(1) {
             return false;
         }
-        if self.quinn.queue.back() == Some(&TaskDest::Alert(uid)) {
+        // one trip fixes the alert: a second click on it adds nothing
+        let task = TaskDest::Alert(uid);
+        if self.quinn.current == Some(task) || self.quinn.queue.contains(&task) {
             return false;
         }
         self.quinn.queue.push_back(TaskDest::Alert(uid));
         self.spawn_checkmark(&TaskDest::Alert(uid));
         true
+    }
+    /// Forget Quinn's trips to alerts that no longer exist (fixed or over
+    /// meanwhile): there is no place left to walk to, she goes on with her
+    /// next task or straight home.
+    fn drop_gone_alert_tasks(&mut self) {
+        let alerts = &self.alerts;
+        let gone = |d: &TaskDest| matches!(d, TaskDest::Alert(uid) if !alerts.iter().any(|a| a.uid == *uid));
+        self.quinn.queue.retain(|d| !gone(d));
+        if self.quinn.current.as_ref().is_some_and(gone) {
+            self.quinn.current = None;
+            self.quinn.cur_dest = None;
+            self.quinn.path.clear();
+        }
     }
     /// FUN_0044b360 alert click: FUN_00430950(*(game+0xb70)=Quinn, item).
     /// FUN_0043e740 station enqueue: FUN_00430950(*(game+0xb6c)=active
@@ -601,6 +616,7 @@ impl Game {
                     return;
                 }
             }
+            self.drop_gone_alert_tasks();
             if self.quinn.current.is_none() {
                 if let Some(dest) = self.quinn.queue.pop_front() {
                     self.begin_task(app, true, 0, dest);
@@ -635,6 +651,7 @@ impl Game {
                 // FUN_00430440 tail: Quinn arrival sets byte +0x10c
                 self.quinn.just_fixed = true;
                 self.on_task_arrive_quinn(app, dest);
+                self.drop_gone_alert_tasks();
                 if let Some(next) = self.quinn.queue.pop_front() {
                     self.begin_task(app, true, 0, next);
                 }

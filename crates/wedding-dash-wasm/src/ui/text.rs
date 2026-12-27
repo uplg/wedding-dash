@@ -54,7 +54,7 @@ pub(super) fn ascent_px(font_family: &str, _size: f64, line_h: f64) -> f64 {
         .with(|cell| {
             cell.borrow().get(key).and_then(|fm| {
                 let (a, d) = (fm.ascent_units.abs() as f64, fm.descent_units.abs() as f64);
-                (a + d > 0.0).then(|| a / (a + d))
+                (a + d > 0.0).then_some(a / (a + d))
             })
         })
         .unwrap_or(0.75);

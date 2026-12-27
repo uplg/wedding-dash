@@ -302,6 +302,7 @@ impl Game {
                 24.0,
             );
         }
+        self.draw_last_guest_sign(app, ctx);
         // seated guests drawn AFTER tables (guests are game-root children
         // added at creation, after the tables from the ctor): anchor
         // Y = boundsY1 + chairH/2 + 9 puts the seated frame's head above
@@ -378,6 +379,21 @@ impl Game {
         if let Some(gi) = dragging {
             self.draw_guest(app, ctx, gi, 0.0);
         }
+    }
+
+    /// "Last Guest" sign beside the queue, from the moment the level's last
+    /// guest has arrived (career only: Endless has no last guest). Queueing
+    /// guests stand in front of it.
+    fn draw_last_guest_sign(&self, app: &App, ctx: &CanvasRenderingContext2d) {
+        if !self.last_guest_fx {
+            return;
+        }
+        let (x, y) = LAST_GUEST_SIGN;
+        draw_image(ctx, app, "images/lastguest.png", x, y);
+        // text inside the board's ornaments (image (6,12) 61x36)
+        let text = app.t("lastGuestSign");
+        let size = fit_font_size(ctx, &text, 61.0, 36.0, FONT_ARIAL, 14.0);
+        rich_text_box(ctx, &text, x + 6.0, y + 12.0, 61.0, 36.0, FONT_ARIAL, size, "#1a1a1a", true, true);
     }
 
     pub(super) fn draw_guest(&mut self, app: &mut App, ctx: &CanvasRenderingContext2d, gi: usize, lift: f64) {

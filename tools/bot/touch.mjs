@@ -168,6 +168,32 @@ await page.evaluate((x, y) => window.__m.wd_click(x, y), seated.x, seated.y + 26
 lv = await advanceUntil((s) => carried(s).includes('gift'), 120);
 check('a tap on the table in front of a guest goes to that guest', carried(lv).includes('gift'), JSON.stringify(carried(lv)));
 
+// a second click on a disaster Quinn is already going to must not queue
+// another trip: once it was fixed she walked to the middle of the room
+await page.evaluate(() => window.__m.wd_start(1, 5, 3, 7));
+const fire = await page.evaluate(() => {
+  const m = window.__m;
+  const get = () => JSON.parse(m.wd_state());
+  for (let t = 0; t < 180000; t += 250) {
+    const s = get();
+    if (s.screen !== 'game') return null;
+    if (s.textbox) m.wd_click(...s.textbox);
+    const a = s.alerts.find((x) => x.active && x.cat === 2000);
+    if (a) {
+      m.wd_click(...a.click);
+      m.wd_advance(200);
+      m.wd_click(...a.click);
+      return { queued: get().servers.at(-1).q };
+    }
+    const g = s.guests.find((x) => x.vis && x.desire === 0 && x.table < 0 && x.phase === -2);
+    const c = g && s.chairs.find((x) => x.occ < 0);
+    if (c) m.wd_drag((g.hb[0] + g.hb[2]) / 2, (g.hb[1] + g.hb[3]) / 2, c.dx, c.dy);
+    m.wd_advance(250);
+  }
+  return null;
+});
+check('a second click on a disaster does not send Quinn twice', fire?.queued === 0, JSON.stringify(fire));
+
 // save codes (main menu): page dialogs, not prompt() (an installed iOS app
 // cannot type into prompt()). Save State shows the code; Restore State
 // refuses a wrong code, and a valid one is restored after a reload.
